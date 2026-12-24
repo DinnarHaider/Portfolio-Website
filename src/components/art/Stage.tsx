@@ -40,7 +40,7 @@ export default function Stage(){
  onPointerLeave={()=>{drag.current.px=0;drag.current.py=0}}
  onPointerMove={e=>{const rect=e.currentTarget.getBoundingClientRect();drag.current.px=(e.clientX-rect.left)/rect.width-.5;drag.current.py=(e.clientY-rect.top)/rect.height-.5;if(e.currentTarget.hasPointerCapture(e.pointerId)){drag.current.x+=e.movementX*.009;drag.current.y+=e.movementY*.009}}}>
  {/* eslint-disable-next-line @next/next/no-img-element */}
- <img loading={visible?"eager":"lazy"} fetchPriority={visible?"high":"low"} src={"/art/"+index+".webp"} alt="" draggable={false} style={{opacity:live&&ready?0:1}}/>
+ <img sizes="(max-width:800px) 100vw, min(59vw, 76vh)" srcSet={`/art/${index}-640.webp 640w, /art/${index}-1080.webp 1080w, /art/${index}.webp 1800w`} loading={visible?"eager":"lazy"} fetchPriority={visible?"high":"low"} src={"/art/"+index+".webp"} alt="" draggable={false} style={{opacity:live&&ready?0:1}}/>
  {live&&visited&&<Guard fail={()=>setFailed(true)}><Scene index={index} drag={drag} playing={visible&&seen} onReady={setReady} onFail={()=>setFailed(true)}/></Guard>}
  </div>
  <div className="figbar">{live&&<div className="hint"><Move3d/>Drag to rotate</div>}

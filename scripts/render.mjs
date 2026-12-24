@@ -1,8 +1,12 @@
 // Bake the exact live geometry into transparent stills for the static first paint.
 import {chromium} from 'playwright'
 import {readFileSync,writeFileSync} from 'node:fs'
-import {stripTypeScriptTypes} from 'node:module'
-;(async()=>{
+import ts from 'typescript'
+import sharp from 'sharp'
+function stripTypeScriptTypes(text){
+return ts.transpileModule(text,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ESNext}}).outputText
+}
+async function render(){
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
  const page=await browser.newPage()
@@ -30,4 +34,10 @@ import {stripTypeScriptTypes} from 'node:module'
  writeFileSync('public/art/'+k+'.webp',Buffer.from(data.split(',')[1],'base64'))
  }
  }finally{await browser.close()}
-})()
+ await variants()
+}
+async function variants(){
+for(let i=0;i<4;i++)for(const w of [640,1080])await sharp('public/art/'+i+'.webp').resize(w).webp({quality:86}).toFile('public/art/'+i+'-'+w+'.webp')
+}
+if(process.argv.includes("--resize"))await variants()
+else await render()
