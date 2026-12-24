@@ -30,3 +30,7 @@ body:has([data-focus=true]) .reader-tools{position:sticky;top:0;background:var(-
 .learn .note,.learn details{font:500 .9em/1.6 "Manrope Variable",sans-serif}
 .learn .note svg{max-height:280px}
 .prose :target{scroll-margin-top:calc(var(--header) + 25px)}
+.neighbors:empty,.reader-tools output:empty{display:none}
+.prose blockquote p{margin:.75em 0}
+.prose :is(img,video){max-width:100%;height:auto}
+@media(max-width:400px){.reader-tools{gap:.65em}}
