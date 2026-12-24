@@ -20,7 +20,7 @@ export default function Controls({title}:{title:string}){
  try{await navigator.clipboard.writeText(location.href);notify("Link copied")}catch{notify(location.href)}
  }
  return <div className="reader-tools flex flex-wrap gap-4 items-center" data-focus={focus}>
- <button onClick={()=>change(-2)} aria-label="Smaller text">A−</button><button onClick={()=>change(2)} aria-label="Larger text">A+</button>
+ <button onClick={()=>change(-2)} aria-label="A− Smaller text">A−</button><button onClick={()=>change(2)} aria-label="A+ Larger text">A+</button>
  <button aria-pressed={focus} onClick={()=>set(!focus)}>{focus?"Exit focus":"Focus"}</button>
  <button aria-label="Copy link" title="Copy link" onClick={copy}><Copy/></button>
  <button aria-label="Share" title="Share" onClick={async()=>{if(!navigator.share)return copy();try{await navigator.share({title,url:location.href})}catch{}}}><Share2/></button>
