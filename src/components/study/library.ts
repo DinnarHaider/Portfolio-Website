@@ -1,3 +1,4 @@
+import {titles} from "./titles"
 import * as T from "three";
 import { group, pi, Studio, texture, surface, rng } from "./studio";
 const colors = [
@@ -14,54 +15,35 @@ const colors = [
   "#833727",
   "#56332a",
 ];
-function bindings() {
-  const titles = [
-    "POETRY",
-    "LETTERS",
-    "GEOMETRY",
-    "LOGIC",
-    "ESSAYS",
-    "ORBIT",
-    "HISTORY",
-    "SYNTAX",
-    "ATLAS",
-    "NOTES",
-    "ART",
-    "VERSES",
-  ];
-  const rand = rng(8);
-  return colors.map((color, i) =>
-    surface(
-      texture(128, 512, (c) => {
-        c.fillStyle = color;
-        c.fillRect(0, 0, 128, 512);
-        for (let j = 0; j < 6400; j++) {
-          c.fillStyle = rand() < 0.5 ? "#ffda9533" : "#060c1936";
-          c.fillRect(rand() * 128, rand() * 512, 1, 3);
-        }
-        const shade = c.createLinearGradient(0, 0, 128, 0);
-        shade.addColorStop(0, "#080400c0");
-        shade.addColorStop(0.22, "#ffffff19");
-        shade.addColorStop(1, "#19080573");
-        c.fillStyle = shade;
-        c.fillRect(0, 0, 128, 512);
-        c.fillStyle = "#ffe1a3";
-        c.strokeStyle = c.fillStyle;
-        for (const y of [15, 25, 468, 480, 502, 80 + i * 4])
-          c.fillRect(0, y, 128, 3);
-        c.save();
-        c.translate(64, 258);
-        c.rotate(-pi / 2);
-        c.textAlign = "center";
-        c.font = "30px Georgia";
-        c.fillText(titles[i], 0, 9);
-        if (i % 2 === 0) c.strokeRect(-132, -32, 264, 64);
-        c.restore();
-        c.font = "36px Georgia";
-        c.fillText("✦", 47, 445);
-      }),
-    ),
-  );
+function bindings(){
+ const rand=rng(8)
+ const catalog=[...titles.map(([name,author])=>[name,author]),...["Poetry","Letters","Geometry","Logic","Essays","Orbit","History","Syntax","Atlas","Notes","Art","Verses"].map(v=>[v,""])]
+ return catalog.map(([title,author],i)=>{
+ const map=texture(192,768,c=>{
+ c.fillStyle=colors[(i*7)%colors.length];c.fillRect(0,0,192,768)
+ for(let j=0;j<8600;j++){
+ c.fillStyle=rand()<.5?"#fff8dc30":"#210e1038";c.fillRect(rand()*192,rand()*768,i%2?1:3,3)
+ }
+ const grad=c.createLinearGradient(0,0,192,0)
+ grad.addColorStop(0,"#170a0abf");grad.addColorStop(.25,"#fff9d12d");grad.addColorStop(.83,"#18050823");grad.addColorStop(1,"#0c050490")
+ c.fillStyle=grad;c.fillRect(0,0,192,768)
+ c.fillStyle=c.strokeStyle=i%4===2?"#fff5dc":"#ebc78a"
+ const band=28+(i*19)%43
+ for(const y of [band,band+9,756-band,766-band])c.fillRect(8,y,176,i%3+2)
+ if(i%3===1)c.strokeRect(23,93,146,582)
+ c.save();c.translate(96,384);c.rotate(-pi/2);c.textAlign="center"
+ c.font=(i%3?"":"italic ")+"43px Georgia"
+ c.fillText(i%2?title:title.toUpperCase(),0,author?0:14,512)
+ if(author){
+ c.font="24px Georgia";c.fillText(author.toUpperCase(),0,39,480)
+ }
+ c.restore()
+ for(let j=0;j<170;j++){c.fillStyle="#ffd99d50";c.fillRect(rand()*192,(j%2?768:0)+(j%2?-1:1)*rand()**3*30,rand()*9,rand()*3)}
+ })
+ const m=surface(map,.72)
+ if(i<16){m.bumpMap=map;m.bumpScale=.00038}
+ return m
+ })
 }
 export function stack(
   s: Studio,
@@ -191,7 +173,7 @@ export function library(s: Studio) {
   }
   s.box(wood, s.walnut, 0, 4.76, 0, 3.4, 0.14, 0.94, 0.023);
   s.box(wood, s.ebony, 0, 4.89, 0, 3.53, 0.13, 1, 0.017);
-  const books = group(bookcase);
+  const books = group(bookcase);const volumes:T.Group[]=[];const ribbons:T.Group[]=[]
   for (let i = 0; i < 7; i++)
     for (let side = 0; side < 2; side++) {
       const x0 = side ? 0 : -1.53,
@@ -201,28 +183,40 @@ export function library(s: Studio) {
         if (i === 5) plant(s, bookcase, x0 + 1.15, y, 0.21, 0.56, true);
         continue;
       }
-      let x = x0 + 0.084;
-      while (x < x0 + 1.32) {
-        const w = 0.073 + rand() * 0.09,
-          h = 0.37 + rand() * 0.175,
-          lean = x > x0 + 1.05 && rand() > 0.42;
-        const book = s.box(
-          books,
-          bindingsSet[Math.floor(rand() * 12)],
-          x + w * 0.5 + (lean ? 0.07 : 0),
-          y + h * 0.5,
-          0.025 + rand() * 0.09,
-          w,
-          h,
-          0.435,
-        );
-        if (lean) {
-          book.rotation.z = 0.25;
-          break;
-        }
-        x += w + 0.006;
+      const first=i===4&&side?0:i===5&&!side?8:-1
+      let x=x0+.101
+      for(let j=0;j<14;j++){
+       const id=first<0?16+Math.floor(rand()*12):first+j
+       const w=first<0?.073+rand()*.084:[.183,.121,.161,.138,.184,.104,.132,.106][(j+i)%8]
+       if(x+w>x0+1.446||first>=0&&j>=8)break
+       const h=.356+rand()*.183,lean=first>=0?j===7:x>x0+1.036&&rand()>.45
+       const b=group(books,x+w*.5+(lean?.088:0),y+h*.5,.019+rand()*.079)
+       if(lean)b.rotation.z=.185
+       const cover=(id%3?"f":"l")+colors[id*7%12]
+       s.box(b,"#e9d2a6",0,0,0,w-.012,h-.018,.386)
+       for(const d of [-1,1])s.box(b,cover,d*(w/2-.004),0,0,.008,h,.416)
+       s.box(b,cover,0,0,.198,w,h,.027,.006)
+       s.plane(b,bindingsSet[id],0,0,.212,w*.983,h*.987)
+       if(first>=0){
+         volumes[id]=b
+         if(j===3||j===6){
+          const tab=group(b,-.026,h*.49,.218)
+          s.box(tab,"l#9f302a",0,-.054,0,.022,.132,.005)
+          s.box(tab,s.brass,0,-.118,0,.023,.012,.006)
+          ribbons.push(tab)
+         }
+       }
+       if(lean)break
+       x+=w+.009
       }
     }
+  // Moving books keep their local pivots outside the static instance batch.
+  volumes.forEach(v=>bookcase.add(v))
+  const depths=volumes.map(v=>v.position.z)
+  function browse(index:number,t:number,dt:number){
+   volumes.forEach((v,i)=>{v.position.z=T.MathUtils.lerp(v.position.z,depths[i]+(i===index?.206:0),dt===0||dt>.25?1:1-Math.exp(-9*dt))})
+   ribbons.forEach((r,i)=>r.rotation.z=.056*Math.sin(t*.74+i))
+  }
   s.batch(books);
   s.batch(wood);
   const earth = group(bookcase, -0.43, 2.82, 0.17, 0.23);
@@ -274,5 +268,5 @@ export function library(s: Studio) {
     s.box(radio, s.ebony, -0.11, 0.124 - i * 0.025, 0.156, 0.265, 0.013, 0.014);
   s.box(radio, "#ecc377", 0.147, 0.06, 0.155, 0.17, 0.083, 0.012);
   for (const x of [0.09, 0.207]) s.ball(radio, s.brass, x, -0.063, 0.18, 0.043);
-  return { bookcase, globe };
+  return {bookcase,globe,browse,volumes};
 }

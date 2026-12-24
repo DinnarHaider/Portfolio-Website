@@ -23,7 +23,7 @@ export function room(low = false, portrait?: HTMLImageElement) {
   const top = desk(s),
     out = garden(s),
     lamp = lamps(s, top);
-  const { bookcase, globe } = library(s),
+  const { bookcase, globe,browse,volumes } = library(s),
     { clock, hands, print } = walls(s),
     drapes = curtains(s);
   const plantPot = plant(s, s.root, 1.87, 1.34, -3.02, 0.67);
@@ -49,7 +49,7 @@ export function room(low = false, portrait?: HTMLImageElement) {
     model,
     bookcase,
   ];
-  combine(s.root, [
+  combine(s.root, [...volumes,
     globe,
     plantPot,
     model,
@@ -74,7 +74,7 @@ export function room(low = false, portrait?: HTMLImageElement) {
       on = true,
       mix = 1,
       open = 0,
-      raised = 0,
+      raised = 0,selected=-1,
 
     ) {
       const wet = light.update(mode, on, mix);
@@ -90,7 +90,7 @@ export function room(low = false, portrait?: HTMLImageElement) {
       plantPot.rotation.z = 0.017 * Math.sin(t * 0.52);
       cursor.visible = t % 1.34 < 0.85;
       model.rotation.y = t * 0.11;
-      turn(open);
+      turn(open);browse(selected,t,dt);
       carriage.position.x = raised * -0.114;
       paper.position.y = 0.01 + raised * 0.126;
     },
