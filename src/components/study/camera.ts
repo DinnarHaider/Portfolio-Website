@@ -18,7 +18,7 @@ export function shot(view:number,aspect:number,full=false):Shot{
  if(narrow)return {eye:[.63,4.69,7.15],look:[0,1.92,.58],fov:Math.max(49,2*Math.atan(.386/aspect)*180/Math.PI),shift:0,lift:0}
  return {eye,look,fov:Math.max(39,2*Math.atan(.563/aspect)*180/Math.PI,aspect<1.54?44:44-8*(aspect-1.54)),shift:0,lift:0}
  }
- return {eye,look,fov:full?fov:narrow?Math.max(56,2*Math.atan(.474/aspect)*180/Math.PI):fov+13,shift:full||narrow?0:.234,lift:full||!narrow?0:-.223}
+ return {eye,look,fov:full?fov:narrow?Math.max(56,2*Math.atan(.474/aspect)*180/Math.PI):fov+13,shift:full||narrow?0:.234,lift:full||!narrow?0:.223}
 }
 export function place(cam:T.PerspectiveCamera,aspect:number,view:Shot,dx=0,dy=0){
  cam.fov=view.fov

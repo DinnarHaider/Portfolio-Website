@@ -2,10 +2,15 @@ import * as T from 'three'
 import {group,Studio,glow} from './studio'
 import {illustration,starChart} from './walls'
 import {stack} from './library'
-export function details(s:Studio,top:T.Group){
+export function details(s:Studio,top:T.Group,portrait?:HTMLImageElement){
  const frame=group(top,-1.295,.09,-.754,.12)
  frame.rotation.x=-.22
- illustration(s,frame,0,.279,0,.422,.514,starChart)
+ illustration(s,frame,0,.279,0,.422,.514,c=>{
+ if(!portrait){starChart(c);return}
+ const ratio=.422/.514
+ const h=Math.min(portrait.height,portrait.width/ratio),w=h*ratio
+ c.drawImage(portrait,(portrait.width-w)/2,(portrait.height-h)/2,w,h,0,0,512,512)
+ })
  s.box(frame,s.ebony,0,-.017,0,.531,.04,.21,.016)
  const cup=group(top,1.539,.038,.353,.21)
  const ceramic=new T.MeshStandardMaterial({color:'#f2e3ca',roughness:.21})

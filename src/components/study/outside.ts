@@ -10,6 +10,15 @@ export function garden(s:Studio){
  #include <colorspace_fragment>
  }`})
  s.plane(g,sky,0,3,-20,40,28)
+ const moonlight=basic(texture(256,256,c=>{
+ const halo=c.createRadialGradient(128,128,30,128,128,128)
+ halo.addColorStop(0,"#9fcfff65");halo.addColorStop(1,"#9fcfff00")
+ 
+ c.fillStyle="#f9f3db";c.beginPath();c.arc(128,128,42,0,pi*2);c.fill()
+ c.globalCompositeOperation="destination-out";c.beginPath();c.arc(145,113,40,0,pi*2);c.fill();c.globalCompositeOperation="destination-over";c.fillStyle=halo;c.fillRect(0,0,256,256)
+ }))
+ moonlight.transparent=true;moonlight.depthWrite=false
+ s.plane(g,moonlight,-2.25,4.07,-15,1.69,1.69)
  const hills=[]
  for(let i=0;i<3;i++){
  const shape=new T.Shape()
@@ -75,7 +84,7 @@ export function garden(s:Studio){
  const drops=new T.LineSegments(rainGeo,new T.LineBasicMaterial({color:'#ccecff',transparent:true,opacity:.25,depthWrite:false}))
  g.add(drops)
  const light=s.plane(g,glow('#ffe59a'),-.33,1.46,-6.5,.071,.075)
- return {sky,hills,lit,buildings,pane,trees,weather(t:number,dt:number,wet:number){
+ return {moonlight,sky,hills,lit,buildings,pane,trees,weather(t:number,dt:number,wet:number){
  droplets.opacity=wet*.87;drops.material.opacity=wet*.31
  light.visible=t%34<23;vapor.position.x=2*Math.sin(t*.038)
  trees.forEach((tree,i)=>tree.rotation.z=.016*Math.sin(t*.93+i*.6))

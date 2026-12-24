@@ -15,8 +15,8 @@ function animateObject(world:ReturnType<typeof room>,renderer:T.WebGLRenderer,in
  input.tea*=Math.exp(-1.24*dt)
  if(shadow)renderer.shadowMap.needsUpdate=true
 }
-function World({input,view,mode,lamp,ready,failed,align,low,active}:Props&{low:boolean}){
- const [world]=useState(()=>room(low,site.calligraphy))
+function World({input,view,mode,lamp,ready,failed,align,low,active,portrait}:Props&{low:boolean;portrait?:HTMLImageElement}){
+ const [world]=useState(()=>room(low,site.calligraphy,portrait))
  const {size,gl,invalidate,setDpr,camera}=useThree()
  const aspect=size.width/size.height
  const end=useMemo(()=>shot(view,aspect),[view,aspect])
@@ -89,14 +89,17 @@ function World({input,view,mode,lamp,ready,failed,align,low,active}:Props&{low:b
 export default function Scene(props:Props){
  const low=site.quality==="low"||softwareRenderer||(site.quality==="auto"&&navigator.hardwareConcurrency<=4)
  const dpr=softwareRenderer?.92:low?1:site.quality==="medium"?1.18:1.65
- const [fonts,setFonts]=useState(false)
+ const [assets,loaded]=useState<{portrait?:HTMLImageElement}>()
  useEffect(()=>{
- document.fonts.load('400 60px "Noto Nastaliq Urdu"',site.calligraphy).finally(()=>setFonts(true))
+ const photo=new Image()
+ if(site.photo)photo.src=site.photo
+ const font=document.fonts.load('400 60px "Noto Nastaliq Urdu"',site.calligraphy)
+ Promise.allSettled([font,site.photo?photo.decode():undefined]).then(()=>loaded({portrait:photo.naturalWidth?photo:undefined}))
  },[])
- if(!fonts)return null
+ if(!assets)return null
  return <Canvas className="live" frameloop={props.active?low?"demand":"always":"never"} gl={{alpha:false,antialias:!low||softwareRenderer,powerPreference:"high-performance"}} camera={{near:.045,far:48}} dpr={Math.min(dpr,devicePixelRatio)} shadows onCreated={({gl})=>{
  gl.shadowMap.type=T.PCFShadowMap;gl.shadowMap.autoUpdate=false;gl.shadowMap.needsUpdate=true;gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1.14
  }}>
- <World {...props} low={low}/>
+ <World {...props} low={low} portrait={assets.portrait}/>
  </Canvas>
 }

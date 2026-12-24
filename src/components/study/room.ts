@@ -11,7 +11,7 @@ import {architecture,desk,chair,lantern} from './furniture'
 import {garden} from './outside'
 import {lighting,lamps} from './lighting'
 import {clockTime,life} from './life'
-export function room(low=false,urdu="علم"){
+export function room(low=false,urdu="علم",portrait?:HTMLImageElement){
  const s=new Studio()
  const highlight=new T.PointLight("#ffd188",0,1.23);highlight.name="highlight";s.root.add(highlight)
  architecture(s);chair(s);lantern(s)
@@ -20,7 +20,7 @@ export function room(low=false,urdu="علم"){
  const plantPot=plant(s,s.root,1.87,1.34,-3.02,.67)
  plant(s,s.root,-3.87,.03,-1.52,1.44)
  stack(s,s.root,2,.94,-1.48,3)
- const {steam,cup,frame}=details(s,top)
+ const {steam,cup,frame}=details(s,top,portrait)
  const {laptop,writer,cursor,carriage,paper}=machines(s,top)
  const {book,journal,spine,leaf,model,turn}=papers(s,top)
  const light=lighting(s,out,lamp,low),air=life(s),glass=weather(s)

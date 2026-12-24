@@ -76,6 +76,8 @@ export function lighting(s:Studio,out:ReturnType<typeof garden>,lamp:ReturnType<
  sun.intensity=strength;world.intensity=ambient;reflection.material.opacity=.105*weights[0]+.06*weights[3]
  cool.color.copy(sun.color);cool.intensity=6.7*strength
  bounce.intensity=ambient*3.25;library.intensity=1.1+practical*2.41
+ out.moonlight.opacity=weights[3]*.93
+ out.trees.forEach(tree=>(tree.material as T.MeshBasicMaterial).color.setRGB(1+weights[1],1+weights[1]*2.3,1-weights[1]*.33))
  out.hills.forEach((m,i)=>m.color.copy(lowSky).multiplyScalar(.49-i*.145))
  out.buildings.forEach((m,i)=>m.color.copy(lowSky).multiplyScalar(.075+i*.033))
  out.lit.color.set('#ffcc75').multiplyScalar(.1+practical)

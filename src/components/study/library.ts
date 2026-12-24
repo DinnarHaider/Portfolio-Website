@@ -40,12 +40,22 @@ export function plant(s:Studio,g:T.Object3D,x:number,y:number,z:number,scale:num
  s.cyl(p,'f#b46239',0,.235,0,.179,.47,.241)
  s.cyl(p,'f#dc8551',0,.443,0,.257,.083)
  s.cyl(p,'#281811',0,.488,0,.233,.01)
+ const blade=new T.PlaneGeometry(.64,.282,10,4)
+ const pos=blade.attributes.position
+ for(let i=0;i<pos.count;i++){
+ const x=pos.getX(i),y=pos.getY(i)
+ const width=Math.max(0,Math.sin(pi*(x/.64+.5)))**.7
+ pos.setXYZ(i,x,.052*width-.034*(x/.32)**2+Math.abs(y)*.32,-y*width)
+ }
+ blade.computeVertexNormals()
  const leaves=['#578839','#326139','#225c3d','#83a54b','#497443']
  for(let i=0;i<15;i++){
  const stem=group(p,0,.48,0,i*2.4)
  const h=.38+s.random()*.72,r=.2+s.random()*.56
  s.curve(stem,'#426629',[[0,0,0],[r*.33,h*.75,0],[r*.72,h,0],[r,h*.92,0]],.008)
- const leaf=s.ball(stem,leaves[i%5],r,h*.91,0,.32,.046,.12)
+ const mat=s.paint("f"+leaves[i%5])
+ mat.side=T.DoubleSide
+ const leaf=s.mesh(stem,blade,mat,r,h*.91,0)
  leaf.rotation.z=.57-h;leaf.rotation.x=i%3*.65
  }
  if(vine)for(let k=0;k<3;k++){
