@@ -239,8 +239,7 @@ header {
   background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
-header[data-home="true"],
-body:has(.index) header {
+header[data-home="true"] {
   --paper: #fff3d9;
   --accent: #f3ce8c;
   --line: #fff1d143;
@@ -566,55 +565,6 @@ body:has(.stage[data-home="true"]:not([hidden])) {
 .round {
   width: 46px;
 }
-.index {
-  position: relative;
-  z-index: 3;
-  margin: calc(var(--header) + 1vh) var(--gutter) 6vh auto;
-  width: 43vw;
-  min-height: 74svh;
-  padding: clamp(30px, 4.2vw, 95px);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  outline: 1px solid var(--line);
-  outline-offset: -11px;
-  overflow-wrap: anywhere;
-  box-shadow: 0 12px 44px #100b0533;
-}
-.index h1 {
-  font-size: clamp(55px, 5.4vw, 130px);
-}
-.index .action {
-  margin-top: 1.55em;
-}
-.index .row img {
-  object-fit: cover;
-  width: 4.9em;
-  height: 4.9em;
-}
-.index:has(.filters) {
-  padding-top: clamp(28px, 3vw, 69px);
-}
-.index .filters {
-  border-top: 1px solid var(--line);
-  padding-top: 0.45em;
-}
-body:has(.index) main {
-  position: relative;
-  z-index: 2;
-  pointer-events: none;
-}
-.index {
-  pointer-events: auto;
-}
-body:has(.index):has(.stage[data-ready="true"]) .index {
-  animation: unfold 0.72s 0.22s both cubic-bezier(0.22, 0.9, 0.26, 1);
-}
-@keyframes unfold {
-  from {
-    opacity: 0;
-    transform: translateY(32px);
-  }
-}
 @media (max-width: 1100px) {
   .tools .return span {
     display: none;
@@ -628,9 +578,6 @@ body:has(.index):has(.stage[data-ready="true"]) .index {
   nav {
     gap: 24px;
   }
-  .index {
-    padding: 35px;
-  }
   .pin {
     width: 8vw;
   }
@@ -638,12 +585,6 @@ body:has(.index):has(.stage[data-ready="true"]) .index {
 @media (max-aspect-ratio: 105/100) {
   .stage[data-home="false"] .still img {
     object-position: center 27.7%;
-  }
-  .index {
-    width: auto;
-    margin: 46svh 4vw 5vh;
-    padding: clamp(28px, 6vw, 68px);
-    min-height: 46vh;
   }
   .pin {
     width: max(50px, 16vw);
@@ -713,9 +654,6 @@ body:has(.index):has(.stage[data-ready="true"]) .index {
     background: #173d35;
     color: #fff1d5;
   }
-  .index h1 {
-    font-size: clamp(44px, 8vw, 74px);
-  }
 }
 @media (max-width: 480px) {
   .tools .search,
@@ -737,10 +675,6 @@ body:has(.index):has(.stage[data-ready="true"]) .index {
   .brand svg {
     width: 1em;
   }
-  .index .row img {
-    width: 3.4em;
-    height: 3.4em;
-  }
 }
 @media (max-width: 370px) {
   header[data-home="false"] .brand svg {
@@ -751,9 +685,6 @@ body:has(.index):has(.stage[data-ready="true"]) .index {
   }
   .tools .menu {
     min-width: 32px;
-  }
-  .index h1 {
-    font-size: 39px;
   }
 }
 @media (max-height: 570px) {
@@ -769,13 +700,6 @@ body:has(.index):has(.stage[data-ready="true"]) .index {
   }
   .period button {
     padding: 0.48em;
-  }
-  .index {
-    min-width: min(350px, 92vw);
-    padding: 28px;
-  }
-  .index h1 {
-    font-size: 42px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -797,8 +721,7 @@ body:has(.index):has(.stage[data-ready="true"]) .index {
   outline-color: #ffe5a8;
 }
 
-header[data-home="true"],
-body:has(.index) header {
+header[data-home="true"] {
   pointer-events: none;
   text-shadow: 0 1px 6px #100902cc;
 }
@@ -808,61 +731,6 @@ header :is(.tools, nav, .brand) {
 .pin7 span {
   top: calc(50% + 25px);
   bottom: auto;
-}
-.index .filters input::placeholder {
-  color: var(--muted);
-  opacity: 1;
-}
-.index .filters select {
-  font-size: 0.95em;
-}
-.index .row {
-  transition:
-    color 0.2s,
-    background-color 0.2s;
-}
-.index .row:hover {
-  background-color: color-mix(in srgb, var(--accent) 5%, transparent);
-}
-.journal::after {
-  content: "";
-  display: block;
-  position: absolute;
-  top: -1px;
-  right: 12%;
-  width: clamp(16px, 1.9vw, 36px);
-  height: clamp(46px, 4.7vw, 96px);
-  background: linear-gradient(to right, #622334, #943c4b 47%, #732438);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
-}
-[data-section="projects"] {
-  --accent: #265d61;
-}
-[data-theme="dark"] [data-section="projects"] {
-  --accent: #8bd0cf;
-}
-[data-section="projects"] .row img {
-  border-radius: 5px;
-}
-[data-section="projects"] .row h2 {
-  font:
-    600 1.25em/1.25 "Manrope Variable",
-    sans-serif;
-  letter-spacing: -0.025em;
-}
-[data-section="projects"] .label {
-  color: var(--accent);
-}
-@media (max-width: 480px) {
-  .index .row {
-    gap: 0.7em;
-  }
-  .index .row h2 {
-    font-size: 1.35em;
-  }
-  .index[data-section="projects"] .row h2 {
-    font-size: 1.04em;
-  }
 }
 
 @media (max-aspect-ratio: 105/100) {
@@ -937,8 +805,7 @@ header :is(.tools, nav, .brand) {
     top: 0;
   }
 }
-header[data-home="true"],
-body:has(.index) header {
+header[data-home="true"] {
   background: linear-gradient(
     #090f0df5,
     #0c100ec4 37%,
@@ -1196,4 +1063,50 @@ nav a {
   padding: 0.48em;
   border: 1px solid #f1d18f66;
   border-radius: 6px;
+}
+.stage[data-enter] {
+  z-index: 14;
+  pointer-events: none;
+  animation: enter-room 1.1s both;
+}
+.stage[data-enter] .shade {
+  background: radial-gradient(ellipse, transparent 22%, #0e0b09cc);
+  animation: dim 0.8s both;
+}
+.stage[data-enter="1"] {
+  transform-origin: 42% 50%;
+}
+.stage[data-enter="2"] {
+  transform-origin: 50% 46%;
+}
+.stage[data-enter="3"] {
+  transform-origin: 56% 56%;
+}
+.stage[data-enter="4"] {
+  transform-origin: 50% 35%;
+}
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes enter-room {
+  0%,
+  65% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+.stage[data-home="false"] .still img {
+  object-position: center;
+  transform: translateX(23.4%) scale(2);
+}
+@media (max-aspect-ratio: 105/100) {
+  .stage[data-home="false"] .still img {
+    transform: translateY(22%) scale(2);
+  }
 }

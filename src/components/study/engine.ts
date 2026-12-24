@@ -78,7 +78,7 @@ export async function start(
   }
   resize();
   let aspect = size.width / size.height;
-  const pose = shot(state.view, aspect);
+  const pose = shot(state.view, aspect, state.view <= 4);
   let from = structuredClone(pose),
     end = structuredClone(pose);
   let opened = +(state.view === 1),
@@ -166,7 +166,7 @@ export async function start(
     if (flight) {
       const f = software
         ? 1
-        : Math.min(1, (now - flight) / (view >= 6 ? 1130 : 1040));
+        : Math.min(1, (now - flight) / (view >= 6 ? 1130 : 790));
       const u = f < 0.5 ? 4 * f * f * f : 1 - Math.pow(2 - 2 * f, 3) / 2;
       mixPose(from, end, pose, u);
       opened = T.MathUtils.lerp(startOpen, +(view === 1), u);
@@ -293,7 +293,7 @@ export async function start(
         size = message.size;
         aspect = size.width / size.height;
         resize();
-        end = shot(state.view, aspect);
+        end = shot(state.view, aspect, state.view <= 4);
         if (!flight) mixPose(end, end, pose, 1);
         project = true;
         wake(150);
@@ -302,7 +302,7 @@ export async function start(
         const prev = state;
         state = message.state;
         if (state.view !== prev.view) {
-          end = shot(state.view, aspect);
+          end = shot(state.view, aspect, state.view <= 4);
           from = structuredClone(pose);
           startOpen = opened;
           startRaised = raised;

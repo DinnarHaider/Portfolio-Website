@@ -199,7 +199,23 @@ export default function Stage() {
   const view =
       path === "/" ? detail : sections.findIndex((s) => path === "/" + s) + 1,
     home = path === "/",
-    shown = home || view > 0;
+    destination = !home && view > 0;
+  const [previous, remember] = useState(path);
+  const [entering, transition] = useState(false);
+  if (previous !== path) {
+    remember(path);
+    transition(
+      previous === "/" &&
+        destination &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches,
+    );
+  }
+  useEffect(() => {
+    if (!entering) return;
+    const id = setTimeout(() => transition(false), 1100);
+    return () => clearTimeout(id);
+  }, [entering]);
+  const shown = home || entering;
   const [reading, read] = useState(false);
   const [visited, visit] = useState(false);
   const [ready, markReady] = useState(false),
@@ -235,7 +251,8 @@ export default function Stage() {
   const fail = useCallback(() => setFailed(true), []);
   useEffect(() => {
     const observer = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) visit(true);
+      if (e.isIntersecting && stage.current?.dataset.home === "true")
+        visit(true);
     });
     observer.observe(stage.current!);
     function sync() {
@@ -351,6 +368,8 @@ export default function Stage() {
       className="stage"
       ref={stage}
       hidden={!shown}
+      data-enter={entering ? view : undefined}
+      inert={entering}
       data-ready={live && ready}
       data-detail={detail}
       data-active={live}

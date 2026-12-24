@@ -88,3 +88,7 @@ The full method and both production runs are in [PERFORMANCE.md](PERFORMANCE.md)
 Each build completed three cycles of the four lighting changes and destinations. One renderer, one WebGL context and stable page listener counts were recorded. About and the resting home scene submitted zero frames in the respective sample windows. The lesson reader also submitted zero room frames. No unbounded leak was confirmed. The development heap still showed modest growth across cycles.
 
 Lint, typecheck, all 21 unit tests, all 11 browser tests, Prettier and a production build passed. Reviewed 320, 768 and 1920 px layouts in both themes. All 82 stills were regenerated to an isolated directory, both coordinate files matched and the existing artwork was retained. This work is local to perf/study-runtime. No push or deployment.
+
+# Editorial interiors
+
+Started from clean main at 4210983. Replaced panel-specific styling with a timed full-screen handoff. Only a home visit may start the room. The existing worker receives inactive state when the handoff ends. Direct routes bypass it.
