@@ -28,23 +28,26 @@ export function lamps(s:Studio,desk:T.Group){
  s.curve(lamp,brass,[[0,.86,0],[side*.4,.88,0],[side*.52,1.03,.1],[side*.51,1.17,.2]],.023)
  s.ball(lamp,brass,side*.51,1.17,.2,.044)
  }
- const glass=new T.MeshStandardMaterial({color:'#007545',roughness:.19,metalness:.14,emissive:'#079953'})
+ const glass=new T.MeshStandardMaterial({color:'#005231',roughness:.19,metalness:.14,emissive:'#079953'})
  s.box(lamp,glass,0,1.21,.2,.95,.345,.52,.154)
- s.box(lamp,glass,0,1.116,.2,.98,.113,.545,.05)
+ s.box(lamp,glass,0,1.107,.2,.98,.069,.545,.034)
  const bulb=glow('#fff0aa')
  s.box(lamp,bulb,0,1.057,.2,.89,.034,.48,.017)
  s.rod(lamp,brass,[.29,1.05,.17],[.29,.63,.17],.006)
  s.ball(lamp,brass,.29,.61,.17,.026)
  const flare=s.halo(lamp,0,1.024,.48,1.6,'#ffae42',.36)
- const task=new T.PointLight('#ffbd6a',6,4,1.8);task.position.set(0,.92,.24);lamp.add(task)
+ const task=new T.SpotLight('#ffb854',6,4,1.19,.74,1.83)
+ task.position.set(0,.946,.28);task.target.position.set(.52,0,.63)
+ task.castShadow=true;task.shadow.mapSize.setScalar(768);task.shadow.normalBias=.006;task.shadow.bias=-.00025;task.shadow.radius=3;task.shadow.camera.near=.08
+ lamp.add(task,task.target)
  const corner=new T.PointLight('#ffac54',11,5,1.85);corner.position.set(-.14,2.48,.22);stand.add(corner)
  return {lamp,glass,bulb,task,corner,flare}
 }
 const palettes=[
- ['#16386e','#83b8e5','#ffdfb9','#8bbfff',1.21,1.4,1,1],
- ['#64aeec','#ffefc4','#fff3da','#ffe2a6',1.95,4.2,.14,0],
+ ['#0e2864','#669ada','#ffdfb9','#8bbfff',0.69,1.96,1,1],
+ ['#64aeec','#ffefc4','#fff3da','#ffe2a6',1.83,4.2,.14,0],
  ['#d47858','#ffdb80','#ffc48c','#ffae53',1.32,6.6,.46,0],
- ['#07142e','#224173','#8dbbfc','#84b6ff',.74,.84,1.13,0]
+ ['#07142e','#224173','#8dbbfc','#84b6ff',.43,1.1,1.13,0]
 ] as const
 export function lighting(s:Studio,out:ReturnType<typeof garden>,lamp:ReturnType<typeof lamps>,low:boolean){
  const world=new T.HemisphereLight('#ffeeca','#a9664a',1)
@@ -52,10 +55,11 @@ export function lighting(s:Studio,out:ReturnType<typeof garden>,lamp:ReturnType<
  sun.castShadow=true;sun.shadow.mapSize.setScalar(low?512:1536)
  Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:.1,far:24})
  sun.shadow.normalBias=.018;sun.shadow.bias=-.00035;sun.shadow.radius=3
- const cool=new T.PointLight('#94bfff',9,7,1.6);cool.position.set(.3,3.15,-2.8)
+ const cool=new T.PointLight('#94bfff',9,7,1.6);cool.position.set(.3,2.52,-2.8)
  const library=new T.PointLight('#ffc47b',6,6,1.8);library.position.set(-3.31,3,-1.26)
  const bounce=new T.PointLight('#ffbf86',5,8,1.65);bounce.position.set(1.6,3.7,3.25)
  s.root.add(world,sun,cool,library,bounce)
+ const reflection=s.halo(s.root,.45,3,-3.2,4.1,"#489bff",.115)
  const weights=[1,0,0,0]
  let power=1
  const shade=new T.Color()
@@ -70,15 +74,15 @@ export function lighting(s:Studio,out:ReturnType<typeof garden>,lamp:ReturnType<
  ambient+=w*p[4];strength+=w*p[5];practical+=w*p[6];rain+=w*p[7]
  }
  sun.position.set(2-weights[1]*5+weights[2]*1.5,6-weights[2]*3,-8)
- sun.intensity=strength;world.intensity=ambient
- cool.color.copy(sun.color);cool.intensity=8*strength
- bounce.intensity=ambient*3.4;library.intensity=1.9+practical*4
+ sun.intensity=strength;world.intensity=ambient;reflection.material.opacity=.105*weights[0]+.06*weights[3]
+ cool.color.copy(sun.color);cool.intensity=6.7*strength
+ bounce.intensity=ambient*3.25;library.intensity=1.1+practical*2.41
  out.hills.forEach((m,i)=>m.color.copy(lowSky).multiplyScalar(.49-i*.145))
  out.buildings.forEach((m,i)=>m.color.copy(lowSky).multiplyScalar(.075+i*.033))
  out.lit.color.set('#ffcc75').multiplyScalar(.1+practical)
  power=T.MathUtils.lerp(power,+lampOn,amount)
- lamp.task.intensity=power*(4+3.5*practical);lamp.corner.intensity=3.1+9*practical
- lamp.glass.emissiveIntensity=power*.74;lamp.bulb.color.set('#ffedb0').multiplyScalar(.08+power)
+ lamp.task.intensity=power*(4.5+4.65*practical);lamp.corner.intensity=2+7*practical
+ lamp.glass.emissiveIntensity=power*.32;lamp.bulb.color.set('#ffedb0').multiplyScalar(.08+power)
  lamp.flare.material.opacity=.36*power
  return rain
  }}

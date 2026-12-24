@@ -11,8 +11,8 @@ export function setup(){
  gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1.14
  return (w:number,h:number,mode:number,view:number)=>{
  gl.setSize(w,h)
- frame(cam,w/h)
- world.update(0,0,mode)
+ frame(cam,w/h,view)
+ world.update(0,0,mode,true,1,view===1?1:0,view===4?1:0)
  gl.render(scene,cam)
  console.log(view,gl.info.render.calls,gl.info.render.triangles)
  return gl.domElement.toDataURL("image/webp",.94)

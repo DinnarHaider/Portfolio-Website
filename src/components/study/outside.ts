@@ -28,7 +28,7 @@ export function garden(s:Studio){
  for(let j=-1;j<=1;j++)for(let y=.3;y<h-.1;y+=.14)if(rand()>.73)s.plane(city,lit,x+.09*j,y,z+.18,.05,.042)
  }
  s.batch(city)
- const trees=[]
+ const trees:T.Mesh[]=[]
  for(const i of [-1,1]){
  const mat=basic(texture(512,768,c=>{
  const r=rng(i*938)

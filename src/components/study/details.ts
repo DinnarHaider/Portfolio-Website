@@ -3,11 +3,11 @@ import {group,pi,Studio,glow} from './studio'
 import {illustration,starChart} from './walls'
 import {stack} from './library'
 export function details(s:Studio,top:T.Group){
- const frame=group(top,-1.119,.09,-.813,.12)
+ const frame=group(top,-1.295,.09,-.754,.12)
  frame.rotation.x=-.22
  illustration(s,frame,0,.279,0,.422,.514,starChart)
  s.box(frame,s.ebony,0,-.017,0,.531,.04,.21,.016)
- const cup=group(top,1.486,.046,.25,.21)
+ const cup=group(top,1.539,.038,.353,.21)
  const ceramic=new T.MeshStandardMaterial({color:'#f2e3ca',roughness:.21})
  s.shade(cup,0,-.018,0,.79,.671)
  s.cyl(cup,ceramic,0,.03,0,.19,.04,.224)

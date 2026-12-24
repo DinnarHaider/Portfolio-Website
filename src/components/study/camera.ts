@@ -1,8 +1,32 @@
 import * as T from 'three'
 import type {Point} from './studio'
-export const home:Point=[1.95,4.08,6.96]
-export const target:Point=[0,1.8,.1]
-export function frame(cam:T.PerspectiveCamera,aspect:number){
- cam.aspect=aspect;cam.fov=44
- cam.position.set(...home);cam.lookAt(...target);cam.updateProjectionMatrix();cam.updateMatrixWorld()
+// World positions are in room units. 0 is the room, 1–4 are the destinations.
+export type Shot={eye:Point;look:Point;fov:number;shift:number;lift:number}
+export function shot(view:number,aspect:number,full=false):Shot{
+ const narrow=aspect<1.06
+ const focus:[Point,Point,number][]=[
+ [[1.95,4.08,6.96],[0,1.8,.1],44],
+ [[-1.28,3.94,2.81],[-1.378,1.44,1.493],33],
+ [[.19,2.43,2.67],[-.185,1.91,.211],36],
+ [[.96,3.8,2.84],[.542,1.48,1.657],34],
+ [[1.925,2.77,2.82],[1.93,1.84,.955],39],
+ [[.46,3.39,3.68],[0,1.58,1],53],
+ [[-1.82,2.98,.71],[-3.48,2.53,-2.86],44]
+ ]
+ const [eye,look,fov]=focus[view]
+ if(view===0){
+ if(narrow)return {eye:[.63,4.69,7.15],look:[0,1.92,.58],fov:Math.max(49,2*Math.atan(.386/aspect)*180/Math.PI),shift:0,lift:0}
+ return {eye,look,fov:Math.max(39,2*Math.atan(.563/aspect)*180/Math.PI,aspect<1.54?44:44-8*(aspect-1.54)),shift:0,lift:0}
+ }
+ return {eye,look,fov:full?fov:narrow?Math.max(56,2*Math.atan(.474/aspect)*180/Math.PI):fov+13,shift:full||narrow?0:.234,lift:full||!narrow?0:-.223}
+}
+export function place(cam:T.PerspectiveCamera,aspect:number,view:Shot,dx=0,dy=0){
+ cam.fov=view.fov
+ cam.position.set(...view.eye);cam.position.x+=dx;cam.position.y+=dy
+ cam.lookAt(...view.look)
+ cam.setViewOffset(1000*aspect,1000,view.shift*1000*aspect,1000*view.lift,1000*aspect,1000)
+ cam.updateMatrixWorld()
+}
+export function frame(cam:T.PerspectiveCamera,aspect:number,view=0){
+ place(cam,aspect,shot(view,aspect,true))
 }

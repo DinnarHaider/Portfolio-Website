@@ -19,8 +19,8 @@ export function illustration(s:Studio,g:T.Group,x:number,y:number,z:number,w:num
 }
 export function walls(s:Studio,urdu:string){
  const g=group(s.root)
- illustration(s,g,3.41,2.74,-3.39,1.09,1.24,starChart)
- illustration(s,g,4.56,2.33,-3.39,.74,.91,c=>{
+ illustration(s,g,3.22,2.65,-3.39,1.09,1.24,starChart)
+ illustration(s,g,4.58,2.16,-3.39,.74,.91,c=>{
  c.fillStyle='#e9cf9c';c.fillRect(0,0,512,512)
  c.strokeStyle='#4d2d23';c.lineWidth=3
  for(let i=0;i<19;i++){c.beginPath();c.ellipse(256,255,112,210,i*.33,0,2*pi);c.stroke()}
@@ -53,7 +53,7 @@ export function walls(s:Studio,urdu:string){
  s.ball(note,'#8f3025',0,.12,.019,.019)
  }
  s.batch(g)
- const clock=group(s.root,3.46,3.98,-3.31)
+ const clock=group(s.root,3.35,3.94,-3.31)
  s.cyl(clock,s.ebony,0,0,0,.465,.17).rotation.x=pi/2
  s.ring(clock,s.brass,0,0,.098,.415,.022)
  s.plane(clock,surface(texture(512,512,c=>{

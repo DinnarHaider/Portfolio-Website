@@ -22,7 +22,7 @@ export function architecture(s:Studio){
  for(const [y,h,d] of [[.11,.2,.24],[1.11,.085,.22],[1.18,.05,.26],[4.86,.07,.12],[5,.2,.3],[5.17,.18,.4]])s.box(panel,wood,0,y,.06,10.3,h,d,.017)
  }
  s.box(g,'w#76412e',0,5.35,0,10.5,.15,12)
- for(let x=-5;x<=5;x+=1.25)s.box(g,wood,x,5.22,0,.18,.25,10)
+ for(let x=-5;x<=5;x+=1.25)s.box(g,wood,x,5.22,0,.18,.25,12)
  // The window has a thick inner lining and thin mullions.
  const win=group(g,.4,2.88,-3.39)
  for(const side of [-1,1]){
@@ -107,4 +107,21 @@ export function chair(s:Studio){
  s.cyl(table,s.walnut,0,.88,0,.46,.1)
  s.cyl(table,s.ebony,0,.064,0,.33,.12)
  s.shade(table,0,.01,0,1.4,1)
+}
+export function lantern(s:Studio){
+ const g=group(s.root,-1.36,4.36,.32)
+ s.cyl(g,s.brass,0,.625,0,.015,.9)
+ s.cyl(g,s.brass,0,.177,0,.226,.187,.054,8)
+ s.cyl(g,s.brass,0,-.34,0,.059,.136,.23,8)
+ s.ball(g,s.brass,0,-.442,0,.045,.081,.045)
+ s.cyl(g,"#e8aa53",0,-.099,0,.19,.381,.19,8)
+ for(let i=0;i<8;i++){
+ const side=group(g,0,-.097,0,pi*i/4)
+ s.box(side,s.brass,.081,0,.195,.021,.408,.021)
+ for(const j of [-1,1])s.rod(side,s.brass,[0,.145*j,.197],[.079,.03*j,.197],.008)
+ s.box(side,s.ebony,0,.183,.191,.175,.026,.022)
+ s.box(side,s.ebony,0,-.183,.191,.175,.026,.022)
+ }
+ s.halo(g,0,-.079,.234,1.24,'#ffab45',.55)
+ s.batch(g)
 }

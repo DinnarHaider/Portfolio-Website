@@ -44,7 +44,7 @@ export function machines(s:Studio,top:T.Group){
  const cursor=s.plane(screen,glow('#defdfd'),-.196,.48,.028,.008,.042)
  const shine=new T.PointLight('#8ccaff',.29,1.68)
  shine.position.set(0,.54,.33);screen.add(shine)
- const writer=group(top,1.917,.008,-.21,-.125)
+ const writer=group(top,1.943,.008,-.284,-.125)
  const shell=new T.MeshStandardMaterial({color:'#163e38',metalness:.32,roughness:.27})
  s.shade(writer,0,0,0,1.99,1.58)
  s.box(writer,s.ebony,0,.071,0,1.17,.116,.92,.05)

@@ -52,13 +52,13 @@ export function papers(s:Studio,top:T.Group){
  })
  s.box(spine,'f#753233',.347,0,0,.704,.046,.88,.02)
  s.plane(spine,surface(cover),.347,.024,0,.684,.854,true)
- s.plane(spine,notes,.347,-.024,0,.68,.85,true).rotation.z=pi
+ s.plane(spine,notes,.347,-.024,0,.68,.85,true).rotation.y=pi
  s.cyl(journal,'#5d291c',-.34,.079,0,.056,.821).rotation.x=pi/2
  for(let i=-2;i<=2;i++)s.cyl(journal,s.brass,-.34,.079,i*.149,.058,.014).rotation.x=pi/2
  const leaf=group(journal,-.327,.115,0)
  s.plane(leaf,notes,.328,0,0,.66,.84,true)
  pen(s,journal,.47,.024,0,.29)
- const book=group(top,.573,.033,.603,.067)
+ const book=group(top,.568,.033,.587,.067)
  s.shade(book,0,0,0,1.96,1.12)
  s.box(book,'f#273f50',0,.018,0,1.373,.036,.844,.017)
  for(const side of [-1,1]){

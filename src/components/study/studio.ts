@@ -31,7 +31,7 @@ function grain(wood:boolean){
  const data=c.createImageData(n,n)
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
  const a=y+4*Math.sin(x*.024+y*.013)+2*Math.sin(x*.012+y*.043)
- const noise=wood?198+16*Math.sin(a*.45)+10*Math.sin(2.3*a)+14*Math.sin(a*.096)+20*rand()+6*Math.sin(.044*x+.8*y):196+50*rand()+8*Math.sin(x*3)+8*Math.cos(y*3)
+ const noise=wood?191+10*Math.sin(a*.45)+7*Math.sin(2.3*a)+8*Math.sin(a*.096)+29*rand()+6*Math.sin(.044*x+.8*y):196+50*rand()+8*Math.sin(x*3)+8*Math.cos(y*3)
  const i=(y*n+x)*4
  data.data.set([noise,noise,noise,255],i)
  }c.putImageData(data,0,0)
@@ -111,7 +111,7 @@ export class Studio{
  const buckets=new Map<string,T.Mesh[]>()
  const inv=g.matrixWorld.clone().invert()
  g.traverse(m=>{
- if(!(m instanceof T.Mesh)||m.isInstancedMesh||m.material.transparent)return
+ if(!(m instanceof T.Mesh)||m instanceof T.InstancedMesh||m.material.transparent)return
  const key=m.geometry.uuid+m.material.uuid
  if(!buckets.has(key))buckets.set(key,[])
  buckets.get(key)!.push(m)

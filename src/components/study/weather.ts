@@ -1,0 +1,27 @@
+import * as T from 'three'
+import {group,Studio,texture,basic} from './studio'
+export function weather(s:Studio){
+ const rays=group(s.root)
+ const shafts=basic(texture(256,512,c=>{
+ const grad=c.createLinearGradient(0,0,0,512)
+ grad.addColorStop(0,'#ffe0a6a8');grad.addColorStop(1,'#ffcc6e00')
+ c.fillStyle=grad;c.fillRect(0,0,256,512)
+ c.globalCompositeOperation="destination-in"
+ const edge=c.createLinearGradient(0,0,256,0)
+ edge.addColorStop(0,'#ffffff00');edge.addColorStop(.38,'#ffffffbb');edge.addColorStop(.53,'#ffffff');edge.addColorStop(1,'#ffffff00')
+ c.fillStyle=edge;c.fillRect(0,0,256,512)
+ }))
+ shafts.blending=T.AdditiveBlending;shafts.transparent=true;shafts.depthWrite=false
+ for(let i=0;i<5;i++){
+ const m=s.plane(rays,shafts,-1.96+i*.58,2.441,-1.47,i%2?.44:1.06,5.46)
+ m.rotation.order='YXZ';m.rotation.y=-.58;m.rotation.x=-.88
+ }
+ const wet=new T.MeshBasicMaterial({color:'#d0ebff',transparent:true,opacity:.44,depthWrite:false})
+ const drops=Array.from({length:25},()=>s.ball(s.root,wet,-1.35+s.random()*3.36,2.8,-3.51,.006,.022,.005))
+ return (t:number,rain:number,mode:number,amount:number)=>{
+ shafts.opacity=T.MathUtils.lerp(shafts.opacity,mode===2?.51:mode===1?.118:0,amount)
+ rays.visible=shafts.opacity>.003
+ wet.opacity=.45*rain
+ drops.forEach((m,i)=>{m.visible=rain>.01;m.position.y=4.41-((t*.13*(1+i%3)+i*.941)%3.11)})
+ }
+}
