@@ -5,7 +5,7 @@ import {type Collection,parseEntry,published} from "./schema"
 import {mergeFeed} from "./feed"
 export async function entries(section:Collection){
  const all=(site.preview?["content","fixtures"]:["content"]).flatMap(root=>{
- const dir=join(process.cwd(),root,section)
+ const dir=root==="content"?join(process.cwd(),"content",section):join(process.cwd(),"fixtures",section)
  return readdirSync(dir).filter(f=>/\.mdx?$/.test(f)).map(f=>parseEntry(f,readFileSync(join(dir,f),"utf8"),section,root==="fixtures"))
  })
  if(new Set(all.map(e=>e.slug)).size!==all.length)throw Error("Duplicate slug in "+section)

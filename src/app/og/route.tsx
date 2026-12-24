@@ -8,6 +8,6 @@ export async function GET(request:Request){
  const entry=slug&&collections.includes(section as Collection)?(await entries(section as Collection)).find(e=>e.href===path&&!e.fixture):undefined
  const title=entry?.title||(sections.find(s=>s===section)?.toUpperCase()||site.name)
  return new ImageResponse(<div style={{display:"flex",flexDirection:"column",justifyContent:"space-between",width:"100%",height:"100%",background:"#121311",color:"#f3efe6",padding:82}}>
- <div style={{fontSize:34,color:"#ff774b"}}>DH / {site.name}</div>
+ <div style={{display:"flex",fontSize:34,color:"#ff774b"}}>DH / {site.name}</div>
  <div style={{fontSize:title.length>35?64:108,letterSpacing:"-3px",maxHeight:370,overflow:"hidden"}}>{title.slice(0,106)}</div></div>,{width:1200,height:630})
 }
