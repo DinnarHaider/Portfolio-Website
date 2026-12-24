@@ -10,7 +10,7 @@ const url=z.url({protocol:/^https?$/}).optional()
 const list=z.array(z.string()).default([])
 export const schema=z.strictObject({
  title:z.string().trim().min(1),description:z.string().default(""),subtitle:z.string().optional(),draft:z.boolean().default(true),featured:z.boolean().default(false),category:z.string().optional(),tags:list,date,updated:date,
- cover:z.string().optional(),thumbnail:z.string().optional(),screenshots:list,video:z.string().optional(),scene:z.boolean().optional(),
+ cover:z.string().optional(),thumbnail:z.string().optional(),screenshots:list,video:z.string().optional(),scene:z.union([z.boolean(),z.string()]).optional(),
  year:z.coerce.string().optional(),status:z.string().optional(),technologies:list,github:url,demo:url,writeup:url,
  kind:z.enum(["subject","lesson"]).optional(),subject:z.string().optional(),course:z.string().optional(),chapter:z.string().optional(),difficulty:z.string().optional(),prerequisites:list,order:z.number().default(0),related:list,
  original:url,external:z.boolean().default(false),minutes:z.number().positive().optional()
