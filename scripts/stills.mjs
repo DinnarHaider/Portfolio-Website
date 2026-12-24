@@ -12,7 +12,7 @@ const js = await build({
 });
 const browser = await chromium.launch({
   channel: "chrome",
-  args: ["--enable-gpu","--use-angle=gl","--enable-unsafe-swiftshader"],
+  args: ["--enable-gpu", "--use-angle=gl", "--enable-unsafe-swiftshader"],
 });
 try {
   const page = await browser.newPage();
@@ -27,18 +27,16 @@ try {
           .toBuffer()
       ).toString("base64")
     : "";
-  await page.evaluate(
-    async (src) => {
-      const img = new Image();
-      if (src) {
-        img.src = src;
-        await img.decode();
-      }
-      window.capture = window.study.setup(src ? img : undefined);
-    },
-    portrait,
-  );
-  const pinsBySize = {};const shelf={}
+  await page.evaluate(async (src) => {
+    const img = new Image();
+    if (src) {
+      img.src = src;
+      await img.decode();
+    }
+    window.capture = window.study.setup(src ? img : undefined);
+  }, portrait);
+  const pinsBySize = {};
+  const shelf = {};
   const sizes = {
     wide: [1792, 1120],
     square: [1152, 1440],
@@ -51,7 +49,7 @@ try {
         jobs.push("public/study/" + name + i + ":" + w + ":" + h + ":" + i);
     for (let mode = 0; mode < 4; mode++)
       for (let i = 1; i <= 9; i++) {
-        if(i===5)continue
+        if (i === 5) continue;
         jobs.push(
           "public/study/desk" +
             i +
@@ -86,14 +84,25 @@ try {
     );
     for (const [name, [width, height]] of Object.entries(sizes))
       if (path === "public/study/" + name + "0") {
-        pinsBySize[name] = { aspect: width / height, pins:pins.slice(0,14) };
+        pinsBySize[name] = { aspect: width / height, pins: pins.slice(0, 14) };
       }
-    if (/^public\/study\/(desk|tall)6-0$/.test(path))shelf[path.includes("tall")?"tall":"desk"]={aspect:w/h,pins:pins.slice(14)}
+    if (/^public\/study\/(desk|tall)6-0$/.test(path))
+      shelf[path.includes("tall") ? "tall" : "desk"] = {
+        aspect: w / h,
+        pins: pins.slice(14),
+      };
     writeFileSync(path + ".webp", Buffer.from(url.split(",")[1], "base64"));
   }
-  if(Object.keys(shelf).length===2)writeFileSync("src/components/study/shelf.json",JSON.stringify(shelf,null,2)+"\n")
+  if (Object.keys(shelf).length === 2)
+    writeFileSync(
+      "src/components/study/shelf.json",
+      JSON.stringify(shelf, null, 2) + "\n",
+    );
   if (Object.keys(pinsBySize).length === 3)
-    writeFileSync("src/components/study/pins.json", JSON.stringify(pinsBySize,null,2)+"\n");
+    writeFileSync(
+      "src/components/study/pins.json",
+      JSON.stringify(pinsBySize, null, 2) + "\n",
+    );
 } finally {
   await browser.close();
 }

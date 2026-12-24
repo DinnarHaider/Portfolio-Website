@@ -11,9 +11,11 @@ export type Input = {
   y: number;
   hover: number;
   spin: number;
-
 };
 type Props = {
+  selected: number;
+  played: boolean;
+  pulse: number;
   input: RefObject<Input>;
   view: number;
   mode: number;
@@ -57,6 +59,9 @@ function illuminate(
   );
 }
 function World({
+  selected,
+  played,
+  pulse,
   input,
   view,
   mode,
@@ -89,6 +94,7 @@ function World({
     dx: 0,
     dy: 0,
     started: false,
+    pulse: 0,
     open: 0,
     modeChange: false,
     light: 0,
@@ -115,7 +121,7 @@ function World({
   useEffect(() => {
     if (softwareRenderer || !active) return;
     const timeline = gsap.timeline({
-      defaults: { duration: 1.17, ease: "power3.inOut" },
+      defaults: { duration: view >= 6 ? 1.13 : 1.04, ease: "power2.inOut" },
       onUpdate: () => {
         invalidate();
       },
@@ -150,7 +156,7 @@ function World({
       clearInterval(interval);
       window.removeEventListener("study-input", redraw);
     };
-  }, [active, mode, lamp, end, invalidate]);
+  }, [active, mode, lamp, end, invalidate, selected, played, pulse]);
   useFrame((_, delta) => {
     const i = input.current,
       k = tick.current;
@@ -166,8 +172,11 @@ function World({
     if (!low && delta < 0.5) {
       k.elapsed += delta;
       if (++k.frames > 45) {
-        if (k.elapsed > 1.25 && gl.getPixelRatio() > 0.75)
-          setDpr(Math.max(0.75, gl.getPixelRatio() * 0.8));
+        // Keep native detail when frames are timely. On slower graphics chips
+        // spend the next samples near a 30 FPS budget before dropping further.
+        const ratio = gl.getPixelRatio();
+        if (k.elapsed > 1.55 && ratio > 0.82)
+          setDpr(Math.max(0.82, ratio * 0.91));
         k.frames = 0;
         k.elapsed = 0;
       }
@@ -205,8 +214,11 @@ function World({
       k.light > 0 ? 1 - Math.exp(-4.7 * dt) : 1,
       open,
       raised,
-
+      view === 6 ? selected : -1,
     );
+    world.game.move(view === 8 && played, softwareRenderer ? 1 : dt);
+    world.pendulum.step(dt, pulse !== k.pulse);
+    k.pulse = pulse;
     animateObject(
       world,
       gl,
@@ -218,8 +230,9 @@ function World({
         k.modeChange,
     );
     k.open = open;
-    if (view === 0) {
-      align(project(world.objects, camera));
+    if (view === 0 || view === 6) {
+      const pts = project(world.objects, camera);
+      align(view === 0 ? pts.slice(0, 14) : pts.slice(14));
     }
 
     illuminate(world, view, i, dt);
@@ -236,7 +249,7 @@ export default function Scene(props: Props) {
     softwareRenderer ||
     (site.quality === "auto" && navigator.hardwareConcurrency <= 4);
   const dpr = softwareRenderer
-    ? 0.92
+    ? 1
     : low
       ? 1
       : site.quality === "medium"
@@ -246,8 +259,8 @@ export default function Scene(props: Props) {
   useEffect(() => {
     const photo = new Image();
     if (site.photo) photo.src = site.photo;
-    Promise.allSettled([site.photo ? photo.decode() : undefined]).then(
-      () => loaded({ portrait: photo.naturalWidth ? photo : undefined }),
+    Promise.allSettled([site.photo ? photo.decode() : undefined]).then(() =>
+      loaded({ portrait: photo.naturalWidth ? photo : undefined }),
     );
   }, []);
   if (!assets) return null;
@@ -257,7 +270,7 @@ export default function Scene(props: Props) {
       frameloop={props.active ? (low ? "demand" : "always") : "never"}
       gl={{
         alpha: false,
-        antialias: !low || softwareRenderer,
+        antialias: true,
         powerPreference: "high-performance",
       }}
       camera={{ near: 0.045, far: 48 }}

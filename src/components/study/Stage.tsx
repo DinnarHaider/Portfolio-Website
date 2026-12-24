@@ -1,5 +1,8 @@
 "use client";
-import {Poem} from "./Poem"
+import { Inspect, Discover } from "./Inspect";
+import { titles } from "./titles";
+import shelf from "./shelf.json";
+import { Poem } from "./Poem";
 import {
   Component,
   useRef,
@@ -42,6 +45,10 @@ const objects = [
   "Pakistan time",
   "About me",
   "Learn",
+  "Browse books",
+  "Look outside",
+  "Study the board",
+  "Pendulums",
 ];
 // Position the links on the server too. Scale the baked projection just as
 // object-fit: cover scales each source, before the first browser effect.
@@ -128,10 +135,16 @@ function Time({ mode, set }: { mode: number; set: (m: number) => void }) {
 }
 export default function Stage() {
   const path = usePathname();
-  const view = sections.findIndex((s) => path === "/" + s) + 1,
+  const [detail, inspect] = useState(0);
+  const [selected, select] = useState(0);
+  const [played, play] = useState(false);
+  const [pulse, strike] = useState(0);
+  if (path !== "/" && detail) inspect(0);
+  const view =
+      path === "/" ? detail : sections.findIndex((s) => path === "/" + s) + 1,
     home = path === "/",
     shown = home || view > 0;
-  const [reading,read]=useState(false)
+  const [reading, read] = useState(false);
   const [visited, visit] = useState(false);
   const [ready, markReady] = useState(false),
     [failed, setFailed] = useState(false);
@@ -152,7 +165,10 @@ export default function Stage() {
       const el = children[i] as HTMLElement;
       if (!el) return;
       const visible =
-        i < 4 || (x >= 0 && x <= 1 && y >= 0 && y <= 1) ? "visible" : "hidden";
+        (i < 4 && !el.classList.contains("volume")) ||
+        (x >= 0 && x <= 1 && y >= 0 && y <= 1)
+          ? "visible"
+          : "hidden";
       const left = (x * 100).toFixed(3) + "%",
         top = (y * 100).toFixed(3) + "%";
       if (el.style.visibility !== visible) el.style.visibility = visible;
@@ -186,16 +202,20 @@ export default function Stage() {
     return () => clearTimeout(timer);
   }, [notice]);
   useEffect(() => {
-    if (!home || (live && ready)) return;
+    if (!home || (live && ready) || (detail && detail !== 6)) return;
     const node = stage.current!;
     const sync = () => {
       const aspect = node.clientWidth / node.clientHeight;
       const still =
-        aspect <= 0.69
-          ? frames.phone
-          : aspect <= 1.05
-            ? frames.square
-            : frames.wide;
+        detail === 6
+          ? aspect <= 1.05
+            ? shelf.tall
+            : shelf.desk
+          : aspect <= 0.69
+            ? frames.phone
+            : aspect <= 1.05
+              ? frames.square
+              : frames.wide;
       align(
         still.pins.map(([x, y]) => [
           0.5 + (x - 0.5) * Math.max(1, still.aspect / aspect),
@@ -207,7 +227,38 @@ export default function Stage() {
     observer.observe(node);
     sync();
     return () => observer.disconnect();
-  }, [align, home, live, ready]);
+  }, [align, home, live, ready, detail]);
+  function back() {
+    inspect(0);
+    requestAnimationFrame(() =>
+      stage.current
+        ?.querySelector<HTMLElement>(".discover summary")
+        ?.focus({ preventScroll: true }),
+    );
+  }
+  useEffect(() => {
+    if (!detail) return;
+    const key = (e: KeyboardEvent) => {
+      if (document.querySelector("dialog[open],nav.open")) return;
+      if (e.key === "Escape" && !document.fullscreenElement) back();
+      if (detail === 6 && (e.key === "ArrowRight" || e.key === "ArrowLeft"))
+        select(
+          (n) =>
+            (n + (e.key === "ArrowRight" ? 1 : titles.length - 1)) %
+            titles.length,
+        );
+    };
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, [detail]);
+  useEffect(() => {
+    if (!live || detail < 8) return;
+    const timer = setTimeout(() => {
+      if (detail === 9) strike((n) => n + 1);
+      else play(true);
+    }, 1100);
+    return () => clearTimeout(timer);
+  }, [detail, live]);
   function highlight(i: number) {
     input.current.hover = i;
     if (softwareRenderer) window.dispatchEvent(new Event("study-input"));
@@ -215,10 +266,16 @@ export default function Stage() {
   function interact(i: number) {
     highlight(-1);
     dismiss(false);
+    if (i >= 10) {
+      inspect(i - 4);
+      play(false);
+      select(0);
+      return;
+    }
     if (i === 4) toggle(!lamp);
     if (i === 5) input.current.spin = 8;
-    if(i===6)read(true)
-    if (softwareRenderer && i===5)
+    if (i === 6) read(true);
+    if (softwareRenderer && i === 5)
       window.setTimeout(() => highlight(-1), 1800);
     if (i === 7)
       say(
@@ -237,6 +294,7 @@ export default function Stage() {
       ref={stage}
       hidden={!shown}
       data-ready={live && ready}
+      data-detail={detail}
       data-active={live}
       data-home={home}
       onPointerMove={(e) => {
@@ -283,9 +341,12 @@ export default function Stage() {
         <Guard fail={fail}>
           <Scene
             input={input}
+            selected={selected}
+            played={played}
+            pulse={pulse}
             mode={mode}
             lamp={lamp}
-            active={shown&&!reading}
+            active={shown && !reading}
             view={view}
             ready={markReady}
             failed={fail}
@@ -293,8 +354,39 @@ export default function Stage() {
           />
         </Guard>
       )}
-<div className="shade" />{reading&&home&&<Poem close={()=>read(false)}/>}
-      {home && (
+      <div className="shade" />
+      {reading && home && <Poem close={() => read(false)} />}
+      {home && detail > 0 && (
+        <>
+          {detail === 6 && (
+            <div className="pins shelf-pins" ref={pins}>
+              {titles.map(([name], i) => (
+                <button
+                  className="volume"
+                  key={name}
+                  aria-pressed={i === selected}
+                  aria-label={name}
+                  onClick={() => select(i)}
+                />
+              ))}
+            </div>
+          )}
+          <Inspect
+            view={detail}
+            book={selected}
+            select={select}
+            back={back}
+            live={live}
+            played={played}
+            spin={() => interact(5)}
+            action={() => {
+              if (detail === 8) play(!played);
+              else strike((n) => n + 1);
+            }}
+          />
+        </>
+      )}
+      {home && detail === 0 && (
         <>
           <div
             className="pins"
@@ -329,7 +421,7 @@ export default function Stage() {
                   <span>{label}</span>
                 </>
               );
-              return i < 4 || i > 7 ? (
+              return i < 4 || i === 8 || i === 9 ? (
                 <Link
                   key={i}
                   {...attrs}
@@ -341,7 +433,7 @@ export default function Stage() {
                 <button
                   key={i}
                   {...attrs}
-                  hidden={!live && i !== 7 && i!==6}
+                  hidden={!live && (i === 4 || i === 5)}
                   aria-pressed={i === 4 ? lamp : undefined}
                 >
                   {tag}
@@ -370,6 +462,7 @@ export default function Stage() {
                 ))}
             </div>
             <div className="flex gap-3">
+              <Discover open={interact} />
               {failed && (
                 <button
                   className="round"
