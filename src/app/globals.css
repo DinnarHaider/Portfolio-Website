@@ -919,7 +919,23 @@ header :is(.tools, nav, .brand) {
 }
 .poem p {
   margin-top: 1.5em;
-  white-space: pre-wrap;
+}
+.poem p span {
+  display: block;
+  padding-left: 1.8em;
+  text-indent: -1.8em;
+}
+.poem p span:nth-child(even) {
+  margin-left: 1em;
+}
+@media (max-width: 520px) {
+  .poem p span {
+    margin-bottom: 0.4em;
+  }
+  .poem button {
+    position: relative;
+    top: 0;
+  }
 }
 header[data-home="true"],
 body:has(.index) header {

@@ -1,3 +1,6 @@
+import { titles } from "../src/components/study/titles";
+import { poem } from "../src/components/study/verse";
+import shelf from "../src/components/study/shelf.json";
 import { describe, expect, it } from "vitest";
 import { PerspectiveCamera, Vector3 } from "three";
 import { place, shot } from "../src/components/study/camera";
@@ -34,5 +37,25 @@ describe("study camera composition", () => {
         expect(y).toBeLessThan(0.75);
       }
     }
+  });
+});
+
+describe("study details", () => {
+  it("provides a spine for every title in both shelf projections", () => {
+    expect(titles).toHaveLength(16);
+    expect(new Set(titles.map(([title]) => title)).size).toBe(16);
+    for (const { pins } of Object.values(shelf)) {
+      expect(pins).toHaveLength(titles.length);
+      for (const point of pins)
+        for (const n of point) {
+          expect(n).toBeGreaterThan(0);
+          expect(n).toBeLessThan(1);
+        }
+    }
+  });
+  it("keeps four complete stanzas in the print and reader", () => {
+    expect(poem.split("\n\n").map((s) => s.split("\n").length)).toEqual([
+      8, 8, 8, 8,
+    ]);
   });
 });

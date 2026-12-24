@@ -238,3 +238,60 @@ test("clock, period menu, dismissal and focus", async ({ page }) => {
   await expect(page.locator(".period summary")).toBeFocused();
   await expect(page.locator(".period button").first()).toBeHidden();
 });
+
+test("read the framed verse and browse the shelves with reduced motion", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".pin6").press("Enter");
+  const poem = page.getByRole("dialog", { name: "If—" });
+  await expect(poem.locator("p")).toHaveCount(4);
+  await expect(poem).toContainText("my son!");
+  await page.keyboard.press("Escape");
+  await expect(poem).toBeHidden();
+  await expect(page.locator(".pin6")).toBeFocused();
+  await page.locator(".pin10").click();
+  await expect(page.locator(".catalog")).toContainText(
+    "Introduction to Algorithms",
+  );
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".catalog")).toContainText("François Chollet");
+  await page.getByRole("button", { name: "Previous book" }).click();
+  await expect(page.locator(".catalog")).toContainText("Cormen");
+  await expect(page.locator(".volume")).toHaveCount(16);
+  await page.getByRole("button", { name: "Meditations" }).click();
+  await expect(page.locator(".catalog")).toContainText("Marcus Aurelius");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".discover summary")).toBeFocused();
+});
+test("phone compass reaches details beyond the portrait crop", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 710 });
+  await page.goto("/");
+  for (const [index, name] of [
+    "Bookshelves",
+    "Window view",
+    "Chessboard",
+    "Newton’s cradle",
+  ].entries()) {
+    await page.locator(".discover summary").click();
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(page.locator(".stage img")).toHaveJSProperty(
+      "currentSrc",
+      new URL("/study/tall" + (index + 6) + "-0.webp", page.url()).href,
+    );
+    await page.locator(".leave").click();
+  }
+  await page.locator(".discover summary").click();
+  await page.getByRole("button", { name: "Framed poem" }).click();
+  await expect(page.locator(".poem")).toBeInViewport();
+  expect(
+    await page
+      .locator(".poem")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth),
+  ).toBe(true);
+  await page.getByLabel("Close poem").click();
+  await expect(page.locator(".discover summary")).toBeFocused();
+  await expect(page.locator("canvas")).toHaveCount(0);
+});
