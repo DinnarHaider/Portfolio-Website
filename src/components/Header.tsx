@@ -1,7 +1,16 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Sun, Moon, Search, Menu, X, Box } from "lucide-react";
+import {
+  Sun,
+  Moon,
+  Search,
+  Menu,
+  X,
+  Pause,
+  Play,
+  ArrowLeft,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { sections, site } from "@/config/site";
 let capable: boolean | undefined;
@@ -43,7 +52,9 @@ export function useEffects() {
           : !media.matches &&
             site.quality !== "still" &&
             !net?.saveData &&
-            !net?.effectiveType.includes("2g")) && supports3D(),
+            !net?.effectiveType.includes("2g")) &&
+          supports3D() &&
+          (choice === "on" || !softwareRenderer),
       );
     }
     sync();
@@ -58,9 +69,10 @@ export function useEffects() {
 }
 export default function Header() {
   const path = usePathname(),
-    current = path.split("/")[1] || "about";
+    current = path.split("/")[1] || "";
   const [open, setOpen] = useState(false);
   const active = useEffects();
+  const [unavailable, setUnavailable] = useState(false);
   useEffect(() => {
     if (open) document.querySelector<HTMLAnchorElement>("#primary a")?.focus();
   }, [open]);
@@ -88,18 +100,28 @@ export default function Header() {
   }, [open]);
   return (
     <header
+      data-home={path === "/"}
       onClick={(e) => {
         if ((e.target as Element).closest("a")) setOpen(false);
       }}
     >
       <Link href="/" aria-label={site.name + " home"} className="brand">
-        <svg viewBox="0 0 52 40" fill="currentColor" aria-hidden="true">
+        <svg
+          viewBox="0 0 48 48"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.65"
+          strokeLinejoin="round"
+        >
+          <path d="M4 14q11 0 20 8 9-8 20-8v23q-11-1-20 5-9-6-20-5zM24 22v20M8 10q7 0 13 6M40 10q-7 0-13 6M9 20q6 0 11 4m-11 2q6 0 11 4m19-10q-6 0-11 4m11 2q-6 0-11 4" />
           <path
-            fillRule="evenodd"
-            d="M0 2h12C38 2 38 38 12 38H0v-1l4-1V4L0 3zm10 2v32h2C30 36 30 4 12 4z"
+            fill="currentColor"
+            stroke="none"
+            d="m24 1 2 6 5 2-5 2-2 6-2-6-5-2 5-2z"
           />
-          <path d="M21 2h14v1l-4 1v14h12V4l-4-1V2h13v1l-3 1v32l3 1v1H39v-1l4-1V20H31v16l4 1v1H21v-1l4-1V4l-4-1z" />
         </svg>
+        {site.name}
       </Link>
       <nav id="primary" aria-label="Main" className={open ? "open" : ""}>
         {sections.map((s) => (
@@ -113,9 +135,15 @@ export default function Header() {
         ))}
       </nav>
       <div className="tools flex items-center">
+        {path !== "/" && (
+          <Link href="/" className="return" aria-label="Return to room">
+            <ArrowLeft />
+            <span>Room</span>
+          </Link>
+        )}
         <Link
           href="/search"
-          aria-label="Search ⌘ K"
+          aria-label="Search"
           aria-keyshortcuts="Control+k Meta+k"
           className="search"
           onClick={(e) => {
@@ -125,7 +153,6 @@ export default function Header() {
           }}
         >
           <Search />
-          <kbd>⌘ K</kbd>
         </Link>
         <button
           className="theme"
@@ -145,20 +172,34 @@ export default function Header() {
         <button
           className="effects"
           aria-pressed={active}
-          aria-label={"3D effects, 3D " + (active ? "On" : "Off")}
-          title={active ? "Disable 3D" : "Enable 3D"}
+          aria-label="3D effects"
+          disabled={unavailable}
+          title={
+            unavailable
+              ? "WebGL unavailable"
+              : active
+                ? "Pause room effects"
+                : "Enable room effects"
+          }
           onClick={() => {
             manual = active ? "off" : "on";
-            capable = undefined;
+            if (!active && !supports3D()) {
+              setUnavailable(true);
+              return;
+            }
             try {
               localStorage.setItem("effects", manual);
             } catch {}
             window.dispatchEvent(new Event("effects"));
           }}
         >
-          <Box />
-          <span>3D {active ? "On" : "Off"}</span>
+          {active ? <Pause /> : <Play />}
         </button>
+        {unavailable && (
+          <span role="status" className="sr-only">
+            WebGL is unavailable. You can still explore the room.
+          </span>
+        )}
         <button
           className="menu"
           aria-expanded={open}

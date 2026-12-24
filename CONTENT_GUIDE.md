@@ -2,7 +2,9 @@
 
 ## Profile
 
-Edit src/config/site.ts. Use short copy in intro for the landing page. The default sentence describes the site. Longer material belongs in biography, education, interests, now or philosophy. Newlines are preserved. Empty fields, CV, portrait and contact links disappear. Use a local path such as /images/portrait.webp for photo after adding the file under public/images. Set cv to a local PDF path, email to a plain email address and socials to an array of objects with name and url. The supplied Substack profile is independent of any feed.
+Edit src/config/site.ts. Use short copy in intro for the personal journal on About. The default points to Substack. Longer material belongs in biography, education, interests, now or philosophy. Newlines are preserved. Empty fields, CV, portrait and contact links disappear. Use a local path such as /images/portrait.webp for photo after adding the file under public/images. Set cv to a local PDF path, email to a plain email address and socials to an array of objects with name and url. The supplied Substack profile is independent of any feed.
+
+The desk frame also uses photo. It shows an astronomical drawing until a photo is provided. The calligraphy field supplies the Urdu print on the wall. It defaults to علم (knowledge) in Noto Nastaliq Urdu. Run `node scripts/stills.mjs` after editing either field to update the fallback images. Only use portraits cleared for public display.
 
 ## Drafts and examples
 

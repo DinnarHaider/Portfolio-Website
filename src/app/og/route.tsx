@@ -23,12 +23,12 @@ export async function GET(request: Request) {
         justifyContent: "space-between",
         width: "100%",
         height: "100%",
-        background: "#121311",
+        background: "#173d35",
         color: "#f3efe6",
         padding: 82,
       }}
     >
-      <div style={{ display: "flex", fontSize: 34, color: "#ff774b" }}>
+      <div style={{ display: "flex", fontSize: 34, color: "#eabe7f" }}>
         DH / {site.name}
       </div>
       <div

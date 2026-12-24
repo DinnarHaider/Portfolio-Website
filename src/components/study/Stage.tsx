@@ -1,0 +1,401 @@
+"use client";
+import {
+  Component,
+  useRef,
+  useState,
+  useCallback,
+  useEffect,
+  type ReactNode,
+  type CSSProperties,
+} from "react";
+import Link from "next/link";
+import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
+import {
+  CloudRain,
+  Sunrise,
+  Sunset,
+  MoonStar,
+  ChevronUp,
+  Maximize,
+  Minimize,
+  Check,
+  Mouse,
+  RotateCcw,
+} from "lucide-react";
+import { sections } from "@/config/site";
+import { useEffects, softwareRenderer } from "../Header";
+import frames from "./pins.json";
+import type { Input } from "./Scene";
+const Scene = dynamic(() => import("./Scene"), { ssr: false });
+const skies = ["Rainy evening", "Morning", "Golden hour", "Midnight"];
+const icons = [CloudRain, Sunrise, Sunset, MoonStar];
+const objects = [
+  "About me",
+  "Projects",
+  "Learn",
+  "Writing",
+  "Desk lamp",
+  "Globe",
+  "Chai",
+  "Pakistan time",
+  "About me",
+  "Learn",
+];
+// Position the links on the server too. Scale the baked projection just as
+// object-fit: cover scales each source, before the first browser effect.
+const fallbackPositions = objects.map((_, i) => {
+  const style: Record<string, string> = {};
+  for (const [key, frame] of Object.entries(frames)) {
+    const [x, y] = frame.pins[i];
+    style["--" + key + "-x"] =
+      "calc(50% + " +
+      (x - 0.5) +
+      " * max(100%, " +
+      frame.aspect * 100 +
+      "cqh))";
+    style["--" + key + "-y"] =
+      "calc(50% + " +
+      (y - 0.5) +
+      " * max(100%, " +
+      100 / frame.aspect +
+      "cqw))";
+  }
+  return style as CSSProperties;
+});
+class Guard extends Component<{ children: ReactNode; fail: () => void }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.fail();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+function Time({ mode, set }: { mode: number; set: (m: number) => void }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const close = (e: Event) => {
+      if (!ref.current?.contains(e.target as Node))
+        ref.current?.removeAttribute("open");
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && ref.current?.open) {
+        ref.current.open = false;
+        ref.current.querySelector("summary")?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", key);
+    };
+  }, []);
+  const Icon = icons[mode];
+  return (
+    <details className="period" ref={ref}>
+      <summary>
+        <Icon />
+        {skies[mode]}
+        <ChevronUp />
+      </summary>
+      <div>
+        {icons.map((Symbol, i) => (
+          <button
+            key={i}
+            aria-pressed={mode === i}
+            onClick={() => {
+              set(i);
+              if (ref.current) {
+                ref.current.open = false;
+                ref.current.querySelector("summary")?.focus();
+              }
+            }}
+          >
+            <Symbol />
+            {skies[i]}
+            {i === mode && <Check />}
+          </button>
+        ))}
+      </div>
+    </details>
+  );
+}
+export default function Stage() {
+  const path = usePathname();
+  const view = sections.findIndex((s) => path === "/" + s) + 1,
+    home = path === "/",
+    shown = home || view > 0;
+  const [visited, visit] = useState(false);
+  const [ready, markReady] = useState(false),
+    [failed, setFailed] = useState(false);
+  const [mode, setMode] = useState(0),
+    [lamp, toggle] = useState(true);
+  const [notice, say] = useState(""),
+    [full, expand] = useState(false);
+  const [hint, dismiss] = useState(true);
+  const active = useEffects();
+  const live = active && !failed;
+  const stage = useRef<HTMLDivElement>(null),
+    pins = useRef<HTMLDivElement>(null);
+  const input = useRef<Input>({ x: 0, y: 0, spin: 0, tea: 0, hover: -1 });
+  const align = useCallback((points: number[][]) => {
+    const children = pins.current?.children;
+    if (!children) return;
+    points.forEach(([x, y], i) => {
+      const el = children[i] as HTMLElement;
+      if (!el) return;
+      const visible =
+        i < 4 || (x >= 0 && x <= 1 && y >= 0 && y <= 1) ? "visible" : "hidden";
+      const left = (x * 100).toFixed(3) + "%",
+        top = (y * 100).toFixed(3) + "%";
+      if (el.style.visibility !== visible) el.style.visibility = visible;
+      if (el.style.left !== left) el.style.left = left;
+      if (el.style.top !== top) el.style.top = top;
+    });
+  }, []);
+  const fail = useCallback(() => setFailed(true), []);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) visit(true);
+    });
+    observer.observe(stage.current!);
+    function sync() {
+      expand(!!document.fullscreenElement);
+      try {
+        const saved = Number(localStorage.getItem("study-time"));
+        if (skies[saved]) setMode(saved);
+      } catch {}
+    }
+    sync();
+    document.addEventListener("fullscreenchange", sync);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("fullscreenchange", sync);
+    };
+  }, []);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => say(""), 3300);
+    return () => clearTimeout(timer);
+  }, [notice]);
+  useEffect(() => {
+    if (!home || (live && ready)) return;
+    const node = stage.current!;
+    const sync = () => {
+      const aspect = node.clientWidth / node.clientHeight;
+      const still =
+        aspect <= 0.69
+          ? frames.phone
+          : aspect <= 1.05
+            ? frames.square
+            : frames.wide;
+      align(
+        still.pins.map(([x, y]) => [
+          0.5 + (x - 0.5) * Math.max(1, still.aspect / aspect),
+          0.5 + (y - 0.5) * Math.max(1, aspect / still.aspect),
+        ]),
+      );
+    };
+    const observer = new ResizeObserver(sync);
+    observer.observe(node);
+    sync();
+    return () => observer.disconnect();
+  }, [align, home, live, ready]);
+  function highlight(i: number) {
+    input.current.hover = i;
+    if (softwareRenderer) window.dispatchEvent(new Event("study-input"));
+  }
+  function interact(i: number) {
+    highlight(-1);
+    dismiss(false);
+    if (i === 4) toggle(!lamp);
+    if (i === 5) input.current.spin = 8;
+    if (i === 6) input.current.tea = 1.6;
+    if (softwareRenderer && (i === 5 || i === 6))
+      window.setTimeout(() => highlight(-1), 1800);
+    if (i === 7)
+      say(
+        "Pakistan · " +
+          new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Asia/Karachi",
+            hour: "2-digit",
+            minute: "2-digit",
+          }).format(new Date()),
+      );
+  }
+  const awake = live && visited;
+  return (
+    <div
+      className="stage"
+      ref={stage}
+      hidden={!shown}
+      data-ready={live && ready}
+      data-active={live}
+      data-home={home}
+      onPointerMove={(e) => {
+        input.current.x = e.clientX / innerWidth - 0.5;
+        input.current.y = 0.5 - e.clientY / innerHeight;
+      }}
+      onPointerLeave={() => {
+        input.current.x = input.current.y = 0;
+      }}
+    >
+      {shown && (
+        <picture className="still" key={view}>
+          {!view && (
+            <>
+              <source
+                media="(max-aspect-ratio:69/100)"
+                srcSet={"/study/phone" + mode + ".webp"}
+              />
+              <source
+                media="(max-aspect-ratio:105/100)"
+                srcSet={"/study/square" + mode + ".webp"}
+              />
+            </>
+          )}
+
+          {view > 0 && (
+            <source
+              media="(max-aspect-ratio:105/100)"
+              srcSet={"/study/tall" + view + "-" + mode + ".webp"}
+            />
+          )}
+          <img
+            src={
+              view
+                ? "/study/desk" + view + "-" + mode + ".webp"
+                : "/study/wide" + mode + ".webp"
+            }
+            alt=""
+            fetchPriority="high"
+          />
+        </picture>
+      )}
+      {awake && (
+        <Guard fail={fail}>
+          <Scene
+            input={input}
+            mode={mode}
+            lamp={lamp}
+            active={shown}
+            view={view}
+            ready={markReady}
+            failed={fail}
+            align={align}
+          />
+        </Guard>
+      )}
+      <div className="shade" />
+      {home && (
+        <>
+          <div
+            className="pins"
+            ref={pins}
+            aria-label="Objects in the study"
+            role="group"
+          >
+            {objects.map((label, i) => {
+              const attrs = {
+                className: "pin pin" + i,
+                style: fallbackPositions[i],
+                "aria-label": label,
+                onPointerEnter: () => {
+                  highlight(i);
+                  if (i < 4) dismiss(false);
+                },
+                onPointerLeave: () => {
+                  highlight(-1);
+                },
+                onFocus: () => {
+                  highlight(i);
+                  dismiss(false);
+                },
+                onBlur: () => {
+                  highlight(-1);
+                },
+                onClick: () => interact(i),
+              };
+              const tag = (
+                <>
+                  <i />
+                  <span>{label}</span>
+                </>
+              );
+              return i < 4 || i > 7 ? (
+                <Link
+                  key={i}
+                  {...attrs}
+                  href={"/" + sections[i === 8 ? 0 : i === 9 ? 2 : i]}
+                >
+                  {tag}
+                </Link>
+              ) : (
+                <button
+                  key={i}
+                  {...attrs}
+                  hidden={!live && i !== 7}
+                  aria-pressed={i === 4 ? lamp : undefined}
+                >
+                  {tag}
+                </button>
+              );
+            })}
+          </div>
+          <div className="room-tools">
+            <Time
+              mode={mode}
+              set={(i) => {
+                dismiss(false);
+                setMode(i);
+                try {
+                  localStorage.setItem("study-time", String(i));
+                } catch {}
+              }}
+            />
+            <div role="status" className="guide">
+              {notice ||
+                (hint && (
+                  <>
+                    <Mouse />
+                    Explore the room.
+                  </>
+                ))}
+            </div>
+            <div className="flex gap-3">
+              {failed && (
+                <button
+                  className="round"
+                  aria-label="Retry 3D"
+                  onClick={() => setFailed(false)}
+                >
+                  <RotateCcw />
+                </button>
+              )}
+              <button
+                className="round"
+                aria-label={full ? "Exit fullscreen" : "Fullscreen"}
+                onClick={async () => {
+                  try {
+                    if (document.fullscreenElement)
+                      await document.exitFullscreen();
+                    else await document.documentElement.requestFullscreen();
+                  } catch {
+                    say("Fullscreen unavailable");
+                  }
+                }}
+              >
+                {full ? <Minimize /> : <Maximize />}
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

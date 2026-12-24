@@ -8,6 +8,7 @@ export const site = {
   now: "",
   philosophy: "",
   photo: "",
+  calligraphy: "علم",
   cv: "",
   email: "",
   socials: [] as { name: string; url: string }[],
@@ -19,8 +20,7 @@ export const site = {
     process.env.PREVIEW_CONTENT === "true" ||
     (process.env.PREVIEW_CONTENT === undefined &&
       process.env.NODE_ENV === "development"),
-  theme: "dark",
+  theme: "light",
   quality: "auto" as "auto" | "high" | "medium" | "low" | "still",
 };
 export const sections = ["about", "projects", "learn", "writing"] as const;
-export const studies = ["Continuum", "Assembly", "Orbit", "Folio"];

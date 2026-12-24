@@ -1,3 +1,4 @@
+import "@fontsource/noto-nastaliq-urdu/arabic-400.css";
 import { meta, jsonLd } from "@/lib/metadata";
 import { SearchDialog } from "@/components/Search";
 import "@fontsource-variable/newsreader/wght.css";
@@ -7,7 +8,7 @@ import "@fontsource/ibm-plex-mono/latin-400.css";
 import "./globals.css";
 import { site } from "@/config/site";
 import Header from "@/components/Header";
-import Stage from "@/components/art/Stage";
+import Stage from "@/components/study/Stage";
 export const metadata = {
   ...meta("/", site.name),
   title: { default: site.name, template: "%s — " + site.name },
