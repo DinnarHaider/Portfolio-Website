@@ -95,7 +95,7 @@ function Artwork({ entry: e, number }: { entry: Result; number: number }) {
                       " -50 " +
                       -h * 3 +
                       " 0 0 S100 " +
-                      h * 3 +
+                      -h * 3 +
                       " 150 0"
                     }
                   />
@@ -331,7 +331,10 @@ export default function Archive({
                 <Artwork entry={e} number={rows.indexOf(e)} />
                 <div className="label">
                   Subject · {rows.filter((v) => v.subject === e.title).length}{" "}
-                  lessons{e.fixture && " · Sample"}
+                  {rows.filter((v) => v.subject === e.title).length === 1
+                    ? "lesson"
+                    : "lessons"}
+                  {e.fixture && " · Sample"}
                 </div>
                 <h2>{e.title}</h2>
                 <p>{e.description}</p>

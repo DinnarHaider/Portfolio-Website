@@ -10,6 +10,7 @@ import katex from "katex";
 import type { Root, RootContent } from "hast";
 import type { MDXComponents } from "mdx/types";
 import {
+  Steps,
   Orbit,
   Parabola,
   BinarySearch,
@@ -53,7 +54,7 @@ export const components: MDXComponents = {
   PullQuote: ({ children }: Block) => (
     <blockquote className="pull">{children}</blockquote>
   ),
-  Steps: ({ children }: Block) => <div className="steps">{children}</div>,
+  Steps,
   Definition: box("Definition"),
   Theorem: box("Theorem"),
   Proof: box("Proof"),

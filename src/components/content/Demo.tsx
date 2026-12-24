@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { Children, useState } from "react";
 import dynamic from "next/dynamic";
 import { useEffects } from "../Header";
 const Diagram = dynamic(() => import("./Diagram"), { ssr: false });
@@ -201,6 +201,23 @@ export function BinarySearch() {
       <button onClick={() => set((step + 1) % 3)}>
         {step === 2 ? "Reset" : "Next step"}
       </button>
+    </div>
+  );
+}
+
+export function Steps({ children }: { children: React.ReactNode }) {
+  const parts = Children.toArray(children).filter(
+    (v) => typeof v !== "string" || v.trim(),
+  );
+  const [count, reveal] = useState(1);
+  return (
+    <div className="note steps">
+      <div aria-live="polite">{parts.slice(0, count)}</div>
+      {parts.length > 1 && (
+        <button onClick={() => reveal(count === parts.length ? 1 : count + 1)}>
+          {count === parts.length ? "Start over" : "Show next step"}
+        </button>
+      )}
     </div>
   );
 }

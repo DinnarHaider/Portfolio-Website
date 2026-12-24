@@ -39,7 +39,7 @@ export default function Controls({
   }, []);
   async function copy() {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(location.origin + path);
       notify("Link copied");
     } catch {
       notify(location.href);

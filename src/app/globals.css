@@ -1129,3 +1129,59 @@ body:is(:has(.writing-layout), :has([data-section="writing"])) {
   --paper: #3f271a;
   --accent: #762235;
 }
+.stage[data-enter="2"] .shade:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 43% 42% at center,
+    #76e4e64a,
+    transparent
+  );
+  animation: dim 0.32s 0.48s both;
+}
+.tracing {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(46vw, 48vh);
+  transform: translate(-50%, -50%);
+  stroke: #815723;
+  stroke-width: 1.2;
+  fill: none;
+  stroke-dasharray: 300;
+  animation: trace 0.51s 0.43s both;
+}
+@keyframes trace {
+  from {
+    stroke-dashoffset: 300;
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0.85;
+  }
+}
+body:has(.stage[data-enter]) .index {
+  animation: arrive 0.36s 0.74s both;
+}
+@keyframes arrive {
+  from {
+    transform: scale(0.92);
+    opacity: 0.4;
+  }
+}
+header[data-home="false"] .effects {
+  box-shadow: none;
+  background: transparent;
+  color: var(--paper);
+  border-color: var(--line);
+}
+@media (max-width: 480px) {
+  header[data-home="false"] .tools .effects {
+    border: none;
+  }
+  header[data-home="false"] .tools .menu {
+    min-width: 34px;
+  }
+}

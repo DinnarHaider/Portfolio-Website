@@ -265,3 +265,55 @@ body:has([data-section="learn"]) {
   height: 1px;
   background: currentColor;
 }
+.bookplate {
+  width: min(90%, 395px);
+  margin: 0 auto 26px;
+  color: var(--accent);
+}
+[data-section="projects"] .empty {
+  font:
+    500 clamp(18px, 2vw, 29px) "Manrope Variable",
+    sans-serif;
+  background: radial-gradient(ellipse, #153046, transparent 72%);
+}
+[data-section="projects"] .jump {
+  padding-bottom: 0.28em;
+  border-bottom: 1px solid currentColor;
+}
+[data-section="projects"] .spotlight .row:hover h2 {
+  color: var(--accent);
+}
+[data-section="learn"] .subject {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1.6em;
+}
+[data-section="learn"] .subject:hover h2 {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+[data-section="writing"] .chronicle .row > small {
+  font: italic 1.25em var(--serif);
+}
+[data-section="writing"] .editorial:after {
+  content: "✧";
+  display: block;
+  font: 24px var(--serif);
+  color: var(--accent);
+  margin-top: 1.15em;
+}
+[data-section="writing"] .filters {
+  margin-top: 1.6em;
+}
+@media (max-width: 480px) {
+  .index .filters select {
+    flex: 1 1 28%;
+    font-size: 14px;
+  }
+  .index .filters {
+    margin-block: 24px;
+  }
+  .index .filters input {
+    flex-basis: 82%;
+  }
+}

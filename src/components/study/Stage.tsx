@@ -362,7 +362,10 @@ export default function Stage() {
           }).format(new Date()),
       );
   }
-  const awake = live && visited;
+  // Preserve the last rendered camera pose while navigating among HTML pages.
+  const [lastView, retain] = useState(view);
+  if (shown && view !== lastView) retain(view);
+  const awake = live && visited && (shown || ready);
   return (
     <div
       className="stage"
@@ -397,7 +400,7 @@ export default function Stage() {
             mode={mode}
             lamp={lamp}
             active={shown && !reading}
-            view={view}
+            view={shown ? view : lastView}
             ready={markReady}
             failed={fail}
             align={align}
@@ -405,6 +408,12 @@ export default function Stage() {
         </Guard>
       )}
       <div className="shade" />
+      {entering && view === 3 && (
+        <svg aria-hidden="true" viewBox="0 0 160 100" className="tracing">
+          <circle cx="80" cy="50" r="38" />
+          <path d="M80 12L113 69H47ZM42 50H118" />
+        </svg>
+      )}
       {reading && home && <Poem close={() => read(false)} />}
       {home && detail > 0 && (
         <>

@@ -124,3 +124,42 @@ body:has(.journal) {
     );
   }
 }
+.identity .action {
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--accent);
+  padding: 0.55em 0.3em;
+  color: var(--accent);
+}
+.identity .action:hover {
+  color: var(--bg);
+  background: var(--accent);
+}
+.identity .label:after {
+  content: "";
+  height: 1px;
+  width: 3em;
+  background: var(--accent);
+}
+@media (max-width: 760px) {
+  .journal {
+    width: 87%;
+  }
+  .identity .label {
+    font-size: 10px;
+    gap: 0.65em;
+  }
+  .identity .label i,
+  .identity .label:after {
+    width: 1.5em;
+  }
+  .leaf {
+    padding-inline: 9%;
+  }
+  .entries .label {
+    max-width: 75%;
+  }
+  .entries:before {
+    right: 11%;
+  }
+}
