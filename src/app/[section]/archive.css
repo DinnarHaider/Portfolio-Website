@@ -153,3 +153,50 @@ body:has([data-section="projects"]) {
     flex: auto;
   }
 }
+body:has([data-section="learn"]) {
+  --accent: #16523f;
+  --bg: #faf7ec;
+  --paper: #1a3129;
+  --muted: #4b5a50;
+}
+[data-theme="dark"] body:has([data-section="learn"]) {
+  --accent: #b3e9c8;
+  --paper: #fff4da;
+  --muted: #cdcfc4;
+  --bg: #112a26;
+}
+.subject .plate,
+.subject:hover .plate {
+  background-color: #133e34;
+  background-image: none;
+}
+.subject h2,
+[data-section="learn"] h1 {
+  color: var(--accent);
+}
+.chronicle {
+  margin: 4em auto;
+}
+.chronicle > .label {
+  margin-bottom: 1.5em;
+}
+.chronicle .row > small {
+  width: 22%;
+}
+.chronicle .row h2 {
+  margin: 0 0 0.2em;
+}
+.chronicle .row:hover h2 {
+  color: var(--accent);
+}
+@media (max-width: 650px) {
+  .chronicle .row {
+    display: block;
+  }
+  .chronicle .row h2 {
+    margin-top: 0.35em;
+  }
+  .chronicle .row > svg {
+    display: none;
+  }
+}

@@ -28,7 +28,19 @@ async function resolveEntry({ params }: Props) {
 }
 export async function generateMetadata(props: Props) {
   const { e } = await resolveEntry(props);
-  return meta(e.href, e.title, e.description || e.subtitle || e.title, true);
+  const metadata = meta(
+    e.href,
+    e.title,
+    e.description || e.subtitle || e.title,
+    true,
+  );
+  return e.canonical
+    ? {
+        ...metadata,
+        alternates: { ...metadata.alternates, canonical: e.canonical },
+        openGraph: { ...metadata.openGraph, url: e.canonical },
+      }
+    : metadata;
 }
 export default async function Detail(props: Props) {
   const { list, e } = await resolveEntry(props);
@@ -36,7 +48,7 @@ export default async function Detail(props: Props) {
   const siblings = list.filter(
     (v) =>
       e.section !== "learn" ||
-      (v.subject === e.subject && v.course === e.course),
+      (v.subject === e.subject && v.course === e.course && v.kind === e.kind),
   );
   const idx = siblings.indexOf(e);
   const related = list.filter(
@@ -58,116 +70,148 @@ export default async function Detail(props: Props) {
     ...e.technologies,
     ...e.tags,
   ].filter(Boolean);
-  return (
-    <article className={"reader " + e.section}>
-      {!e.fixture && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: jsonLd({
-              "@type": "Article",
-              headline: e.title,
-              datePublished: e.date,
-              dateModified: e.updated,
-              author: { "@type": "Person", name: site.name },
-            }),
-          }}
-        />
-      )}
-      <Link href={"/" + e.section} className="label">
-        ← {e.section}
-      </Link>
-      <h1>{e.title}</h1>
-      <div className="dek">{e.subtitle || e.description}</div>
-      <p className="byline">{meta.join("  ·  ")}</p>
-      <Controls title={e.title} />
-      {e.cover && (
-        <Image
-          loading="eager"
-          src={e.cover}
-          alt=""
-          width="1400"
-          height="800"
-          sizes="(max-width:800px) 90vw, 760px"
-          className="cover"
-        />
-      )}
-      <div className="prose">
-        {e.subject && (
-          <p>{[e.subject, e.course, e.chapter].filter(Boolean).join(" / ")}</p>
-        )}
-        {!!e.prerequisites.length && (
-          <p>Prerequisites — {e.prerequisites.join(", ")}</p>
-        )}
-        {toc.length > 1 && (
-          <details>
-            <summary>Contents</summary>
-            {toc.map((t) => (
-              <a key={t.id} href={"#" + t.id} className="block">
-                {t.title}
-              </a>
-            ))}
-          </details>
-        )}
-        {element}
-        {e.screenshots.map((s, i) => (
-          <Image
-            key={s}
-            src={s}
-            alt={e.title + " screenshot " + (i + 1)}
-            width={1400}
-            height={800}
-          />
+  const chapters =
+    e.section === "learn" && e.kind !== "subject" ? (
+      <details className="chapters" open>
+        <summary>{e.course || e.subject || "Lessons"}</summary>
+        {siblings.map((v, i) => (
+          <div key={v.href}>
+            {v.chapter && siblings[i - 1]?.chapter !== v.chapter && (
+              <strong>{v.chapter}</strong>
+            )}
+            <Link href={v.href} aria-current={v === e ? "page" : undefined}>
+              {v.title}
+            </Link>
+          </div>
         ))}
-        {e.video && <video controls preload="metadata" src={e.video} />}
-        {e.scene && (
-          <Scene3D
-            src={typeof e.scene === "string" ? e.scene : undefined}
-            alt={e.title + " interactive model"}
+      </details>
+    ) : null;
+  return (
+    <div className={"reading-layout " + e.section + "-layout"}>
+      {chapters && <aside className="rail">{chapters}</aside>}
+      <article className={"reader " + e.section}>
+        {!e.fixture && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: jsonLd({
+                "@type": "Article",
+                headline: e.title,
+                datePublished: e.date,
+                dateModified: e.updated,
+                author: { "@type": "Person", name: site.name },
+              }),
+            }}
           />
         )}
-        {[
-          [e.github, "GitHub"],
-          [e.demo, "Live demo"],
-          [e.writeup, "Technical write-up"],
-          [e.original, "Original publication"],
-        ].map(
-          ([url, title]) =>
-            url && (
-              <p key={title}>
-                <a href={url}>{title} ↗</a>
-              </p>
-            ),
+        <Link href={"/" + e.section} className="label">
+          ← {e.section}
+        </Link>
+        <h1>{e.title}</h1>
+        <div className="dek">{e.subtitle || e.description}</div>
+        <p className="byline">{meta.join("  ·  ")}</p>
+        <Controls title={e.title} path={e.href} />
+        {chapters && <div className="compact-chapters">{chapters}</div>}
+        {e.cover && (
+          <Image
+            loading="eager"
+            src={e.cover}
+            alt=""
+            width="1400"
+            height="800"
+            sizes="(max-width:800px) 90vw, 760px"
+            className="cover"
+          />
         )}
-        {!!related.length && (
-          <>
-            <h2>{e.kind === "subject" ? "Lessons" : "Related"}</h2>
-            {related.map((v) => (
-              <a className="block" key={v.href} href={v.href}>
-                {v.title}
-              </a>
-            ))}
-          </>
+        <div className="prose">
+          {e.subject && (
+            <p>
+              {[e.subject, e.course, e.chapter].filter(Boolean).join(" / ")}
+            </p>
+          )}
+          {!!e.prerequisites.length && (
+            <p>Prerequisites — {e.prerequisites.join(", ")}</p>
+          )}
+          {toc.length > 1 && (
+            <details className="contents">
+              <summary>Contents</summary>
+              {toc.map((t) => (
+                <a key={t.id} href={"#" + t.id} className="block">
+                  {t.title}
+                </a>
+              ))}
+            </details>
+          )}
+          {element}
+          {e.screenshots.map((s, i) => (
+            <Image
+              key={s}
+              src={s}
+              alt={e.title + " screenshot " + (i + 1)}
+              width={1400}
+              height={800}
+            />
+          ))}
+          {e.video && <video controls preload="metadata" src={e.video} />}
+          {e.scene && (
+            <Scene3D
+              src={typeof e.scene === "string" ? e.scene : undefined}
+              alt={e.title + " interactive model"}
+            />
+          )}
+          {[
+            [e.github, "GitHub"],
+            [e.demo, "Live demo"],
+            [e.writeup, "Technical write-up"],
+            [e.original, "Original publication"],
+          ].map(
+            ([url, title]) =>
+              url && (
+                <p key={title}>
+                  <a href={url}>{title} ↗</a>
+                </p>
+              ),
+          )}
+          {!!related.length && (
+            <>
+              <h2>{e.kind === "subject" ? "Lessons" : "Related"}</h2>
+              {related.map((v) => (
+                <a className="block" key={v.href} href={v.href}>
+                  {v.title}
+                </a>
+              ))}
+            </>
+          )}
+        </div>
+        {e.section === "learn" && e.kind !== "subject" && (
+          <Progress path={e.href} />
         )}
-      </div>
-      {e.section === "learn" && e.kind !== "subject" && (
-        <Progress path={e.href} />
+        <div className="neighbors flex justify-between gap-6">
+          {siblings[idx - 1] && (
+            <Link href={siblings[idx - 1].href}>
+              ← Previous
+              <br />
+              {siblings[idx - 1].title}
+            </Link>
+          )}
+          {siblings[idx + 1] && (
+            <Link className="ml-auto text-right" href={siblings[idx + 1].href}>
+              Next →<br />
+              {siblings[idx + 1].title}
+            </Link>
+          )}
+        </div>
+      </article>
+      {e.section !== "writing" && toc.length > 1 && (
+        <aside className="outline">
+          <strong>On this page</strong>
+          {toc.map((t) => (
+            <a key={t.id} href={"#" + t.id}>
+              {t.title}
+            </a>
+          ))}
+        </aside>
       )}
-      <div className="neighbors flex justify-between gap-6">
-        {siblings[idx - 1] && (
-          <Link href={siblings[idx - 1].href}>
-            ← Previous
-            <br />
-            {siblings[idx - 1].title}
-          </Link>
-        )}
-        {siblings[idx + 1] && (
-          <Link className="ml-auto text-right" href={siblings[idx + 1].href}>
-            Next →<br />
-            {siblings[idx + 1].title}
-          </Link>
-        )}
-      </div>
-    </article>
+    </div>
   );
 }

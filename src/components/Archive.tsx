@@ -1,4 +1,5 @@
 "use client";
+import { Saved } from "./content/Reading";
 import Progress from "./content/Progress";
 import Link from "next/link";
 import Image from "next/image";
@@ -241,6 +242,7 @@ export default function Archive({
             </span>
           </Link>
         ))}
+      <Saved rows={rows} />
       {(rows.length > 1 || !lead) && controls}
       {!items.length && (
         <p role="status">No matches. Try another term or filter.</p>

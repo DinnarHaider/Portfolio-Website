@@ -1,3 +1,4 @@
+import { CopyCode } from "./Reading";
 import { evaluate } from "@mdx-js/mdx";
 import * as runtime from "react/jsx-runtime";
 import gfm from "remark-gfm";
@@ -21,6 +22,31 @@ function box(name: string) {
   };
 }
 export const components: MDXComponents = {
+  pre: (props) => (
+    <CopyCode>
+      <pre {...props} />
+    </CopyCode>
+  ),
+  h2: ({ id, children }) => (
+    <h2 id={id}>
+      {children}{" "}
+      {id && (
+        <a className="anchor" href={"#" + id} aria-label={"Permalink to " + id}>
+          #
+        </a>
+      )}
+    </h2>
+  ),
+  Hint: ({ children }: Block) => (
+    <details className="note">
+      <summary>Hint</summary>
+      {children}
+    </details>
+  ),
+  PullQuote: ({ children }: Block) => (
+    <blockquote className="pull">{children}</blockquote>
+  ),
+  Steps: ({ children }: Block) => <div className="steps">{children}</div>,
   Definition: box("Definition"),
   Theorem: box("Theorem"),
   Proof: box("Proof"),

@@ -1,7 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Reading } from "./Reading";
 import { Copy, Share2 } from "lucide-react";
-export default function Controls({ title }: { title: string }) {
+export default function Controls({
+  title,
+  path,
+}: {
+  title: string;
+  path: string;
+}) {
   const [focus, set] = useState(false);
   const [message, notify] = useState("");
   function change(amount: number) {
@@ -43,6 +50,7 @@ export default function Controls({ title }: { title: string }) {
       className="reader-tools flex flex-wrap gap-4 items-center"
       data-focus={focus}
     >
+      <Reading path={path} key={path} />
       <button onClick={() => change(-2)} aria-label="A− Smaller text">
         A−
       </button>
