@@ -16,7 +16,7 @@ export async function generateMetadata({params}:Props){
 export default async function Index({params}:Props){
  const {section}=await params
  if(!collections.includes(section))notFound()
- const rows=(await entries(section)).map(e=>toResult({...e,featured:e.featured||site.featured.includes(e.href)}))
+ const rows=(await entries(section)).map(e=>toResult({...e,body:"",featured:e.featured||site.featured.includes(e.href)}))
  return <section className="index">
  <div className="label"><i/>0{sections.indexOf(section)+1} / {section==="projects"?"Portfolio":section==="learn"?"Library":"Journal"}</div>
  <h1>{section}<span>.</span></h1>

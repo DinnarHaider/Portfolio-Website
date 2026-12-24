@@ -21,7 +21,7 @@ body:has([data-focus=true]) .reader-tools{position:sticky;top:0;background:var(-
 .prose button{border-bottom:1px solid var(--accent)}
 .neighbors{border-top:1px solid var(--line);margin-top:5em;padding-top:1.5em}
 @media(max-width:600px){.prose{font-size:var(--size,19px)}}
-@media print{header,.reader-tools,.neighbors,.reader>.label,.skip{display:none}body{background:white;color:black;--paper:black;--muted:#444}.reader{margin:0;max-width:none}.prose{font-size:12pt}.prose pre{white-space:pre-wrap}}
+@media print{header,.reader-tools,.reader>.action,.neighbors,.reader>.label,.skip{display:none}body{background:white;color:black;--paper:black;--muted:#444}.reader{margin:0;max-width:none}.prose{font-size:12pt}.prose pre{white-space:pre-wrap}}
 .writing h1,.writing .dek,.writing .byline{text-align:center}
 .writing .dek{font:italic 1.65em var(--serif);margin:auto}
 .writing .reader-tools{justify-content:center}

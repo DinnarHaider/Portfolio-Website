@@ -9,6 +9,7 @@ import {collections,type Collection} from '@/lib/schema'
 import {entries} from '@/lib/content'
 import {render} from '@/components/content/mdx'
 import {Scene3D} from '@/components/content/Demo'
+import Progress from "@/components/content/Progress"
 import Controls from '@/components/content/Controls'
 type Props={params:Promise<{section:Collection;slug:string}>}
 export async function generateStaticParams(){
@@ -52,6 +53,7 @@ export default async function Detail(props:Props){
  {[[e.github,"GitHub"],[e.demo,"Live demo"],[e.writeup,"Technical write-up"],[e.original,"Original publication"]].map(([url,title])=>url&&<p key={title}><a href={url}>{title} ↗</a></p>)}
  {!!related.length&&<><h2>{e.kind==="subject"?"Lessons":"Related"}</h2>{related.map(v=><a className="block" key={v.href} href={v.href}>{v.title}</a>)}</>}
  </div>
+ {e.section==="learn"&&e.kind!=="subject"&&<Progress path={e.href}/>}
  <div className="neighbors flex justify-between gap-6">
  {siblings[idx-1]&&<Link href={siblings[idx-1].href}>← Previous<br/>{siblings[idx-1].title}</Link>}
  {siblings[idx+1]&&<Link className="ml-auto text-right" href={siblings[idx+1].href}>Next →<br/>{siblings[idx+1].title}</Link>}
