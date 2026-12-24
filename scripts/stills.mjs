@@ -12,7 +12,7 @@ const js = await build({
 });
 const browser = await chromium.launch({
   channel: "chrome",
-  args: ["--enable-unsafe-swiftshader"],
+  args: ["--enable-gpu","--use-angle=gl","--enable-unsafe-swiftshader"],
 });
 try {
   const page = await browser.newPage();

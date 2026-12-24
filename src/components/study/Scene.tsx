@@ -272,7 +272,7 @@ export default function Scene(props: Props) {
         gl.shadowMap.autoUpdate = false;
         gl.shadowMap.needsUpdate = true;
         gl.toneMapping = T.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.14;
+        gl.toneMappingExposure = 1.07;
       }}
     >
       <World {...props} low={low} portrait={assets.portrait} />

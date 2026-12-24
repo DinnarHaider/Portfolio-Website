@@ -13,7 +13,7 @@ export function setup(urdu: string, portrait?: HTMLImageElement) {
   gl.shadowMap.enabled = true;
   gl.shadowMap.type = T.PCFShadowMap;
   gl.toneMapping = T.ACESFilmicToneMapping;
-  gl.toneMappingExposure = 1.14;
+  gl.toneMappingExposure = 1.07;
   return (w: number, h: number, mode: number, view: number, layout = 0) => {
     gl.setSize(w, h);
     if (layout) place(cam, w / h, shot(view, w / h));

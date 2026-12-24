@@ -1,3 +1,4 @@
+import {occlusion,reflections} from "./reflections"
 import * as T from "three";
 import { weather } from "./weather";
 import { combine } from "./batch";
@@ -34,6 +35,7 @@ export function room(low = false, urdu = "علم", portrait?: HTMLImageElement) 
   const light = lighting(s, out, lamp, low),
     air = life(s),
     glass = weather(s);
+  occlusion(s,top)
   const objects = [
     journal,
     laptop,
@@ -58,6 +60,7 @@ export function room(low = false, urdu = "علم", portrait?: HTMLImageElement) 
     drapes,
     lamp.lamp,
   ]);
+  const probe=reflections(s)
   return {
     s,
     objects,
@@ -76,6 +79,7 @@ export function room(low = false, urdu = "علم", portrait?: HTMLImageElement) 
     ) {
       const wet = light.update(mode, on, mix);
       out.weather(t, dt, wet);
+      probe.adjust(light.sun.intensity*.092+.24*lamp.corner.intensity/7);
       air(t, mode);
       glass(t, wet, mode, mix);
       const [h, m, sec] = clockTime();
@@ -101,7 +105,7 @@ export function room(low = false, urdu = "علم", portrait?: HTMLImageElement) 
       paper.position.y = 0.01 + raised * 0.126;
     },
     dispose() {
-      s.dispose();
+      s.dispose();probe.probe.dispose()
       light.sun.shadow.dispose();
       lamp.task.shadow.dispose();
     },
