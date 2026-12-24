@@ -64,3 +64,9 @@ The local preview uses development fixtures. A visitor can open all four section
 Local Chrome 159 on battery with Intel ADL GT2 graphics, no network throttling. At 1440 × 900 the room image reached largest contentful paint in 408 ms. Live WebGL reported ready at 15.55 seconds. After warmup the browser delivered 166 callbacks over 6.024 seconds, averaging 27.6 per second at a 0.82 pixel ratio. The median interval was 34.7 ms and the 95th percentile was 48.8 ms. At 390 × 844 with reduced motion, largest contentful paint measured 876 ms and no canvas loaded. Layout shift was zero in both samples. Cold shader initialization and the live frame rate on integrated graphics remain limitations.
 
 The local review opens from reviews/study/refine/Review.html. Its companion Cinematic-Review.zip includes the screenshots, design notes and this log. These local review files are excluded from Git. No pushes, deployments or paid assets.
+
+# Local performance audit
+
+Started from d765f5d on perf/study-runtime. Both servers use the same source. Chrome 159 runs at 1440 × 900 on Mesa Intel ADL GT2. The audit records real renderer submissions, Chrome CPU profiles, long tasks, resource timing, JavaScript heap, RSS, context lifetimes, React commits and three cycles of the four lighting modes and all four sections. Raw traces are local under reviews/perf.
+
+Baseline production showed a 15,427 ms long task in the first render and a 3,871 ms task during scene construction. Development showed 20,966 ms and 9,497 ms long tasks. The CPU profile concentrated in shader uniform discovery during the initial draw. The room kept submitting 393 calls and about 242,000 triangles per frame at rest. Opening About still produced 67 renders in a 2.24 second stationary sample. A light transition reached 784 calls. These measurements motivated moving startup off the page thread, caching shadows independently and suspending stable views.
