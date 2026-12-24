@@ -200,3 +200,13 @@ body:has([data-section="learn"]) {
     display: none;
   }
 }
+.index[data-section=writing]{width:min(88%,1010px);margin-top:2.7em}
+[data-section=writing] .mast{text-align:center;border-bottom:4px double var(--paper);padding-bottom:1.35em}
+[data-section=writing] .label{justify-content:center}
+[data-section=writing] h1{font:italic 500 clamp(72px,8vw,130px)/1 var(--serif);margin:.18em 0 .06em}
+.subscribe{font-size:14px}
+.editorial{display:block;text-align:center;padding:clamp(40px,4vw,69px) 0 0}
+.editorial h2{font-size:clamp(42px,4.5vw,74px);text-wrap:balance;margin:.35em auto;max-width:21ch}
+.editorial p{font:italic clamp(21px,1.8vw,28px)/1.35 var(--serif);max-width:43ch;margin:auto;color:var(--muted)}
+.editorial:hover h2,.subscribe:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.12em}
+[data-section=writing] .chronicle>.label{font:italic 38px var(--serif);text-transform:none;letter-spacing:-.04em;margin-bottom:16px}
