@@ -25,6 +25,12 @@ export const schema = z
     subtitle: z.string().optional(),
     draft: z.boolean().default(true),
     featured: z.boolean().default(false),
+    selected: z.boolean().default(false),
+    accent: z
+      .string()
+      .regex(/^#[0-9a-f]{6}$/i)
+      .optional(),
+    canonical: url,
     category: z.string().optional(),
     tags: list,
     date,

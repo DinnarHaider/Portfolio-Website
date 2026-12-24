@@ -2,10 +2,114 @@
 import Progress from "./content/Progress";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Search } from "lucide-react";
 import { useState } from "react";
 import { matches, type Result } from "@/lib/search";
 import type { Collection } from "@/lib/schema";
+
+function date(e: Result) {
+  return e.date
+    ? new Date(e.date).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      })
+    : e.year;
+}
+function Artwork({ entry: e, number }: { entry: Result; number: number }) {
+  const src = e.thumbnail || e.cover;
+  return src ? (
+    <Image
+      width={800}
+      height={450}
+      sizes="(max-width:760px) 90vw, 45vw"
+      src={src}
+      alt=""
+    />
+  ) : (
+    <svg
+      className="plate"
+      viewBox="0 0 400 214"
+      aria-hidden="true"
+      style={{
+        color: e.accent || ["#68dfcf", "#efbd7c", "#92b4ff"][number % 3],
+      }}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth=".85"
+    >
+      <path d="M14 20h12m-6 -6v12M374 194h12m-6 -6v12M14 194h12m-6 -6v12M374 20h12m-6 -6v12" />
+      <g transform="translate(200 107)">
+        {Array.from({ length: 40 }, (_, i) =>
+          number % 3 === 0 ? (
+            <ellipse
+              key={i}
+              rx="87"
+              ry="39"
+              transform={"rotate(" + i * 4.5 + ") translate(0 9)"}
+            />
+          ) : number % 3 === 1 ? (
+            <rect
+              key={i}
+              x="-61"
+              y="-61"
+              width="122"
+              height="122"
+              transform={"rotate(" + i * 2.25 + ") scale(" + (1 - i / 52) + ")"}
+            />
+          ) : (
+            <path
+              key={i}
+              d={
+                "M-164 " +
+                (i * 3 - 60) +
+                " Q-102 " +
+                (i * 7 - 152) +
+                " 0 0 T164 " +
+                (60 - i * 3)
+              }
+            />
+          ),
+        )}
+      </g>
+    </svg>
+  );
+}
+function Project({
+  entry: e,
+  number,
+  lead = false,
+}: {
+  entry: Result;
+  number: number;
+  lead?: boolean;
+}) {
+  return (
+    <div className={lead ? "spotlight" : "project"}>
+      <Link href={e.href} className="row">
+        <Artwork entry={e} number={number} />
+        <div>
+          <div className="label">
+            {[lead && "Featured", e.category, e.year, e.fixture && "Sample"]
+              .filter(Boolean)
+              .join(" · ")}
+          </div>
+          <h2>{e.title}</h2>
+          <p>{e.description}</p>
+          <div className="stack">
+            {[e.status, ...e.technologies].filter(Boolean).join("  /  ")}
+          </div>
+          <span className="jump">
+            View project <ArrowUpRight />
+          </span>
+        </div>
+      </Link>
+      {e.github && <a href={e.github}>GitHub ↗</a>}{" "}
+      {e.demo && <a href={e.demo}>Live demo ↗</a>}
+    </div>
+  );
+}
 export default function Archive({
   rows,
   section,
@@ -15,109 +119,167 @@ export default function Archive({
 }) {
   const [q, query] = useState("");
   const [index, setIndex] = useState<Map<string, Result>>();
-  const [filter, select] = useState("");
-  const options = [
-    ...new Set(
-      rows
-        .flatMap((e) => [e.category, e.subject, e.course, ...e.tags])
-        .filter(Boolean),
-    ),
-  ];
+  const [filters, setFilters] = useState<Record<string, string>>({});
+  const facets: Record<string, (e: Result) => Array<string | undefined>> =
+    section === "projects"
+      ? {
+          Category: (e) => [e.category],
+          Year: (e) => [e.year],
+          Technology: (e) => e.technologies,
+        }
+      : section === "learn"
+        ? {
+            Subject: (e) => [
+              e.subject || (e.kind === "subject" ? e.title : undefined),
+            ],
+            Course: (e) => [e.course],
+          }
+        : {
+            Category: (e) => [e.category],
+            Selection: (e) =>
+              e.selected ? ["Selected essays"] : ["Other writing"],
+          };
   const items = rows.filter(
     (e) =>
       matches(index?.get(e.href) || e, q) &&
-      (!filter ||
-        [e.category, e.subject, e.course, ...e.tags].includes(filter)),
+      Object.entries(filters).every(
+        ([k, v]) => !v || facets[k]?.(e).includes(v),
+      ),
   );
-  function row(e: Result) {
-    const i = rows.indexOf(e);
+  const lead =
+    section !== "learn" && !q && !Object.values(filters).some(Boolean)
+      ? items.find((e) => e.featured) || items[0]
+      : undefined;
+  const rest = items.filter((e) => e !== lead);
+  const controls = (
+    <div className="filters">
+      <Search aria-hidden="true" />
+      <input
+        aria-label={"Search " + section}
+        placeholder={"Search " + section}
+        type="search"
+        onFocus={() => {
+          if (!index)
+            fetch("/search.json")
+              .then((r) => r.json())
+              .then((results: Result[]) =>
+                setIndex(new Map(results.map((e) => [e.href, e]))),
+              )
+              .catch(() => setIndex(new Map()));
+        }}
+        value={q}
+        onChange={(e) => query(e.target.value)}
+      />
+      {rows.length >= 3 &&
+        Object.entries(facets).map(([k, get]) => {
+          const options = [...new Set(rows.flatMap(get).filter(Boolean))];
+          return (
+            options.length > 1 && (
+              <select
+                key={k}
+                aria-label={k}
+                value={filters[k] || ""}
+                onChange={(e) =>
+                  setFilters({ ...filters, [k]: e.target.value })
+                }
+              >
+                <option value="">{k}</option>
+                {options.map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+            )
+          );
+        })}
+    </div>
+  );
+  function line(e: Result) {
     return (
-      <Link key={e.href} href={e.href} className="row">
-        {section === "projects" && (e.thumbnail || e.fixture) && (
-          <Image
-            width={84}
-            height={84}
-            src={e.thumbnail || "/study/focus" + [5, 6, 2][i % 3] + ".webp"}
-            alt=""
-          />
-        )}
+      <Link key={e.href} className="row" href={e.href}>
+        <small>{date(e) || e.subject}</small>
         <div className="grow">
-          {section === "learn" && (
-            <small>
-              {[e.subject, e.course, e.chapter].filter(Boolean).join(" / ")}
-            </small>
-          )}
           <h2>{e.title}</h2>
           <small>
             {[
-              e.fixture ? "Placeholder" : "",
+              e.fixture && "Sample",
+              e.selected && "Selected",
               e.category,
-              e.year,
-              e.date,
-              e.kind === "subject"
-                ? "Subject"
-                : section !== "projects" && e.minutes
-                  ? e.minutes + " min"
-                  : "",
-              e.external ? "External" : "",
+              e.course,
+              e.chapter,
+              e.external ? "External ↗" : e.minutes + " min",
             ]
               .filter(Boolean)
-              .join("  ·  ")}
+              .join(" · ")}
           </small>
-          {section === "learn" && e.kind !== "subject" && (
-            <Progress path={e.href} compact />
-          )}
-          {e.description && <p>{e.description}</p>}
+          {section === "learn" && <Progress compact path={e.href} />}
         </div>
-        <ArrowUpRight className="shrink-0" />
+        <ArrowUpRight />
       </Link>
     );
   }
-  const featured = items.filter((e) => e.featured);
+  const subjects = rest.filter((e) => e.kind === "subject");
+  const lessons = rest.filter((e) => e.kind !== "subject");
   return (
     <>
-      {(rows.length >= 3 || options.length > 0) && (
-        <div className="filters">
-          <input
-            aria-label={"Search " + section}
-            placeholder={"Search " + section}
-            type="search"
-            onFocus={() => {
-              if (!index)
-                fetch("/search.json")
-                  .then((r) => r.json())
-                  .then((results: Result[]) =>
-                    setIndex(new Map(results.map((e) => [e.href, e]))),
-                  )
-                  .catch(() => setIndex(new Map()));
-            }}
-            value={q}
-            onChange={(e) => query(e.target.value)}
-          />
-          {options.length > 0 && (
-            <select
-              aria-label="Filter"
-              value={filter}
-              onChange={(e) => select(e.target.value)}
-            >
-              <option value="">All</option>
-              {options.map((v) => (
-                <option key={v}>{v}</option>
-              ))}
-            </select>
-          )}
-        </div>
-      )}
-      {featured.length > 0 && (
-        <>
-          <h2 className="label my-5">Featured</h2>
-          {featured.map(row)}
-          <h2 className="label my-5">Archive</h2>
-        </>
-      )}
-      {items.map(row)}
+      {lead &&
+        (section === "projects" ? (
+          <Project lead entry={lead} number={rows.indexOf(lead)} />
+        ) : (
+          <Link className="editorial" href={lead.href}>
+            <div className="label">
+              {lead.featured ? "Featured" : "Latest"}{" "}
+              {lead.category || "writing"} · {date(lead)}{" "}
+              {lead.fixture && " · Sample"}
+            </div>
+            <h2>{lead.title}</h2>
+            <p>{lead.description}</p>
+            <span className="jump">
+              {lead.external
+                ? "Read original"
+                : "Read " + (lead.category || "article").toLowerCase()}{" "}
+              <ArrowUpRight />
+            </span>
+          </Link>
+        ))}
+      {(rows.length > 1 || !lead) && controls}
       {!items.length && (
         <p role="status">No matches. Try another term or filter.</p>
+      )}
+      {section === "projects" ? (
+        <div className="gallery">
+          {rest.map((e) => (
+            <Project key={e.href} entry={e} number={rows.indexOf(e)} />
+          ))}
+        </div>
+      ) : section === "writing" ? (
+        <div className="chronicle">
+          {rest.length > 0 && <h2 className="label">Archive</h2>}
+          {rest.map(line)}
+        </div>
+      ) : (
+        <>
+          <div className="gallery">
+            {subjects.map((e) => (
+              <Link className="subject" href={e.href} key={e.href}>
+                <Artwork entry={e} number={rows.indexOf(e)} />
+                <div className="label">
+                  Subject · {rows.filter((v) => v.subject === e.title).length}{" "}
+                  lessons{e.fixture && " · Sample"}
+                </div>
+                <h2>{e.title}</h2>
+                <p>{e.description}</p>
+              </Link>
+            ))}
+          </div>
+          {lessons.length > 0 && (
+            <div className="chronicle">
+              <h2 className="label">Recent lessons</h2>
+              {lessons
+                .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
+                .map(line)}
+            </div>
+          )}
+        </>
       )}
     </>
   );

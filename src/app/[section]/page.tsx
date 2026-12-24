@@ -1,6 +1,7 @@
 import { meta } from "@/lib/metadata";
 import { notFound } from "next/navigation";
-import { sections, site } from "@/config/site";
+import "./archive.css";
+import { site } from "@/config/site";
 import { collections, type Collection } from "@/lib/schema";
 import { entries } from "@/lib/content";
 import { toResult } from "@/lib/search";
@@ -37,35 +38,42 @@ export default async function Index({ params }: Props) {
   );
   return (
     <section className="index" data-section={section}>
-      <div className="label">
-        <i />0{sections.indexOf(section) + 1} /{" "}
-        {section === "projects"
-          ? "Workspace"
-          : section === "learn"
-            ? "Library"
-            : "Journal"}
+      <div className="mast">
+        <div className="label">
+          {
+            {
+              projects: "Technical portfolio",
+              learn: "Subject library",
+              writing: "The literary journal",
+            }[section]
+          }
+          {rows.some((r) => r.fixture) && " · Preview"}
+        </div>
+        <h1>{section}</h1>
+        {section === "projects" && site.projectsIntro && (
+          <p>{site.projectsIntro}</p>
+        )}
+        {section === "writing" && (
+          <a href={site.subscription || site.substack} className="subscribe">
+            Subscribe on Substack <ArrowUpRight />
+          </a>
+        )}
       </div>
-      <h1>
-        {section}
-        <span>.</span>
-      </h1>
       {rows.length ? (
         <Archive rows={rows} section={section} />
       ) : (
-        <p>
-          {
+        <div className="empty">
+          <span aria-hidden="true">✧</span>
+          <p>
             {
-              projects: "Projects will appear here as they’re published.",
-              learn: "This library is ready for its first lesson.",
-              writing: "There are no entries in the archive yet.",
-            }[section]
-          }
-        </p>
-      )}
-      {section === "writing" && (
-        <a className="action" href={site.substack}>
-          Substack <ArrowUpRight />
-        </a>
+              {
+                projects: "Projects will appear here as they’re published.",
+                learn: "The library is ready for its first lesson.",
+                writing: "The first essay is yet to come.",
+              }[section]
+            }
+          </p>
+        </div>
       )}
     </section>
   );
