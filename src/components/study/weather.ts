@@ -42,18 +42,16 @@ export function weather(s: Studio) {
     opacity: 0.44,
     depthWrite: false,
   });
-  const drops = Array.from({ length: 25 }, () =>
-    s.ball(
-      s.root,
-      wet,
-      -1.35 + s.random() * 3.36,
-      2.8,
-      -3.51,
-      0.006,
-      0.022,
-      0.005,
-    ),
+  const tracks = Array.from({ length: 25 }, () => -1.35 + s.random() * 3.36);
+  const drops = new T.InstancedMesh(
+    new T.SphereGeometry(1, 8, 6),
+    wet,
+    tracks.length,
   );
+  const transform = new T.Matrix4().makeScale(0.006, 0.022, 0.005);
+  drops.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  drops.boundingSphere = new T.Sphere(new T.Vector3(0.33, 2.86, -3.51), 2.35);
+  s.root.add(drops);
   return (t: number, rain: number, mode: number, amount: number) => {
     shafts.opacity = T.MathUtils.lerp(
       shafts.opacity,
@@ -62,9 +60,12 @@ export function weather(s: Studio) {
     );
     rays.visible = shafts.opacity > 0.003;
     wet.opacity = 0.45 * rain;
-    drops.forEach((m, i) => {
-      m.visible = rain > 0.01;
-      m.position.y = 4.41 - ((t * 0.13 * (1 + (i % 3)) + i * 0.941) % 3.11);
+    drops.visible = rain > 0.01;
+    if (!drops.visible) return;
+    tracks.forEach((x, i) => {
+      const y = 4.41 - ((t * 0.13 * (1 + (i % 3)) + i * 0.941) % 3.11);
+      drops.setMatrixAt(i, transform.setPosition(x, y, -3.51));
     });
+    drops.instanceMatrix.needsUpdate = true;
   };
 }

@@ -50,7 +50,7 @@ export function glow(color: string, alpha = 1) {
 function grain(wood: boolean) {
   const rand = rng(),
     n = 512;
-  return texture(n, n, (c) => {
+  const map = texture(n, n, (c) => {
     const data = c.createImageData(n, n);
     for (let y = 0; y < n; y++)
       for (let x = 0; x < n; x++) {
@@ -83,6 +83,9 @@ function grain(wood: boolean) {
         c.stroke();
       }
   });
+  // Keep the higher sampling rate for printed text and decorative patterns.
+  map.anisotropy = wood ? 4 : 2;
+  return map;
 }
 export class Studio {
   constructor(private low = false) {}
@@ -148,7 +151,7 @@ export class Studio {
         roughness:
           map === this.wood ? 0.53 : map === this.leather ? 0.78 : 0.94,
         roughnessMap: map,
-        bumpMap: map,
+        bumpMap: map === this.cloth ? null : map,
         bumpScale: map === this.wood ? 0.0016 : 0.0008,
       });
       this.paints.set(p, mat);

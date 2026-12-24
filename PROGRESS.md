@@ -27,3 +27,17 @@ Compared live Chrome captures of the room, poem, shelf, window, board, cradle, d
 The initial live development sample averaged 29.8 browser frames per second at a 1,324-pixel canvas width on a 1,440-pixel viewport. Moved the distant sky and ridges behind foreground geometry in the opaque render order to take advantage of depth rejection. Removed per-pixel array allocations during wood and cloth generation. The new adaptive resolution uses recent frame times and a minimum ratio of 0.82 on the accelerated path. Shadow maps are cached between lighting and journal changes.
 
 The initial phone review found that dismissing the reader could leave keyboard focus on the body. The dialog now closes before the DOM node is removed and restores the original control. Confirmed focus on the wall print and on the compass in separate browser checks. Added hanging indents for wrapped verse on phones. All ten browser tests passed, then both affected tests passed again with explicit focus assertions. Trial clicks on the four primary links also succeeded with JavaScript disabled at 390, 768 and 1440 pixels.
+
+## Renderer comparison
+
+A first local production run on battery returned 21.5 browser animation callbacks per second at a 0.82 ratio. To separate hardware conditions from scene cost, used the same Playwright and Three.js harness to compare the original room from bb5e84d, the refined room and an optimized version. Each row samples the rainy home camera for about 4.2 seconds after the initial draw on Mesa Intel ADL GT2. These are browser callback samples from the isolated renderer. They exclude Next.js and the overlay.
+
+| Scene | Pixel ratio | Mean callbacks per second |
+| --- | ---: | ---: |
+| Original | 0.75 | 29.7 |
+| Refined | 0.75 | 28.3 |
+| Refined | 0.82 | 25.6 |
+| Optimized | 0.75 | 30.0 |
+| Optimized | 0.82 | 28.5 |
+
+The final pass draws moving water beads in one instanced mesh, delays opaque wall and floor shading until the furnishings are drawn and reduces texture sampling on cloth and grain. Printed surfaces retain 8× anisotropic filtering where available. The main rainy view dropped from 416 to about 393 steady-state draw calls. These short local measurements vary with power, thermal conditions and shader cache state.

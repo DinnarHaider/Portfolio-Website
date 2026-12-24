@@ -21,6 +21,7 @@ export function combine(root: T.Group, movable: T.Object3D[]) {
           m.metalness,
           m.side,
           obj.castShadow,
+          obj.renderOrder,
         ].join("/");
         if (!batches.has(k)) batches.set(k, []);
         batches.get(k)!.push(obj);
@@ -47,6 +48,7 @@ export function combine(root: T.Group, movable: T.Object3D[]) {
     material.vertexColors = true;
     const mesh = new T.Mesh(mergeGeometries(geometries), material);
     mesh.castShadow = meshes[0].castShadow;
+    mesh.renderOrder = meshes[0].renderOrder;
     mesh.receiveShadow = true;
     meshes.forEach((m) => m.removeFromParent());
     root.add(mesh);

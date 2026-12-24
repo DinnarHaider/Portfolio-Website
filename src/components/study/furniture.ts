@@ -1,3 +1,4 @@
+import * as T from "three";
 import { upholstery } from "./upholstery";
 import { group, pi, Studio } from "./studio";
 import { carpet } from "./textile";
@@ -70,6 +71,10 @@ export function architecture(s: Studio) {
   s.box(win, s.walnut, 0, -1.61, 0.19, 4.42, 0.12, 0.75, 0.024);
   s.box(win, s.ebony, 0, 1.67, 0.1, 4.48, 0.12, 0.5, 0.024);
   s.batch(g);
+  // Keep costly wall, rug and floor shading behind the opaque furnishings.
+  g.traverse((obj) => {
+    if (obj instanceof T.Mesh) obj.renderOrder = 2;
+  });
 }
 export const deskY = 1.34;
 export function desk(s: Studio) {
