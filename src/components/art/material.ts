@@ -1,9 +1,11 @@
-import {DoubleSide,ShaderMaterial,Vector4} from 'three'
-export function paper(index:number){
- const weights=new Vector4(0,0,0,0)
- weights.setComponent(index,1)
- return new ShaderMaterial({uniforms:{weights:{value:weights}},side:DoubleSide,
- vertexShader:`
+import { DoubleSide, ShaderMaterial, Vector4 } from "three";
+export function paper(index: number) {
+  const weights = new Vector4(0, 0, 0, 0);
+  weights.setComponent(index, 1);
+  return new ShaderMaterial({
+    uniforms: { weights: { value: weights } },
+    side: DoubleSide,
+    vertexShader: `
  uniform vec4 weights;
  attribute vec3 p0,p1,p2,p3,n0,n1,n2,n3;
  attribute float s0,s1,s2,s3;
@@ -15,7 +17,7 @@ export function paper(index:number){
  shade=dot(weights,vec4(s0,s1,s2,s3));
  gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);
  }`,
- fragmentShader:`
+    fragmentShader: `
  varying vec3 N;
  varying float shade;
  void main(){
@@ -28,5 +30,6 @@ export function paper(index:number){
  color+=vec3(.002,.001,.001)+.006*grain;
  gl_FragColor=vec4(color,1.);
  #include <colorspace_fragment>
- }`})
+ }`,
+  });
 }
