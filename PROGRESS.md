@@ -41,3 +41,26 @@ A first local production run on battery returned 21.5 browser animation callback
 | Optimized | 0.82 | 28.5 |
 
 The final pass draws moving water beads in one instanced mesh, delays opaque wall and floor shading until the furnishings are drawn and reduces texture sampling on cloth and grain. Printed surfaces retain 8× anisotropic filtering where available. The main rainy view dropped from 416 to about 393 steady-state draw calls. These short local measurements vary with power, thermal conditions and shader cache state.
+
+## Verification
+
+| Check | Result |
+| --- | --- |
+| ESLint, strict TypeScript and Prettier | Passed |
+| Vitest | 19 passed across content, camera, catalog and verse |
+| Playwright | 10 passed in Chrome, including the axe scan, keyboard search, navigation, lesson progress, mobile layouts, no WebGL and context-loss retry. Rechecked both reader and shelf flows after the focus fix. |
+| Production build | 14 static pages generated |
+| Production HTTP | 200 for the study, About, Projects, Learn, Writing, search, search data, RSS, robots, sitemap and social image |
+| Preview isolation | All three sample entry URLs returned 404 in production and the production search index was empty. |
+| Images | Regenerated all 82 responsive renders. The local review includes original and refined screenshots, intermediate passes, close-ups and browser captures. |
+| Source check | No remaining non-English lettering or drink-related UI, geometry or text found in the site. |
+
+Mobile and tablet checks used Chrome viewport and touch emulation. Other browser engines and physical phones remain untested. Automated accessibility checks cover machine-testable rules. The installed React Three Fiber runtime still logs the Three.js clock deprecation in development. Deliberately losing a context can also warn during cleanup. The recovery test passed.
+
+The local preview uses development fixtures. A visitor can open all four sections directly from the initial image before WebGL starts. Reduced motion, unavailable WebGL and software graphics default to stills. The poem, book information, time and scene close-ups remain available. Animated physics, globe rotation and the light switch require live rendering. The chess move and cradle illustrate fixed interactions.
+
+## Final production sample
+
+Local Chrome 159 on battery with Intel ADL GT2 graphics, no network throttling. At 1440 × 900 the room image reached largest contentful paint in 408 ms. Live WebGL reported ready at 15.55 seconds. After warmup the browser delivered 166 callbacks over 6.024 seconds, averaging 27.6 per second at a 0.82 pixel ratio. The median interval was 34.7 ms and the 95th percentile was 48.8 ms. At 390 × 844 with reduced motion, largest contentful paint measured 876 ms and no canvas loaded. Layout shift was zero in both samples. Cold shader initialization and the live frame rate on integrated graphics remain limitations.
+
+The local review opens from reviews/study/refine/Review.html. Its companion Cinematic-Review.zip includes the screenshots, design notes and this log. These local review files are excluded from Git. No pushes, deployments or paid assets.
