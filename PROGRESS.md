@@ -98,3 +98,9 @@ Implemented a journal spread, project gallery, subject plates, chapter navigatio
 ## Review passes
 
 Captured the four archives, case study, lesson, graph and essay at 1440 and 390 pixels in local Chrome. The first pass separated the textbook diagrams from the project gallery, added fine journal rules and texture, revised the project plates and masthead and reduced mobile reader clutter. The second inspection exposed a clipped function curve, a heavy mobile toolbar and weak separation between entries. Refined the diagrams, more compact toolbar, journal links, technical links and literary dates. Screenshots go under reviews/interiors.
+
+## Verification
+
+The final screenshot run captured eight routes at 320, 390, 768, 1440 and 1920 px in light and dark modes with no reported horizontal overflow. Open reviews/interiors/final/index.html for the local gallery. Screenshots are ignored by Git. The draft and preview workflows are documented in CONTENT_GUIDE.md.
+
+The production build, lint, typecheck, formatting checks on changed source files and 22 unit tests passed. All 11 original browser tests and three additional browser scenarios passed in separate runs. Rechecked context loss and inactive drawing with a worker-side counter. A temporary 5,000+ word browser stress case verified the progress meter. The shorter sample essay lives in fixtures. Production search returned an empty array and direct requests for three preview entries returned 404. See PERFORMANCE.md for measured timing and memory limits. No push or public deployment.

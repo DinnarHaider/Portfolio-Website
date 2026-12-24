@@ -130,3 +130,23 @@ The script runs production first, then development. A port argument selects one 
 - **Scripts** sum Resource Timing encoded and decoded body sizes for the initial page and its worker, including the Turbopack worker bootstrap with a URL fragment. These are browser-observed script sizes. Route chunks loaded later, headers, HTML, styles, images and source maps are excluded.
 - **CPU and GPU** use Chrome DevTools Protocol task time and process CPU seconds divided by elapsed time. Renderer CPU includes the worker. Process values can exceed 100% across cores. GPU process CPU measures host work. Separate WebGL2 timer queries sampled GPU elapsed time after the optimized stress run only, discarding disjoint samples. No comparable baseline GPU timer data was collected.
 - **Memory** uses summed Linux renderer RSS, which includes shared mappings and excludes the GPU process. JavaScript heap combines page and worker after explicit garbage collection. The texture estimate tracks immutable 2D allocations and mip levels using 4 bytes per texel except R8 and RGBA16F/32F. Driver memory, compression, cube maps, renderbuffers and total VRAM are outside this estimate. Listener counts cover the page. React DevTools hooks count committed roots, including the original fiber renderer, without enumerating individual component renders.
+
+## Editorial interior comparison
+
+Local Chrome, production builds, default content, no public entries, 1280 × 720, reduced motion. Used scripts/interiors.mjs with a fresh browser per build. Tested 4210983 from a separate checkout and the editorial branch at 235bee4. The script opens Projects directly, measures the first contentful paint and encoded script bytes after 1.3 seconds, then visits Learn, Writing, About and Projects three times. Timings measure the navigation click until the new route element appears plus one animation frame. The browser pauses 500 ms between visits. Chrome collects garbage before each memory sample.
+
+| Measurement | 4210983 | Editorial |
+| --- | ---: | ---: |
+| First contentful paint | 516 ms | 352 ms |
+| Encoded JS | 171,014 bytes | 173,244 bytes |
+| Room asset requests on direct load | 1 | 0 |
+| Median across 12 section changes | 62.5 ms | 62 ms |
+| Slowest section change | 79 ms | 71 ms |
+| Long tasks over the run | 124 ms | 107 and 59 ms |
+| Listeners after cycles 1, 2, 3 | 337, 337, 337 | 341, 341, 341 |
+| DOM nodes after cycles 1, 2, 3 | 133, 133, 133 | 156, 156, 156 |
+| JS heap after cycles in bytes | 3,793,840 / 3,975,748 / 4,097,528 | 3,890,584 / 4,020,520 / 4,148,784 |
+
+JS increased by 2,230 bytes (1.3%). The extra DOM nodes include the empty gallery illustration. The heap grew by 258,200 bytes across the final samples. Stable node and listener counts are encouraging, although a short run cannot rule out slow leaks. Paint varies with local load. These measurements exclude the 1.1 second room handoff, large archives and network latency.
+
+A separate development browser test used a live worker with WebGL enabled. It counted indexed draws in the worker, verified a nonzero count, then recorded zero additional drawElements calls for 800 ms after Projects settled. The same canvas survived the case study and return trip. Context loss and retry passed. Direct Projects navigation without reduced motion created zero workers and requested no study assets. This check measures draw submissions and canvas reuse. GPU memory and React commit counts were not separately profiled in this phase. The room still has its existing startup cost.
