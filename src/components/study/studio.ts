@@ -18,7 +18,7 @@ export function texture(w: number, h: number, paint: (ctx: Context) => void) {
   paint(c.getContext("2d")!);
   const t = new T.CanvasTexture(c);
   t.colorSpace = T.SRGBColorSpace;
-  t.anisotropy = 4;
+  t.anisotropy = 8;
   return t;
 }
 export function group(parent: T.Object3D, x = 0, y = 0, z = 0, yaw = 0) {
@@ -59,8 +59,8 @@ function grain(wood: boolean) {
           4 * Math.sin(x * 0.024 + y * 0.013) +
           2 * Math.sin(x * 0.012 + y * 0.043);
         const noise = wood
-          ? 191 +
-            10 * Math.sin(a * 0.45) +
+          ? 183 +
+            16 * Math.sin(a * 0.45 + 2*Math.sin(a*.075)) +
             7 * Math.sin(2.3 * a) +
             8 * Math.sin(a * 0.096) +
             29 * rand() +
@@ -70,6 +70,11 @@ function grain(wood: boolean) {
         data.data.set([noise, noise, noise, 255], i);
       }
     c.putImageData(data, 0, 0);
+    if(wood)for(let i=0;i<480;i++){
+      const x=rand()*n,y=rand()*n
+      c.strokeStyle=rand()>.5?"#180d0935":"#fff2cb31";c.lineWidth=.35+rand()*.6
+      c.beginPath();c.moveTo(x,y);c.lineTo(x+rand()*65,y+rand()*2-1);c.stroke()
+    }
   });
 }
 export class Studio {
@@ -88,10 +93,17 @@ export class Studio {
     c.fillStyle = g;
     c.fillRect(0, 0, 128, 128);
   });
-  brass = new T.MeshStandardMaterial({
-    color: "#e2ad59",
+ private leather=texture(512,512,c=>{
+ const r=rng();c.fillStyle="#dedede";c.fillRect(0,0,512,512)
+ for(let j=0;j<42000;j++){
+ c.fillStyle=r()<.5?"#fff4":"#280f062a";c.fillRect(r()*512,r()*512,1+r()*4,2)
+ }
+ for(let j=0;j<85;j++){const x=r()*512,y=r()*512;c.strokeStyle="#2917101d";c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+24,y+12,x+86,y+4);c.stroke()}
+ })
+ brass = new T.MeshStandardMaterial({
+    color: "#d9b571", map:this.wood,roughnessMap:this.cloth,
     metalness: 0.68,
-    roughness: 0.29,
+    roughness: 0.425,
   });
   walnut = this.paint("w#9e5a34");
   ebony = this.paint("w#542919");
@@ -102,11 +114,11 @@ export class Studio {
   paint(p: Paint) {
     if (typeof p !== "string") return p;
     if (!this.paints.has(p)) {
-      const map = p[0] === "w" ? this.wood : p[0] === "f" ? this.cloth : null;
+      const map = p[0] === "w" ? this.wood : p[0] === "f" ? this.cloth : p[0]==="l"?this.leather:null;
       const mat = new T.MeshStandardMaterial({
         color: map ? p.slice(1) : p,
         map,
-        roughness: map === this.wood ? 0.49 : 0.8,
+        roughness: map === this.wood ? 0.53 : map===this.leather?.78:.94,roughnessMap:map,
         bumpMap: map,
         bumpScale: map === this.wood ? 0.0016 : 0.0008,
       });
@@ -370,7 +382,7 @@ export class Studio {
         return;
       resources.add(o.geometry);
       resources.add(o.material);
-      if (o.material.map) resources.add(o.material.map);
+      for(const v of Object.values(o.material))if(v instanceof T.Texture)resources.add(v);
     });
     resources.forEach((m) => m.dispose());
   }

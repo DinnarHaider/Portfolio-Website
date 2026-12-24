@@ -177,7 +177,7 @@ export function walls(s: Studio) {
 export function curtains(s: Studio) {
   const g = group(s.root, 0.4, 0, -3.02);
   s.rod(g, s.brass, [-2.49, 4.65, 0], [2.49, 4.65, 0], 0.026);
-  const fabric = s.paint("f#975033").clone() as T.MeshStandardMaterial;
+  const fabric = s.paint("f#895142").clone() as T.MeshStandardMaterial;
   fabric.side = T.DoubleSide;
   for (const side of [-1, 1]) {
     s.ball(g, s.brass, 2.52 * side, 4.65, 0, 0.07);
@@ -186,13 +186,13 @@ export function curtains(s: Studio) {
     for (let i = 0; i < p.count; i++) {
       const u = p.getX(i) + 0.5,
         v = 0.5 - p.getY(i),
-        gather = Math.pow(Math.abs(v - 0.655), 0.8);
-      const wave = Math.cos(u * 11 * pi + v * 0.9);
+        gather = Math.sqrt((v-(side>0?.67:.605))**2+.008);
+      const wave = Math.cos(u * 12 * pi + v*1.16 + Math.sin(u*9+side+v*4)*.88);
       p.setXYZ(
         i,
-        side * (1.82 + u * 0.38 - (1 - u) * gather * 1.3),
-        4.58 - v * 4.41 + 0.066 * v * wave,
-        0.07 + (0.069 + 0.19 * gather) * wave + 0.075 * Math.sin(4 * pi * v),
+        side * (1.75+u*.5-(1-u)*gather*(side>0?1.36:1.18)+.047*Math.sin(v*9+side)),
+        4.58 - v * 4.41 + 0.064 * v * wave - .157*Math.sin(u*pi)*Math.sin(v*5.6+side*.25),
+        0.07 + (0.056 + 0.135 * gather) * wave + 0.075 * Math.sin(4 * pi * v),
       );
     }
     geo.computeVertexNormals();

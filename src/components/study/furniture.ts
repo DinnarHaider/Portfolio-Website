@@ -1,3 +1,4 @@
+import {upholstery} from "./upholstery"
 import { group, pi, Studio } from "./studio";
 import { carpet } from "./textile";
 export function architecture(s: Studio) {
@@ -96,11 +97,21 @@ export function desk(s: Studio) {
     }
     for (let i = 0; i < 3; i++) {
       const y = 0.37 + i * 0.325;
-      s.box(wood, "w#9b5932", x, y, 0.976, 0.83, 0.3, 0.08, 0.02);
-      s.box(wood, "w#804525", x, y, 1.018, 0.72, 0.215, 0.028, 0.017);
-      s.ball(wood, s.brass, x, y, 1.05, 0.105, 0.042, 0.025);
+      const pull=side===-1&&i===2?.19:0
+      const drawer=group(wood,0,0,pull)
+      if(pull){
+       s.box(drawer,"#241610",x,y+.024,.852,.794,.162,.207)
+       for(const k of [-1,1])s.box(drawer,s.walnut,x+.395*k,y,.851,.033,.25,.216)
+      }
+      for(const k of [-1,1]){
+      s.box(drawer,"w#c68f59",x,y+.109*k,1.035,.726,.008,.01)
+      s.ball(drawer,s.brass,x+.093*k,y,1.069,.018)
+      }
+      s.box(drawer, "w#9b5932", x, y, 0.976, 0.83, 0.3, 0.08, 0.02);
+      s.box(drawer, "w#804525", x, y, 1.018, 0.72, 0.215, 0.028, 0.017);
+      s.ball(drawer, s.brass, x, y, 1.05, 0.105, 0.042, 0.025);
       s.curve(
-        wood,
+        drawer,
         s.brass,
         [
           [x - 0.09, y, 1.055],
@@ -120,19 +131,21 @@ export function desk(s: Studio) {
     s.ball(wood, s.brass, i * 0.9, 1.04, 1.065, 0.055, 0.045, 0.035);
   }
   s.box(wood, s.ebony, 0, 1.17, 0, 5.33, 0.13, 2.23, 0.04);
-  s.box(wood, "w#b1693a", 0, 1.275, 0, 5.48, 0.13, 2.35, 0.047);
+  s.box(wood, "w#955736", 0, 1.275, 0, 5.48, 0.13, 2.35, 0.047);
   s.box(wood, s.brass, 0, 1.21, 0, 5.39, 0.014, 2.29);
-  s.box(top, "f#274338", -0.01, 0.013, 0.14, 2.9, 0.026, 1.73, 0.012);
+  s.box(top, "l#274338", -0.01, 0.013, 0.14, 2.9, 0.026, 1.73, 0.012);
   for (const i of [-1, 1]) {
     s.box(top, "#b08a4d", -0.01, 0.027, 0.14 + i * 0.821, 2.79, 0.003, 0.008);
     s.box(top, "#b08a4d", -0.01 + 1.39 * i, 0.027, 0.14, 0.008, 0.003, 1.65);
   }
+  s.box(wood,"w#67351d",0,1.239,0,5.483,.023,2.351,.011)
+  for (const i of [-1,1])s.box(wood,"w#b68860",0,1.341,i*1.095,5.22,.002,.006)
   s.batch(wood);
   return top;
 }
 export function chair(s: Studio) {
-  const g = group(s.root, 3.32, 0, -1.17, -0.63);
-  const fabric = "f#933541",
+  const g = group(s.root, 3.38, 0, -1.12, -0.78);
+  const fabric = "f#752c40",
     seam = "#c77854";
   s.shade(g, 0, 0.013, 0.18, 3.8, 3.2);
   for (const side of [-1, 1]) {
@@ -154,44 +167,8 @@ export function chair(s: Studio) {
     );
   }
   s.box(g, fabric, 0, 0.43, 0, 1.91, 0.38, 1.6, 0.13);
-  s.box(g, "f#b24842", 0, 0.74, 0.13, 1.49, 0.38, 1.53, 0.17);
-  const back = group(g, 0, 1.35, -0.66);
-  back.rotation.x = -0.2;
-  s.box(back, fabric, 0, 0, 0, 1.93, 1.71, 0.54, 0.25);
-  for (let i = -2; i <= 2; i++) {
-    s.ball(back, "f#a23b3e", i * 0.327, 0.12, 0.191, 0.235, 0.705, 0.14);
-    s.ball(back, "#6f2628", i * 0.327, 0.11, 0.332, 0.035, 0.035, 0.018);
-  }
-  const pillow = group(g, 0.24, 1.25, -0.055, -0.19);
-  pillow.rotation.x = -0.3;
-  pillow.rotation.z = -0.22;
-  s.box(pillow, "f#d89742", 0, 0, 0, 0.78, 0.69, 0.28, 0.135);
-  for (let i = -2; i <= 2; i++)
-    s.box(
-      pillow,
-      "f#973d30",
-      i * 0.113,
-      0,
-      0.142,
-      0.029,
-      0.49,
-      0.009,
-    ).rotation.z = 0.23;
-  for (let i = 0; i < 14; i++) {
-    const z = 0.22 + i * 0.042;
-    s.curve(
-      g,
-      i % 5 === 0 ? "f#deb874" : "f#32595c",
-      [
-        [-0.6, 0.91, z],
-        [-0.66, 1.25, z],
-        [-0.9, 1.3 + 0.013 * Math.cos(i), z],
-        [-1.12, 1.22, z],
-        [-1.14, 0.62 + 0.04 * Math.sin(i), z],
-      ],
-      0.033,
-    );
-  }
+  s.box(g, "f#8b3543", 0, 0.74, 0.13, 1.49, 0.38, 1.53, 0.17);
+  upholstery(s,g)
   s.batch(g);
   const table = group(s.root, 2, 0, -1.48);
   s.cyl(table, s.ebony, 0, 0.44, 0, 0.1, 0.84, 0.064);

@@ -143,7 +143,7 @@ export function plant(
     const mat = s.paint("f" + leaves[i % 5]);
     mat.side = T.DoubleSide;
     const leaf = s.mesh(stem, blade, mat, r, h * 0.91, 0);
-    leaf.rotation.z = 0.57 - h;
+    leaf.rotation.z = 0.57 - h+.12*Math.cos(i*3);leaf.scale.set(.92+.2*Math.cos(i*2),1,.94+.34*Math.sin(i*1.62));
     leaf.rotation.x = (i % 3) * 0.65;
   }
   if (vine)
@@ -158,17 +158,15 @@ export function plant(
           [a + Math.sin((i + 1) * 0.63) * 0.07, 0.55 - i * 0.14, 0.33],
           0.012,
         );
-        const leaf = s.ball(
-          p,
-          leaves[(i + k) % 5],
+        const leaf = s.mesh(
+          p,blade,
+          s.paint("f"+leaves[(i + k) % 5]),
           x + (i % 2 ? 0.065 : -0.065),
           0.58 - i * 0.14,
           0.36,
-          0.088,
-          0.14,
-          0.043,
+
         );
-        leaf.rotation.z = i % 2 ? 0.78 : -0.78;
+        leaf.rotation.z = -1.2+(i%2?1:-1)*.79+Math.sin(i)*.32;leaf.rotation.x=1.24+.24*Math.sin(i);leaf.scale.set(.48+.13*Math.cos(i),.66,.78);
       }
     }
   s.batch(p);
