@@ -13,3 +13,7 @@ Inspected four 1440 × 900 Chrome renders and compared with the originals. Local
 ## Pass two — materials and construction
 
 Compared the new room, shelf and desk with the first lighting pass. Replaced the ribbed backrest with diamond quilting, added a woven throw, piping, brass tacks and a patterned cushion, and opened a left drawer. The new light caught the leather too strongly in the first comparison. Increased its roughness and softened the quilting. Desk additions include a folded corner, page edges, a pencil, an induction sketch and a glass inkwell. Removed the original framed lettering and drink from geometry, animation, typewriter copy, dependencies and controls. The new English print and dialog share a single text.
+
+## Pass three — hills and weather
+
+Inspected all four modes, the close window, desk and shelves. The outdoor view now has five ridges built as folded terrain grids with distance haze, wind-blown trees, layered cloud motion, varied buildings, moving reflections, stars and passing birds. The first window close-up exposed the bottom of a few buildings. Extended their foundations, lowered the skyline and softened the cloud tint.

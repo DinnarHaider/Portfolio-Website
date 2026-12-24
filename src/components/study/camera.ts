@@ -18,6 +18,7 @@ export function shot(view: number, aspect: number, full = false): Shot {
     [[1.925, 2.77, 2.82], [1.93, 1.993, 0.955], 44],
     [[0.46, 3.39, 3.68], [0, 1.58, 1], 53],
     [[-1.82, 2.98, 0.71], [-3.48, 2.53, -2.86], 44],
+    [[.16,2.92,-.28],[.42,2.7,-6],46],
   ];
   const [eye, look, fov] = focus[view];
   if (view === 0) {
@@ -41,6 +42,7 @@ export function shot(view: number, aspect: number, full = false): Shot {
       lift: 0,
     };
   }
+  if(view>=6)return {eye,look,fov:Math.max(fov,2*Math.atan(.58/aspect)*180/Math.PI),shift:0,lift:0}
   return {
     eye,
     look,

@@ -1,14 +1,29 @@
+import {ridges} from "./ridges"
 import * as T from "three";
 import { Studio, group, pi, texture, basic, glow, rng } from "./studio";
 export function garden(s: Studio) {
   const g = group(s.root),
     rand = rng(444);
   const sky = new T.ShaderMaterial({
-    uniforms: { high: { value: new T.Color() }, low: { value: new T.Color() } },
+    uniforms: {wet:{value:1},warm:{value:0},night:{value:0},time:{value:0}, high: { value: new T.Color() }, low: { value: new T.Color() } },
     vertexShader:
       "varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-    fragmentShader: `varying vec2 v;uniform vec3 high,low;void main(){
- gl_FragColor=vec4(mix(low,high,smoothstep(.36,.68,v.y)),1.);
+    fragmentShader: `varying vec2 v;uniform vec3 high,low;uniform float time,wet,warm,night;void main(){
+ vec2 uv=v;
+ vec3 backdrop=mix(low,high,smoothstep(.46,.591,uv.y));
+ vec2 p=uv*vec2(44.,80.); p.x+=time*.012;
+ float f=0.;float weight=.52;
+ for(int k=0;k<5;k++){
+ f+=weight*sin(p.y+sin(p.x*1.34)+sin(p.y*.76+p.x*.68));
+ p=p*2.05+vec2(14.3,6.2);weight*=.54;
+ }
+ backdrop=mix(backdrop,mix(vec3(.97,.92,.86),vec3(.29,.39,.54),wet),smoothstep(-.3,1.,f)*(.15+.125*wet)*(1.-night));
+ vec2 cell=floor(uv*vec2(430.,280.));
+ float star=step(.971,fract(sin(dot(cell,vec2(132.,17.3)))*342.6));
+ backdrop+=night*star*(1.-smoothstep(.018,.092,length(fract(uv*vec2(430.,280.))-.5)))*.76;
+ float d=length((uv-vec2(.514,.535))*vec2(1.43,1.));
+ backdrop+=vec3(1.,.54,.19)*warm*(.4*exp(-125.*d)+1.-smoothstep(.006,.007,d));
+ gl_FragColor=vec4(backdrop,1.);
  #include <colorspace_fragment>
  }`,
   });
@@ -35,37 +50,17 @@ export function garden(s: Studio) {
   moonlight.transparent = true;
   moonlight.depthWrite = false;
   s.plane(g, moonlight, -2.25, 4.07, -15, 1.69, 1.69);
-  const hills = [];
-  for (let i = 0; i < 3; i++) {
-    const shape = new T.Shape();
-    shape.moveTo(-16, -6);
-    for (let x = -16; x <= 16; x += 0.08)
-      shape.lineTo(
-        x,
-        2.84 -
-          0.48 * i +
-          0.39 * Math.sin(x * 0.77 + i * 0.9) +
-          0.14 * Math.cos(x * 2.1 + i) +
-          rand() * 0.07,
-      );
-    shape.lineTo(16, -6);
-    const mat = glow("#263c5b");
-    s.mesh(g, new T.ShapeGeometry(shape), mat, 0, 0, -13 + i * 2);
-    hills.push(mat);
-  }
-  const city = group(g, 0, 0, -7.9),
-    lit = glow("#ffcd79");
-  const buildings = [glow("#1e384a"), glow("#203852"), glow("#284765")];
-  for (let i = 0; i < 72; i++) {
-    const x = rand() * 12 - 6,
-      h = 0.25 + rand() * 1.54,
-      z = rand() * 0.9;
-    s.box(city, buildings[i % 3], x, h / 2, z, 0.33, h, 0.35);
-    for (let j = -1; j <= 1; j++)
-      for (let y = 0.3; y < h - 0.1; y += 0.14)
-        if (rand() > 0.73)
-          s.plane(city, lit, x + 0.09 * j, y, z + 0.18, 0.05, 0.042);
-  }
+  const hills=ridges(s,g,sky)
+ const city=group(g,0,0,-8.7),lit=glow("#ffc589")
+ const buildings=[glow("#193045"),glow("#395368"),glow("#203242")]
+ for(let i=0;i<57;i++){
+ const x=rand()*13-6.5,h=.65+rand()**2*.87,z=rand()*1.76,w=.15+rand()*.37
+ const paint=buildings[i%3]
+ s.box(city,paint,x,h/2-1,z,w,h+2,.35)
+ s.box(city,paint,x,h+.04,z,w*.54,.09,.23)
+ if(i%5===0)s.cyl(city,paint,x,h+.15,z,.009,.31)
+ for(let j=-1;j<=1;j++)for(let y=.34;y<h-.074;y+=.135)if(rand()>.69)s.plane(city,lit,x+j*w*.28,y,z+.18,.038,.032)
+ }
   s.batch(city);
   const trees: T.Mesh[] = [];
   for (const i of [-1, 1]) {
@@ -142,7 +137,7 @@ export function garden(s: Studio) {
     }),
   );
   cloud.transparent = true;
-  cloud.opacity = 0.26;
+  cloud.opacity = 0.13;
   cloud.depthWrite = false;
   const vapor = s.plane(g, cloud, 0, 4.8, -16, 18, 4);
   const droplets = basic(
@@ -174,7 +169,7 @@ export function garden(s: Studio) {
     coords[i + 1] = rand() * 5;
     coords[i + 2] = rand() * -2 - 3.66;
     coords[i + 3] = coords[i] + 0.024;
-    coords[i + 4] = coords[i + 1] + 0.16;
+    coords[i + 4] = coords[i + 1] + 0.109;
     coords[i + 5] = coords[i + 2];
   }
   rainGeo.setAttribute("position", new T.BufferAttribute(coords, 3));
@@ -188,7 +183,23 @@ export function garden(s: Studio) {
     }),
   );
   g.add(drops);
-  const light = s.plane(g, glow("#ffe59a"), -0.33, 1.46, -6.5, 0.071, 0.075);
+  const glint=basic(texture(512,512,c=>{
+ for(const [x,y,r] of [[92,243,40],[465,152,63],[156,260,14]]){
+ const a=c.createRadialGradient(x,y,1,x,y,r)
+ a.addColorStop(0,"#ffda9a");a.addColorStop(1,"#ffd59800");c.fillStyle=a;c.fillRect(x-r,y-r,2*r,2*r)
+ }
+ }))
+ glint.transparent=true;glint.depthWrite=false;glint.blending=T.AdditiveBlending
+ s.plane(g,glint,.4,2.88,-3.58,3.8,3.15)
+ const birds=group(g)
+ const wings=[]
+ for(let i=0;i<3;i++){
+ for(const side of [-1,1]){
+ const wing=s.curve(birds,glow("#233743"),[[0,0,0],[side*.066,.039,0],[side*.15,.028,0]],.006)
+ wing.position.set(.36*i,.115*Math.sin(i*4),-10.2)
+ wings.push(wing)
+ }}
+ const light = s.plane(g, glow("#ffe59a"), -0.33, 1.46, -6.5, 0.071, 0.075);
   return {
     moonlight,
     sky,
@@ -198,8 +209,14 @@ export function garden(s: Studio) {
     pane,
     trees,
     weather(t: number, dt: number, wet: number) {
-      droplets.opacity = wet * 0.87;
-      drops.material.opacity = wet * 0.31;
+      sky.uniforms.time.value=t
+      glint.opacity=.105*wet+.16*sky.uniforms.night.value
+      const flight=(t+21)%61
+      birds.visible=flight<10&&sky.uniforms.night.value<.3
+      birds.position.set(-6+flight*.92,3.23+.057*flight,0)
+      wings.forEach((m,i)=>m.rotation.z=(i%2?1:-1)*.42*Math.sin(t*7+Math.floor(i/2)))
+      droplets.opacity = wet * 0.81;
+      drops.material.opacity = wet * 0.22;
       light.visible = t % 34 < 23;
       vapor.position.x = 2 * Math.sin(t * 0.038);
       trees.forEach(

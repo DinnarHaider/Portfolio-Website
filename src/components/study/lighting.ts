@@ -156,13 +156,16 @@ export function lighting(
           1 - weights[1] * 0.33,
         ),
       );
-      out.hills.forEach((m, i) =>
-        m.color.copy(lowSky).multiplyScalar(0.49 - i * 0.145),
-      );
-      out.buildings.forEach((m, i) =>
-        m.color.copy(lowSky).multiplyScalar(0.075 + i * 0.033),
-      );
-      out.lit.color.set("#ffcc75").multiplyScalar(0.1 + practical);
+      out.sky.uniforms.wet.value=rain;out.sky.uniforms.warm.value=weights[2];out.sky.uniforms.night.value=weights[3]
+      out.hills.forEach(({color},i)=>{
+       color.set("#162e51").multiplyScalar(weights[0])
+       color.add(shade.set("#294d46").multiplyScalar(weights[1]))
+       color.add(shade.set("#48383e").multiplyScalar(weights[2]))
+       color.add(shade.set("#111734").multiplyScalar(weights[3]))
+       color.multiplyScalar(1.18-.17*i)
+      })
+      out.buildings.forEach((m,i)=>m.color.copy(lowSky).multiplyScalar(.048+i*.024))
+      out.lit.color.set("#ffd496").multiplyScalar(.052+rain*.93+weights[3]+.25*weights[2])
       power = T.MathUtils.lerp(power, +lampOn, amount);
       lamp.task.intensity = power * (8.35*practical+1.25*weights[3]);
       lamp.corner.intensity = 1.05+5.55*practical-weights[3]*2.5;
