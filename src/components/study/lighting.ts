@@ -1,7 +1,6 @@
 import * as T from 'three'
 import {group,pi,Studio,glow} from './studio'
 import type {garden} from './outside'
-export const modes=["Rainy evening","Morning","Golden hour","Midnight"]
 export function lamps(s:Studio,desk:T.Group){
  const stand=group(s.root,4.12,0,-2.18)
  const {brass}=s

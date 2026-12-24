@@ -8,7 +8,7 @@ import "@fontsource/ibm-plex-mono/latin-400.css";
 import "./globals.css";
 import { site } from "@/config/site";
 import Header from "@/components/Header";
-import Stage from "@/components/art/Stage";
+import Stage from "@/components/study/Stage";
 export const metadata = {
   ...meta("/", site.name),
   title: { default: site.name, template: "%s — " + site.name },

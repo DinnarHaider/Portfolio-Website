@@ -47,7 +47,7 @@ export default function Stage(){
  if(!children)return
  points.forEach(([x,y],i)=>{
  const el=children[i] as HTMLElement
- if(el){el.style.left=x*100+"%";el.style.top=y*100+"%"}
+ if(el){el.style.visibility=i>=4&&(x<0||x>1||y<0||y>1)?"hidden":"visible";el.style.left=x*100+"%";el.style.top=y*100+"%"}
  })
  },[])
  const fail=useCallback(()=>setFailed(true),[])
@@ -88,12 +88,13 @@ export default function Stage(){
  }
  const awake=live&&visited&&(!softwareRenderer||engaged)
  return <div className="stage" ref={stage} hidden={!shown} data-ready={live&&ready} data-active={live} data-home={home} onPointerMove={e=>{
+ if(!engaged&&live)engage(true)
  input.current.x=e.clientX/innerWidth-.5
  input.current.y=.5-e.clientY/innerHeight
  }} onPointerLeave={()=>{input.current.x=input.current.y=0}}>
  {shown&&<picture className="still" key={view?view:-mode}>
  {!view&&<><source media="(max-aspect-ratio:61/100)" srcSet={"/study/phone"+mode+".webp"}/><source media="(max-aspect-ratio:104/100)" srcSet={"/study/square"+mode+".webp"}/></>}
- {/* eslint-disable-next-line @next/next/no-img-element */}
+
  <img src={view?"/study/focus"+view+".webp":"/study/wide"+mode+".webp"} alt="" fetchPriority="high"/>
  </picture>}
  {awake&&<Guard fail={fail}><Scene input={input} mode={mode} lamp={lamp} active={shown} view={view} ready={markReady} failed={fail} align={align}/></Guard>}
@@ -101,7 +102,7 @@ export default function Stage(){
  {home&&<>
  <div className="pins" ref={pins} aria-label="Objects in the study" role="group">
  {objects.map((label,i)=>{
- const attrs={className:"pin pin"+i,"aria-label":label,onPointerEnter:()=>{input.current.hover=i;if(i<4)dismiss(false)},onPointerLeave:()=>{input.current.hover=-1},onFocus:()=>{input.current.hover=i;dismiss(false)},onBlur:()=>{input.current.hover=-1},onClick:()=>interact(i)}
+ const attrs={className:"pin pin"+i,"aria-label":label,onPointerEnter:()=>{input.current.hover=i;if(i<4)dismiss(false)},onPointerLeave:()=>{input.current.hover=-1},onFocus:()=>{engage(true);input.current.hover=i;dismiss(false)},onBlur:()=>{input.current.hover=-1},onClick:()=>interact(i)}
  const tag=<><i/><span>{label}</span></>
  return i<4||i>7?<Link key={i} {...attrs} href={"/"+sections[i===8?0:i===9?2:i]}>{tag}</Link>:<button key={i} {...attrs} hidden={!live&&i!==7} aria-pressed={i===4?lamp:undefined}>{tag}</button>
  })}

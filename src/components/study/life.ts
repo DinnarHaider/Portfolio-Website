@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {Studio,group,pi,glow} from './studio'
+import {Studio,group,glow} from './studio'
 export function clockTime(){
  const now=new Date()
  const hours=(now.getUTCHours()+5)%24

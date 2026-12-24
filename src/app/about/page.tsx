@@ -19,7 +19,7 @@ export default function About() {
     <section className="index">
       <div className="label">
         <i />
-        01 / About
+        Personal journal
       </div>
       <h1>
         {site.name}
@@ -36,7 +36,7 @@ export default function About() {
       )}
       <p>
         {site.intro ||
-          "Welcome to my personal website. Explore the projects, lessons, and writing collected here."}
+          "You can find my writing on Substack."}
       </p>
       {info.map(
         ([title, value]) =>

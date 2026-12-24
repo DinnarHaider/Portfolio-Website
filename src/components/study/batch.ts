@@ -23,11 +23,11 @@ export function combine(root:T.Group,movable:T.Object3D[]){
  const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()
  g.applyMatrix4(m.matrixWorld)
  const colors=new Float32Array(3*g.attributes.position.count)
- for(let i=0;i<colors.length;i+=3)m.material.color.toArray(colors,i)
+ for(let i=0;i<colors.length;i+=3)(m.material as T.MeshStandardMaterial).color.toArray(colors,i)
  g.setAttribute('color',new T.BufferAttribute(colors,3))
  return g
  })
- const material=meshes[0].material.clone()
+ const material=(meshes[0].material as T.MeshStandardMaterial).clone()
  material.color.set(0xffffff);material.vertexColors=true
  const mesh=new T.Mesh(mergeGeometries(geometries),material)
  mesh.castShadow=meshes[0].castShadow;mesh.receiveShadow=true

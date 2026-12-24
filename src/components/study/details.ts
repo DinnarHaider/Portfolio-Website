@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {group,pi,Studio,glow} from './studio'
+import {group,Studio,glow} from './studio'
 import {illustration,starChart} from './walls'
 import {stack} from './library'
 export function details(s:Studio,top:T.Group){
