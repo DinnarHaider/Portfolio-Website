@@ -1,0 +1,79 @@
+import {Canvas,useFrame,useThree} from '@react-three/fiber'
+import {useMemo,useState,useRef,useEffect,type RefObject} from 'react'
+import {gsap} from 'gsap'
+import * as T from 'three'
+import {site} from '@/config/site'
+import {softwareRenderer} from '../Header'
+import {room} from './room'
+import {shot,place,project} from './camera'
+export type Input={x:number;y:number;hover:number;spin:number;tea:number}
+type Props={input:RefObject<Input>;view:number;mode:number;lamp:boolean;active:boolean;ready:(ready:boolean)=>void;failed:()=>void;align:(points:number[][])=>void}
+function World({input,view,mode,lamp,ready,failed,align,low}:Props&{low:boolean}){
+ const [world]=useState(()=>room(low,site.calligraphy))
+ const {size,gl,invalidate,setDpr,camera}=useThree()
+ const aspect=size.width/size.height
+ const end=useMemo(()=>shot(view,aspect),[view,aspect])
+ const [state]=useState(()=>({eye:end.eye.slice(),look:end.look.slice(),shift:end.shift,lift:end.lift,fov:end.fov,open:+(view===1),raised:+(view===4)}))
+ const tick=useRef({frames:0,elapsed:0,t:0,dx:0,dy:0,previous:-1,started:false,light:0,mode:-1,lamp,spin:0})
+ useEffect(()=>{
+ const el=gl.domElement
+ el.addEventListener('webglcontextlost',failed)
+ return ()=>el.removeEventListener('webglcontextlost',failed)
+ },[gl,failed])
+ useEffect(()=>()=>{world.dispose();ready(false)},[world,ready])
+ useEffect(()=>{
+ const timeline=gsap.timeline({defaults:{duration:softwareRenderer?.52:1.17,ease:'power3.inOut'},onUpdate:()=>invalidate()})
+ timeline.to(state.eye,{endArray:end.eye},0).to(state.look,{endArray:end.look},0)
+ .to(state,{fov:end.fov,shift:end.shift,lift:end.lift,open:+(view===1),raised:+(view===4)},0)
+ return ()=>{timeline.kill()}
+ },[end,state,view,invalidate])
+ useFrame((_,delta)=>{
+ const i=input.current,k=tick.current
+ const dt=Math.min(delta,.12)
+ k.t+=dt
+ if(k.mode!==mode||k.lamp!==lamp){k.light=k.started?1.35:0;k.mode=mode;k.lamp=lamp}
+ k.light=Math.max(0,k.light-dt)
+ if(!softwareRenderer&&delta<.5){
+ k.elapsed+=delta
+ if(++k.frames>45){
+ if(k.elapsed>1.25&&gl.getPixelRatio()>.75)setDpr(Math.max(.75,gl.getPixelRatio()*.8))
+ k.frames=0;k.elapsed=0
+ }}
+ k.dx=T.MathUtils.damp(k.dx,view?0:i.x*.19,4,dt)
+ k.dy=T.MathUtils.damp(k.dy,view?0:i.y*.091,4,dt)
+ place(camera as T.PerspectiveCamera,aspect,{...state,eye:state.eye as [number,number,number],look:state.look as [number,number,number]},k.dx,k.dy)
+ world.update(k.t,dt,mode,lamp,k.light>0?1-Math.exp(-4.7*dt):1,state.open,state.raised,i.tea)
+ world.globe.rotation.y+=i.spin*dt;i.spin*=Math.exp(-1.85*dt);i.tea*=Math.exp(-1.24*dt)
+ if(view===0){
+ align(project(world.objects,camera))
+ }
+ if(k.previous!==i.hover||view){
+ k.previous=i.hover
+ }
+ const highlight=world.s.root.getObjectByName('highlight') as T.PointLight
+ if(highlight){
+ const hit=view===0&&i.hover>=0
+ if(hit){world.objects[i.hover].getWorldPosition(highlight.position);highlight.position.y+=.4;highlight.position.z+=.23}
+ highlight.intensity=T.MathUtils.damp(highlight.intensity,hit?.64:0,7,dt)
+ }
+ if(k.light>0||!k.started||state.open>0&&state.open<1){
+ gl.shadowMap.needsUpdate=true
+ }
+ if(!k.started){k.started=true;ready(true)}
+ })
+ return <primitive object={world.s.root}/>
+}
+export default function Scene(props:Props){
+ const low=site.quality==="low"||softwareRenderer||(site.quality==="auto"&&navigator.hardwareConcurrency<=4)
+ const dpr=softwareRenderer?.59:low?1:site.quality==="medium"?1.18:1.65
+ const [fonts,setFonts]=useState(false)
+ useEffect(()=>{
+ document.fonts.load('400 60px "Noto Nastaliq Urdu"',site.calligraphy).finally(()=>setFonts(true))
+ },[])
+ if(!fonts)return null
+ return <Canvas className="live" frameloop={props.active?"always":"never"} gl={{alpha:false,antialias:!low,powerPreference:"high-performance"}} camera={{near:.045,far:48}} dpr={Math.min(dpr,devicePixelRatio)} shadows onCreated={({gl})=>{
+ gl.shadowMap.type=T.PCFShadowMap;gl.shadowMap.autoUpdate=false;gl.shadowMap.needsUpdate=true;gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1.14
+ }}>
+ <World {...props} low={low}/>
+ </Canvas>
+}

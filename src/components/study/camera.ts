@@ -30,3 +30,13 @@ export function place(cam:T.PerspectiveCamera,aspect:number,view:Shot,dx=0,dy=0)
 export function frame(cam:T.PerspectiveCamera,aspect:number,view=0){
  place(cam,aspect,shot(view,aspect,true))
 }
+
+const local: Point[]=[
+ [0,.175,0],[0,.65,-.5],[0,.2,0],[0,.403,.015],[0,1.19,.2],[0,0,0],[0,.15,0],[0,0,.145],[0,.25,0],[0,.28,0]
+]
+export function project(objects:T.Object3D[],cam:T.Camera){
+ return local.map((xyz,i)=>{
+ const p=objects[i].localToWorld(new T.Vector3(...xyz)).project(cam)
+ return [(1+p.x)/2,(1-p.y)/2]
+ })
+}

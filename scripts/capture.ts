@@ -1,6 +1,6 @@
 import * as T from "three"
 import {room} from "../src/components/study/room"
-import {frame} from "../src/components/study/camera"
+import {frame,project} from "../src/components/study/camera"
 export function setup(){
  const scene=new T.Scene()
  const world=room()
@@ -15,6 +15,6 @@ export function setup(){
  world.update(0,0,mode,true,1,view===1?1:0,view===4?1:0)
  gl.render(scene,cam)
  console.log(view,gl.info.render.calls,gl.info.render.triangles)
- return gl.domElement.toDataURL("image/webp",.94)
+ return {url:gl.domElement.toDataURL("image/webp",.92),pins:project(world.objects,cam)}
  }
 }

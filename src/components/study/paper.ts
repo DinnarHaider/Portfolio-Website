@@ -52,7 +52,7 @@ export function papers(s:Studio,top:T.Group){
  })
  s.box(spine,'f#753233',.347,0,0,.704,.046,.88,.02)
  s.plane(spine,surface(cover),.347,.024,0,.684,.854,true)
- s.plane(spine,notes,.347,-.024,0,.68,.85,true).rotation.y=pi
+ s.plane(spine,notes,.347,-.024,0,.68,.85,true).scale.x=-.68
  s.cyl(journal,'#5d291c',-.34,.079,0,.056,.821).rotation.x=pi/2
  for(let i=-2;i<=2;i++)s.cyl(journal,s.brass,-.34,.079,i*.149,.058,.014).rotation.x=pi/2
  const leaf=group(journal,-.327,.115,0)

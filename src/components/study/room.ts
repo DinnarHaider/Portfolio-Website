@@ -1,3 +1,4 @@
+import * as T from "three"
 import {weather} from "./weather"
 import {combine} from "./batch"
 import {details} from "./details"
@@ -12,6 +13,7 @@ import {lighting,lamps} from './lighting'
 import {clockTime,life} from './life'
 export function room(low=false,urdu="علم"){
  const s=new Studio()
+ const highlight=new T.PointLight("#ffd188",0,1.23);highlight.name="highlight";s.root.add(highlight)
  architecture(s);chair(s);lantern(s)
  const top=desk(s),out=garden(s),lamp=lamps(s,top)
  const {bookcase,globe}=library(s),{clock,hands}=walls(s,urdu),drapes=curtains(s)
