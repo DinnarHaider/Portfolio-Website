@@ -24,3 +24,10 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Use strict TypeScript, server components for content and small client components for controls. Format source with Prettier. Preserve the lockfile.
 - Keep navigation usable with motion disabled. Regenerate all art sizes after editing the renderer. Check 320px, tablet and wide desktop screenshots in both themes.
 - Run lint, typecheck, unit tests, Playwright and a production build. Update PROGRESS.md with verified results and known limitations.
+
+## Editorial interiors
+
+- Keep the Digital Study on the home route. Direct interior loads must make no study image or worker requests. Keep the canvas suspended after entry and preserve reduced motion.
+- Preserve four independent treatments. About uses a spread, Projects uses a technical gallery, Learn uses subjects and chapters, and Writing uses a literary masthead. Detail routes must work without opening the room.
+- Keep reader state local. Test focus, storage, history, print, zoom and mobile overflow when modifying navigation or typography.
+- Run `node scripts/review-interiors.mjs final` against a development preview for desktop and mobile screenshots. Use `node scripts/interiors.mjs http://127.0.0.1:3131` against a locally running production build for a navigation comparison. Both scripts use local Chrome.

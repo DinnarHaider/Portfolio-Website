@@ -94,3 +94,7 @@ Lint, typecheck, all 21 unit tests, all 11 browser tests, Prettier and a product
 Started from clean main at 4210983. Replaced panel-specific styling with a timed full-screen handoff. Only a home visit may start the room. The existing worker receives inactive state when the handoff ends. Direct routes bypass it.
 
 Implemented a journal spread, project gallery, subject plates, chapter navigation and a literary masthead. The reader includes local saves, position, copyable code, focus, heading links and sepia. Added optional canonical URLs and a configurable subscription destination. No feed URL supplied.
+
+## Review passes
+
+Captured the four archives, case study, lesson, graph and essay at 1440 and 390 pixels in local Chrome. The first pass separated the textbook diagrams from the project gallery, added fine journal rules and texture, revised the project plates and masthead and reduced mobile reader clutter. The second inspection exposed a clipped function curve, a heavy mobile toolbar and weak separation between entries. Refined the diagrams, more compact toolbar, journal links, technical links and literary dates. Screenshots go under reviews/interiors.

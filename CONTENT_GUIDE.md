@@ -25,7 +25,7 @@ Set PREVIEW_CONTENT=false in .env.local and restart to hide all sample entries. 
 
 ## Projects
 
-Use description for the short summary and the MDX body for the case study. The template includes headings for the problem, approach, architecture, implementation, results, limitations, improvements and technical writing. Remove irrelevant headings. Use year, category, status, technologies, thumbnail, cover, screenshots, video, github, demo and writeup when available. Images are paths under public. Use scene with a local GLB path for a 3D preview. A boolean true shows the built-in cube. Prefer descriptive inline figures when the image conveys information. Use category or tags to activate filtering. Three entries also enable archive search.
+Use description for the short summary and the MDX body for the case study. The template includes headings for the problem, approach, architecture, implementation, results, limitations, improvements and technical writing. Remove irrelevant headings. Use year, category, status, technologies, thumbnail, cover, screenshots, video, github, demo and writeup when available. Images are paths under public. Use scene with a local GLB path for a 3D preview. A boolean true shows the built-in cube. Prefer descriptive inline figures when the image conveys information. Use category, year and technologies to enable filters. Tags are searchable.
 
 ## Lessons
 
@@ -60,3 +60,27 @@ Use content/writing for essays, observations and external publication metadata. 
 For a link-only entry, supply original with the full article URL and set external to true. For your own local article keep external false and optionally add original for attribution. Only publish local text you have rights to use.
 
 To opt into RSS import, verify the public publication feed yourself and set SUBSTACK_FEED to that HTTPS URL. Rebuild. The importer expects RSS 2.0, reads title, date and link, and ignores article bodies. Local original URLs take priority. Query strings, fragments and a final slash are ignored for duplicate detection. Failed feeds stop the build so a missing archive is visible. Unset the variable to return to manual entries. No profile scraping, scheduler or feed discovery runs.
+
+## Editorial pages
+
+Start the preview with `npm run dev -- --hostname 127.0.0.1 --port 3100`. Development includes examples unless PREVIEW_CONTENT is false. Production excludes examples unless explicitly enabled. Check the public state with `npm run build` and `npm start -- -H 127.0.0.1 -p 3131`, leaving PREVIEW_CONTENT unset. Use the four draft commands above to add real work.
+
+- About uses the optional books and aspirations fields in addition to the profile fields above. Local sample notes live in fixtures/journal.json and fill only missing fields during preview.
+- Use projectsIntro in src/config/site.ts for the portfolio introduction. The first featured item opens the gallery, followed by the remaining entries. Without a featured item the first entry leads. Each project can use any combination of Markdown level-two headings. The reader numbers them in order and builds its contents from them. Category, year and technology filters appear with three or more records and at least two different values per filter. Tags remain searchable.
+- For a subject, set thumbnail to an image in public or accent to a quoted six-digit hex color for the default illustration. Use descriptive subject and course names and sequential order values. A lesson without these fields is standalone. Use the lesson body for objectives, misconceptions, practice and further reading.
+- Use category to label an Essay, Observation or Reflection. Set selected to true for selected writing and featured to true for the lead piece. Use original for an attribution link, external for a link-only entry and canonical for an optional absolute preferred URL on a local article. The subscription field in site.ts accepts a verified signup URL. It falls back to the confirmed Substack profile. No feed is assumed.
+- Readers can save local entries, resume partway through a page, change type size and mark lessons complete. Saved entries appear under Saved in each collection. These settings and positions belong to the current browser and origin. Changing a slug creates a new storage key.
+
+### Additional MDX
+
+Use Hint and Solution for expandable explanations and PullQuote for large editorial excerpts. Parabola, Orbit and BinarySearch are interactive examples. The preview lessons and sample case study show their use. Code fences automatically get a copy button. Use Markdown headings for permanent links.
+
+```mdx
+<Hint>Start with the sign of the coefficient.</Hint>
+
+<Parabola />
+
+<PullQuote>Place a short excerpt here.</PullQuote>
+```
+
+For a derivation, wrap separate Markdown paragraphs in `<Steps>` and `</Steps>`, with blank lines between paragraphs. The reader reveals one paragraph per click. See fixtures/learn/lesson-02.mdx.
