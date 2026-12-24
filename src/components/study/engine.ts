@@ -47,7 +47,7 @@ export async function start(
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.07;
   const image = await portrait(initial.photo);
-  const world = room(tier === "low", image, tier);
+  const world = room(tier !== "high", image, tier);
   image?.close();
   const scene = new T.Scene();
   scene.add(world.s.root);
@@ -167,7 +167,14 @@ export async function start(
       opened = T.MathUtils.lerp(startOpen, +(view === 1), u);
       raised = T.MathUtils.lerp(startRaised, +(view === 4), u);
       project = true;
-      if (f >= 1) flight = 0;
+      if (f >= 1) {
+        flight = 0;
+        if (startOpen !== opened)
+          renderer.shadowMap.needsUpdate =
+            sun.needsUpdate =
+            task.needsUpdate =
+              true;
+      }
     }
     const x = view || software ? 0 : input.x * 0.19,
       y = view || software ? 0 : input.y * 0.091;
@@ -220,7 +227,10 @@ export async function start(
     world.pendulum.step(dt, release);
     release = false;
     renderer.render(scene, camera);
-    if (project && (view === 0 || view === 6)) {
+    if (
+      (project && view === 0) ||
+      (view === 6 && (project || now < deadline))
+    ) {
       post({ kind: "pins", view, points: pins(camera, view === 6) });
     }
     project = false;
@@ -236,7 +246,7 @@ export async function start(
       const fps =
         view === 7
           ? budgets[tier].ambient
-          : Math.min(budgets[tier].ambient, state.mode === 0 ? 14 : 8);
+          : Math.min(budgets[tier].ambient, state.mode === 0 ? 12 : 6);
       timer = self.setTimeout(
         () => {
           timer = 0;
@@ -313,6 +323,11 @@ export async function start(
         break;
       }
     }
+  }
+  // Submit the lighting and material variants together. The worker can receive
+  // new route and visibility messages while the driver links them.
+  if (!software && gl.getExtension("KHR_parallel_shader_compile")) {
+    await renderer.compileAsync(scene, camera);
   }
   schedule();
   return {

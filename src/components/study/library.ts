@@ -1,3 +1,4 @@
+import { bindVolumes } from "./batch";
 import { titles } from "./titles";
 import * as T from "three";
 import { group, pi, Studio, texture, surface, rng } from "./studio";
@@ -15,7 +16,7 @@ const colors = [
   "#833727",
   "#56332a",
 ];
-function bindings() {
+function bindings(s: Studio) {
   const rand = rng(8);
   const catalog = [
     ...titles.map(([name, author]) => [name, author]),
@@ -35,10 +36,13 @@ function bindings() {
     ].map((v) => [v, ""]),
   ];
   return catalog.map(([title, author], i) => {
-    const map = texture(192, 768, (c) => {
+    const ratio =
+      s.tier === "high" ? 1 : i < 16 ? (s.tier === "low" ? 0.5 : 0.75) : 0.375;
+    const map = texture(192 * ratio, 768 * ratio, (c) => {
+      c.scale(ratio, ratio);
       c.fillStyle = colors[(i * 7) % colors.length];
       c.fillRect(0, 0, 192, 768);
-      for (let j = 0; j < 8600; j++) {
+      for (let j = 0; j < 8600 * ratio * ratio; j++) {
         c.fillStyle = rand() < 0.5 ? "#fff8dc30" : "#210e1038";
         c.fillRect(rand() * 192, rand() * 768, i % 2 ? 1 : 3, 3);
       }
@@ -76,7 +80,7 @@ function bindings() {
       }
     });
     const m = surface(map, 0.72);
-    if (i < 16) {
+    if (i < 16 && s.tier === "high") {
       m.bumpMap = map;
       m.bumpScale = 0.00038;
     }
@@ -202,7 +206,7 @@ export function plant(
 export function library(s: Studio) {
   const bookcase = group(s.root, -3.49, 0, -3.03);
   const wood = group(bookcase);
-  const bindingsSet = bindings(),
+  const bindingsSet = bindings(s),
     rand = s.random;
   const width = 3.08;
   s.box(wood, "w#321a13", 0, 2.4, -0.35, width, 4.8, 0.09);
@@ -271,15 +275,25 @@ export function library(s: Studio) {
     }
   // Moving books keep their local pivots outside the static instance batch.
   volumes.forEach((v) => bookcase.add(v));
+  const refresh = bindVolumes(bookcase, volumes);
+  refresh();
   const depths = volumes.map((v) => v.position.z);
   function browse(index: number, t: number, dt: number) {
+    let changed = false;
     volumes.forEach((v, i) => {
-      v.position.z = T.MathUtils.lerp(
-        v.position.z,
-        depths[i] + (i === index ? 0.206 : 0),
-        dt === 0 || dt > 0.25 ? 1 : 1 - Math.exp(-9 * dt),
-      );
+      const target = depths[i] + (i === index ? 0.206 : 0);
+      if (target === v.position.z) return;
+      changed = true;
+      v.position.z =
+        Math.abs(target - v.position.z) < 0.0001
+          ? target
+          : T.MathUtils.lerp(
+              v.position.z,
+              target,
+              dt === 0 || dt > 0.25 ? 1 : 1 - Math.exp(-9 * dt),
+            );
     });
+    if (changed) refresh();
     ribbons.forEach((r, i) => (r.rotation.z = 0.056 * Math.sin(t * 0.74 + i)));
   }
   s.batch(books);

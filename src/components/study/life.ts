@@ -1,9 +1,7 @@
 import * as T from "three";
 import { Studio, group, glow } from "./studio";
 export function clockTime() {
-  const now = new Date();
-  const hours = (now.getUTCHours() + 5) % 24;
-  return [hours, now.getUTCMinutes(), now.getUTCSeconds()];
+  return (Math.floor(Date.now() / 1000) + 5 * 3600) % 43200;
 }
 export function life(s: Studio) {
   const dust = group(s.root),

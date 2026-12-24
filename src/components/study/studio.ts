@@ -157,7 +157,7 @@ export class Studio {
         roughness:
           map === this.wood ? 0.53 : map === this.leather ? 0.78 : 0.94,
         roughnessMap: map,
-        bumpMap: map === this.cloth ? null : map,
+        bumpMap: this.tier !== "high" || map === this.cloth ? null : map,
         bumpScale: map === this.wood ? 0.0016 : 0.0008,
       });
       this.paints.set(p, mat);
@@ -392,7 +392,14 @@ export class Studio {
       buckets.get(key)!.push(m);
     });
     for (const parts of buckets.values()) {
-      if (parts.length < 2) continue;
+      // Leave small box sets for the cross-material static merge.
+      if (
+        parts.length < 2 ||
+        (parts.length < 8 &&
+          parts[0].geometry.type === "BoxGeometry" &&
+          parts[0].material instanceof T.MeshStandardMaterial)
+      )
+        continue;
       const { geometry, material, castShadow } = parts[0];
       const batch = new T.InstancedMesh(geometry, material, parts.length);
       batch.castShadow = castShadow;

@@ -15,7 +15,12 @@ export function ridges(s: Studio, g: T.Group, sky: T.ShaderMaterial) {
     );
   }
   for (let layer = 0; layer < 5; layer++) {
-    const geo = new T.PlaneGeometry(23, 1, 280, 14),
+    const geo = new T.PlaneGeometry(
+        23,
+        1,
+        280,
+        s.tier === "high" ? 14 : s.tier === "balanced" ? 7 : 4,
+      ),
       v = geo.attributes.position;
     const tone = [];
     for (let i = 0; i < v.count; i++) {

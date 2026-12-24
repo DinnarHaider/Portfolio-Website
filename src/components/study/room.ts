@@ -109,7 +109,10 @@ export function room(
       out.weather(t, dt, wet);
       air(t, mode);
       glass(t, wet, mode, mix);
-      const [h, m, sec] = clockTime();
+      const seconds = clockTime(),
+        h = Math.floor(seconds / 3600),
+        m = Math.floor(seconds / 60) % 60,
+        sec = seconds % 60;
       hands[0].rotation.z = (-(h + m / 60) * pi) / 6;
       hands[1].rotation.z = (-m * pi) / 30;
       hands[2].rotation.z = (-sec * pi) / 30;

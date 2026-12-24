@@ -23,7 +23,7 @@ export function reflections(s: Studio) {
     if (
       o instanceof T.Mesh &&
       o.material instanceof T.MeshStandardMaterial &&
-      o.material.roughness <= 0.53
+      o.material.roughness <= (s.tier === "high" ? 0.53 : 0.49)
     ) {
       o.material.envMap = probe;
       finishes.add(o.material);
@@ -40,7 +40,9 @@ export function reflections(s: Studio) {
 
 // Broad indirect shadows where furniture, paper, and the computer meet the desk.
 export function occlusion(s: Studio, top: T.Group) {
-  const atlas = texture(1536, 660, (c) => {
+  const ratio = s.tier === "high" ? 1 : 0.5;
+  const atlas = texture(1536 * ratio, 660 * ratio, (c) => {
+    c.scale(ratio, ratio);
     c.scale(280, 280);
     c.translate(2.74, 1.175);
     const shade = (
@@ -56,7 +58,7 @@ export function occlusion(s: Studio, top: T.Group) {
       c.translate(x, y);
       c.rotate(-a);
       c.shadowColor = "black";
-      c.shadowBlur = blur;
+      c.shadowBlur = blur * ratio;
       c.globalAlpha = strength;
       c.fillStyle = "#110d0d";
       c.beginPath();
