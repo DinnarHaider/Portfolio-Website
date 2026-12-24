@@ -1,4 +1,4 @@
-import {upholstery} from "./upholstery"
+import { upholstery } from "./upholstery";
 import { group, pi, Studio } from "./studio";
 import { carpet } from "./textile";
 export function architecture(s: Studio) {
@@ -97,15 +97,16 @@ export function desk(s: Studio) {
     }
     for (let i = 0; i < 3; i++) {
       const y = 0.37 + i * 0.325;
-      const pull=side===-1&&i===2?.19:0
-      const drawer=group(wood,0,0,pull)
-      if(pull){
-       s.box(drawer,"#241610",x,y+.024,.852,.794,.162,.207)
-       for(const k of [-1,1])s.box(drawer,s.walnut,x+.395*k,y,.851,.033,.25,.216)
+      const pull = side === -1 && i === 2 ? 0.19 : 0;
+      const drawer = group(wood, 0, 0, pull);
+      if (pull) {
+        s.box(drawer, "#241610", x, y + 0.024, 0.852, 0.794, 0.162, 0.207);
+        for (const k of [-1, 1])
+          s.box(drawer, s.walnut, x + 0.395 * k, y, 0.851, 0.033, 0.25, 0.216);
       }
-      for(const k of [-1,1]){
-      s.box(drawer,"w#c68f59",x,y+.109*k,1.035,.726,.008,.01)
-      s.ball(drawer,s.brass,x+.093*k,y,1.069,.018)
+      for (const k of [-1, 1]) {
+        s.box(drawer, "w#c68f59", x, y + 0.109 * k, 1.035, 0.726, 0.008, 0.01);
+        s.ball(drawer, s.brass, x + 0.093 * k, y, 1.069, 0.018);
       }
       s.box(drawer, "w#9b5932", x, y, 0.976, 0.83, 0.3, 0.08, 0.02);
       s.box(drawer, "w#804525", x, y, 1.018, 0.72, 0.215, 0.028, 0.017);
@@ -138,8 +139,9 @@ export function desk(s: Studio) {
     s.box(top, "#b08a4d", -0.01, 0.027, 0.14 + i * 0.821, 2.79, 0.003, 0.008);
     s.box(top, "#b08a4d", -0.01 + 1.39 * i, 0.027, 0.14, 0.008, 0.003, 1.65);
   }
-  s.box(wood,"w#67351d",0,1.239,0,5.483,.023,2.351,.011)
-  for (const i of [-1,1])s.box(wood,"w#b68860",0,1.341,i*1.095,5.22,.002,.006)
+  s.box(wood, "w#67351d", 0, 1.239, 0, 5.483, 0.023, 2.351, 0.011);
+  for (const i of [-1, 1])
+    s.box(wood, "w#b68860", 0, 1.341, i * 1.095, 5.22, 0.002, 0.006);
   s.batch(wood);
   return top;
 }
@@ -168,7 +170,7 @@ export function chair(s: Studio) {
   }
   s.box(g, fabric, 0, 0.43, 0, 1.91, 0.38, 1.6, 0.13);
   s.box(g, "f#8b3543", 0, 0.74, 0.13, 1.49, 0.38, 1.53, 0.17);
-  upholstery(s,g)
+  upholstery(s, g);
   s.batch(g);
   const table = group(s.root, 2, 0, -1.48);
   s.cyl(table, s.ebony, 0, 0.44, 0, 0.1, 0.84, 0.064);

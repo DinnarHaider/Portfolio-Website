@@ -26,23 +26,64 @@ export function details(s: Studio, top: T.Group, portrait?: HTMLImageElement) {
     );
   });
   s.box(frame, s.ebony, 0, -0.017, 0, 0.531, 0.04, 0.21, 0.016);
-  const ink=group(top,1.515,.008,.325,-.185)
- const glass=new T.MeshStandardMaterial({color:"#8eb9bd",roughness:.105,metalness:.16,transparent:true,opacity:.4,depthWrite:false,side:T.DoubleSide})
- const blue=new T.MeshStandardMaterial({color:"#07152c",metalness:.22,roughness:.2})
- s.box(ink,glass,0,.119,0,.291,.228,.254,.05)
- s.box(ink,blue,0,.109,0,.259,.154,.219,.038)
- s.box(ink,glass,0,.03,0,.286,.048,.254,.021)
- s.cyl(ink,glass,0,.227,0,.097,.067,.079)
- s.cyl(ink,s.brass,0,.26,0,.095,.019)
- s.cyl(ink,"#15181d",0,.306,0,.097,.078)
- s.ring(ink,s.brass,0,.344,0,.082,.005,true)
- for(let i=0;i<24;i++)s.cyl(ink,"#292424",.095*Math.cos(i*Math.PI/12),.307,.095*Math.sin(i*Math.PI/12),.003,.07, .003,6)
- s.plane(ink,surface(texture(384,180,c=>{
- c.fillStyle="#ecd8a6";c.fillRect(0,0,384,180);c.strokeStyle="#675031";c.lineWidth=4;c.strokeRect(10,10,364,160)
- c.fillStyle="#162539";c.font="italic 65px Georgia";c.textAlign="center";c.fillText("Indigo",192,85)
- c.font="32px Georgia";c.fillText("W R I T I N G   I N K",192,138)
- })),0,.123,.129,.198,.098)
- s.batch(ink)
+  const ink = group(top, 1.515, 0.008, 0.325, -0.185);
+  const glass = new T.MeshStandardMaterial({
+    color: "#8eb9bd",
+    roughness: 0.105,
+    metalness: 0.16,
+    transparent: true,
+    opacity: 0.4,
+    depthWrite: false,
+    side: T.DoubleSide,
+  });
+  const blue = new T.MeshStandardMaterial({
+    color: "#07152c",
+    metalness: 0.22,
+    roughness: 0.2,
+  });
+  s.box(ink, glass, 0, 0.119, 0, 0.291, 0.228, 0.254, 0.05);
+  s.box(ink, blue, 0, 0.109, 0, 0.259, 0.154, 0.219, 0.038);
+  s.box(ink, glass, 0, 0.03, 0, 0.286, 0.048, 0.254, 0.021);
+  s.cyl(ink, glass, 0, 0.227, 0, 0.097, 0.067, 0.079);
+  s.cyl(ink, s.brass, 0, 0.26, 0, 0.095, 0.019);
+  s.cyl(ink, "#15181d", 0, 0.306, 0, 0.097, 0.078);
+  s.ring(ink, s.brass, 0, 0.344, 0, 0.082, 0.005, true);
+  for (let i = 0; i < 24; i++)
+    s.cyl(
+      ink,
+      "#292424",
+      0.095 * Math.cos((i * Math.PI) / 12),
+      0.307,
+      0.095 * Math.sin((i * Math.PI) / 12),
+      0.003,
+      0.07,
+      0.003,
+      6,
+    );
+  s.plane(
+    ink,
+    surface(
+      texture(384, 180, (c) => {
+        c.fillStyle = "#ecd8a6";
+        c.fillRect(0, 0, 384, 180);
+        c.strokeStyle = "#675031";
+        c.lineWidth = 4;
+        c.strokeRect(10, 10, 364, 160);
+        c.fillStyle = "#162539";
+        c.font = "italic 65px Georgia";
+        c.textAlign = "center";
+        c.fillText("Indigo", 192, 85);
+        c.font = "32px Georgia";
+        c.fillText("W R I T I N G   I N K", 192, 138);
+      }),
+    ),
+    0,
+    0.123,
+    0.129,
+    0.198,
+    0.098,
+  );
+  s.batch(ink);
   const stationery = group(top, -2.397, 0, -0.177);
   s.cyl(stationery, "#173d35", 0, 0.17, 0, 0.123, 0.34);
   for (const y of [0.02, 0.298, 0.324])

@@ -212,7 +212,11 @@ export function papers(s: Studio, top: T.Group) {
     c.strokeStyle = c.fillStyle = "#ffd48a";
     c.lineWidth = 3;
     for (const x of [22, 33]) c.strokeRect(x, x, 512 - x * 2, 640 - 2 * x);
-    c.setLineDash([5,5]); c.lineWidth=1.5;c.strokeStyle="#ddb570";c.strokeRect(11,12,490,616);c.setLineDash([])
+    c.setLineDash([5, 5]);
+    c.lineWidth = 1.5;
+    c.strokeStyle = "#ddb570";
+    c.strokeRect(11, 12, 490, 616);
+    c.setLineDash([]);
     c.translate(256, 320);
     for (let i = 0; i < 4; i++) {
       c.strokeRect(175, 240, 42, 42);
@@ -227,7 +231,21 @@ export function papers(s: Studio, top: T.Group) {
     c.fillText("DH", 0, 22);
   });
   s.box(spine, "l#753233", 0.347, 0, 0, 0.704, 0.046, 0.88, 0.02);
-  s.plane(spine, new T.MeshStandardMaterial({map:cover,bumpMap:cover,bumpScale:.0003,roughness:.61}), 0.347, 0.024, 0, 0.684, 0.854, true);
+  s.plane(
+    spine,
+    new T.MeshStandardMaterial({
+      map: cover,
+      bumpMap: cover,
+      bumpScale: 0.0003,
+      roughness: 0.61,
+    }),
+    0.347,
+    0.024,
+    0,
+    0.684,
+    0.854,
+    true,
+  );
   s.plane(spine, "#f1d69e", 0.347, -0.024, 0, 0.68, 0.85, true).scale.x = -0.68;
   s.cyl(journal, "#5d291c", -0.34, 0.079, 0, 0.056, 0.821).rotation.x = pi / 2;
   for (let i = -2; i <= 2; i++)
@@ -272,11 +290,26 @@ export function papers(s: Studio, top: T.Group) {
     const page = group(book);
     page.rotation.z = -side * 0.071;
     s.box(page, "#ebc796", side * 0.341, 0.085, 0, 0.663, 0.103, 0.813, 0.025);
-    for(let j=0;j<5;j++)s.box(page,j%2?"#cca879":"#fae2b7",side*.34,.063+j*.013,0,.666-j*.001,.004,.816+Math.sin(j)*.004)
+    for (let j = 0; j < 5; j++)
+      s.box(
+        page,
+        j % 2 ? "#cca879" : "#fae2b7",
+        side * 0.34,
+        0.063 + j * 0.013,
+        0,
+        0.666 - j * 0.001,
+        0.004,
+        0.816 + Math.sin(j) * 0.004,
+      );
     const geo = new T.PlaneGeometry(0.66, 0.81, 32, 26);
     const pos = geo.attributes.position;
     for (let i = 0; i < pos.count; i++)
-      pos.setZ(i, 0.039 * Math.cos((pos.getX(i) * pi) / 0.66)+Math.max(0,side*pos.getX(i)-pos.getY(i)-.579)**2*(side===1?2.9:.21));
+      pos.setZ(
+        i,
+        0.039 * Math.cos((pos.getX(i) * pi) / 0.66) +
+          Math.max(0, side * pos.getX(i) - pos.getY(i) - 0.579) ** 2 *
+            (side === 1 ? 2.9 : 0.21),
+      );
     geo.computeVertexNormals();
     s.mesh(
       page,
@@ -314,19 +347,50 @@ export function papers(s: Studio, top: T.Group) {
   for (let i = 0; i < 3; i++)
     s.box(loose, "#e6c994", 0, i * 0.006, 0, 0.642, 0.006, 0.764).rotation.y =
       -0.35 + i * 0.14;
-  const proof=surface(texture(512,640,c=>{
-   c.fillStyle="#f7e7c3";c.fillRect(0,0,512,640)
-   c.strokeStyle="#6f91ac70";c.lineWidth=1
-   for(let j=0;j<15;j++){c.beginPath();c.moveTo(0,64+j*38);c.lineTo(512,64+j*38);c.stroke()}
-   c.rotate(-.021);c.font="italic 28px Georgia";c.fillStyle="#233754"
-   ;["Induction    /    odd numbers","","1 + 3 + ··· + (2n − 1) = n²","n = 1     ✓","","Assume true for k.","Then for k + 1,","k² + (2k + 1)","     = (k + 1)²","","Can we see this directly?","","Draw the next layer …"].forEach((v,i)=>c.fillText(v,34,64+i*38))
-   for(let x=0;x<5;x++)for(let y=0;y<5;y++){c.fillStyle=x===4||y===4?"#ad422b":"#255563";c.fillRect(345+x*20,456+y*20,17,17)}
-  }))
-  const pencil=group(top,-.445,.059,.594,-.375)
-  s.cyl(pencil,"#d59637",0,0,0,.015,.55,.015,6).rotation.x=pi/2
-  s.cyl(pencil,"#e3c495",0,0,.303,.016,.061,.002,7).rotation.x=pi/2
-  s.cyl(pencil,"#24212b",0,0,.335,.004,.017,.001).rotation.x=pi/2
-  s.cyl(pencil,s.brass,0,0,-.279,.016,.044).rotation.x=pi/2
+  const proof = surface(
+    texture(512, 640, (c) => {
+      c.fillStyle = "#f7e7c3";
+      c.fillRect(0, 0, 512, 640);
+      c.strokeStyle = "#6f91ac70";
+      c.lineWidth = 1;
+      for (let j = 0; j < 15; j++) {
+        c.beginPath();
+        c.moveTo(0, 64 + j * 38);
+        c.lineTo(512, 64 + j * 38);
+        c.stroke();
+      }
+      c.rotate(-0.021);
+      c.font = "italic 28px Georgia";
+      c.fillStyle = "#233754";
+      [
+        "Induction    /    odd numbers",
+        "",
+        "1 + 3 + ··· + (2n − 1) = n²",
+        "n = 1     ✓",
+        "",
+        "Assume true for k.",
+        "Then for k + 1,",
+        "k² + (2k + 1)",
+        "     = (k + 1)²",
+        "",
+        "Can we see this directly?",
+        "",
+        "Draw the next layer …",
+      ].forEach((v, i) => c.fillText(v, 34, 64 + i * 38));
+      for (let x = 0; x < 5; x++)
+        for (let y = 0; y < 5; y++) {
+          c.fillStyle = x === 4 || y === 4 ? "#ad422b" : "#255563";
+          c.fillRect(345 + x * 20, 456 + y * 20, 17, 17);
+        }
+    }),
+  );
+  const pencil = group(top, -0.445, 0.059, 0.594, -0.375);
+  s.cyl(pencil, "#d59637", 0, 0, 0, 0.015, 0.55, 0.015, 6).rotation.x = pi / 2;
+  s.cyl(pencil, "#e3c495", 0, 0, 0.303, 0.016, 0.061, 0.002, 7).rotation.x =
+    pi / 2;
+  s.cyl(pencil, "#24212b", 0, 0, 0.335, 0.004, 0.017, 0.001).rotation.x =
+    pi / 2;
+  s.cyl(pencil, s.brass, 0, 0, -0.279, 0.016, 0.044).rotation.x = pi / 2;
   s.plane(loose, proof, 0, 0.019, 0, 0.636, 0.751, true);
   for (const side of [-1, 1]) {
     s.ring(loose, s.brass, 0.16 * side, 0.078, 0, 0.135, 0.009, true);

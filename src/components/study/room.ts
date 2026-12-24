@@ -1,5 +1,5 @@
-import {chess,cradle} from "./mechanisms"
-import {occlusion,reflections} from "./reflections"
+import { chess, cradle } from "./mechanisms";
+import { occlusion, reflections } from "./reflections";
 import * as T from "three";
 import { weather } from "./weather";
 import { combine } from "./batch";
@@ -24,7 +24,7 @@ export function room(low = false, portrait?: HTMLImageElement) {
   const top = desk(s),
     out = garden(s),
     lamp = lamps(s, top);
-  const { bookcase, globe,browse,volumes } = library(s),
+  const { bookcase, globe, browse, volumes } = library(s),
     { clock, hands, print } = walls(s),
     drapes = curtains(s);
   const plantPot = plant(s, s.root, 1.87, 1.34, -3.02, 0.67);
@@ -36,8 +36,9 @@ export function room(low = false, portrait?: HTMLImageElement) {
   const light = lighting(s, out, lamp, low),
     air = life(s),
     glass = weather(s);
-  occlusion(s,top)
-  const game=chess(s), pendulum=cradle(s)
+  occlusion(s, top);
+  const game = chess(s),
+    pendulum = cradle(s);
   const objects = [
     journal,
     laptop,
@@ -49,9 +50,16 @@ export function room(low = false, portrait?: HTMLImageElement) {
     clock,
     frame,
     model,
-    bookcase,out.pane,game.board,pendulum.stand,...volumes
+    bookcase,
+    out.pane,
+    game.board,
+    pendulum.stand,
+    ...volumes,
   ];
-  combine(s.root, [game.pawn,...pendulum.swings,...volumes,
+  combine(s.root, [
+    game.pawn,
+    ...pendulum.swings,
+    ...volumes,
     globe,
     plantPot,
     model,
@@ -62,13 +70,15 @@ export function room(low = false, portrait?: HTMLImageElement) {
     drapes,
     lamp.lamp,
   ]);
-  const probe=reflections(s)
+  const probe = reflections(s);
   return {
     s,
     objects,
     light,
     globe,
-    highlight,game,pendulum,
+    highlight,
+    game,
+    pendulum,
     update(
       t: number,
       dt: number,
@@ -76,12 +86,14 @@ export function room(low = false, portrait?: HTMLImageElement) {
       on = true,
       mix = 1,
       open = 0,
-      raised = 0,selected=-1,
-
+      raised = 0,
+      selected = -1,
     ) {
       const wet = light.update(mode, on, mix);
       out.weather(t, dt, wet);
-      probe.adjust(light.sun.intensity*.092+.24*lamp.corner.intensity/7);
+      probe.adjust(
+        light.sun.intensity * 0.092 + (0.24 * lamp.corner.intensity) / 7,
+      );
       air(t, mode);
       glass(t, wet, mode, mix);
       const [h, m, sec] = clockTime();
@@ -92,12 +104,14 @@ export function room(low = false, portrait?: HTMLImageElement) {
       plantPot.rotation.z = 0.017 * Math.sin(t * 0.52);
       cursor.visible = t % 1.34 < 0.85;
       model.rotation.y = t * 0.11;
-      turn(open);browse(selected,t,dt);
+      turn(open);
+      browse(selected, t, dt);
       carriage.position.x = raised * -0.114;
       paper.position.y = 0.01 + raised * 0.126;
     },
     dispose() {
-      s.dispose();probe.probe.dispose()
+      s.dispose();
+      probe.probe.dispose();
       light.sun.shadow.dispose();
       lamp.task.shadow.dispose();
     },

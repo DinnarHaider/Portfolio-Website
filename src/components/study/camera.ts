@@ -17,10 +17,10 @@ export function shot(view: number, aspect: number, full = false): Shot {
     [[0.96, 3.8, 2.84], [0.542, 1.48, 1.657], 34],
     [[1.925, 2.77, 2.82], [1.93, 1.993, 0.955], 44],
     [[0.46, 3.39, 3.68], [0, 1.58, 1], 53],
-    [[-2.79, 3.15, .19], [-3.47, 2.99, -2.78], 42],
-    [[.16,2.92,-.28],[.42,2.7,-6],46],
-    [[-3.064,2.89,1.582],[-3.48,1.155,.225],43],
-    [[-.75,2.016,-1.35],[-.718,1.608,-3.1],40],
+    [[-2.79, 3.15, 0.19], [-3.47, 2.99, -2.78], 42],
+    [[0.16, 2.92, -0.28], [0.42, 2.7, -6], 46],
+    [[-3.064, 2.89, 1.582], [-3.48, 1.155, 0.225], 43],
+    [[-0.75, 2.016, -1.35], [-0.718, 1.608, -3.1], 40],
   ];
   const [eye, look, fov] = focus[view];
   if (view === 0) {
@@ -44,10 +44,16 @@ export function shot(view: number, aspect: number, full = false): Shot {
       lift: 0,
     };
   }
-  if(view>=6){
- const span=[.578,.48,.354,.34][view-6]
- return {eye,look,fov:Math.max(fov,2*Math.atan(span/aspect)*180/Math.PI),shift:0,lift:narrow?.043:0}
- }
+  if (view >= 6) {
+    const span = [0.578, 0.48, 0.354, 0.34][view - 6];
+    return {
+      eye,
+      look,
+      fov: Math.max(fov, (2 * Math.atan(span / aspect) * 180) / Math.PI),
+      shift: 0,
+      lift: narrow ? 0.043 : 0,
+    };
+  }
   return {
     eye,
     look,
@@ -93,12 +99,15 @@ const local: Point[] = [
   [0, 0.403, 0.015],
   [0, 1.19, 0.2],
   [0, 0, 0],
-  [0, 0, .078],
+  [0, 0, 0.078],
   [0, 0, 0.145],
   [0, 0.25, 0],
   [0, 0.28, 0],
-  [.51,3.06,.33],[0,0,0],[0,.11,0],[0,.23,0],
-  ...Array.from({length:16},():Point=>[0,0,.213])
+  [0.51, 3.06, 0.33],
+  [0, 0, 0],
+  [0, 0.11, 0],
+  [0, 0.23, 0],
+  ...Array.from({ length: 16 }, (): Point => [0, 0, 0.213]),
 ];
 export function project(objects: T.Object3D[], cam: T.Camera) {
   return local.map((xyz, i) => {

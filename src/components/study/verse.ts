@@ -33,4 +33,4 @@ If neither foes nor loving friends can hurt you,
 If you can fill the unforgiving minute
     With sixty seconds’ worth of distance run,
 Yours is the Earth and everything that’s in it,
-    And—which is more—you’ll be a Man, my son!`
+    And—which is more—you’ll be a Man, my son!`;

@@ -17,3 +17,11 @@ Compared the new room, shelf and desk with the first lighting pass. Replaced the
 ## Pass three — hills and weather
 
 Inspected all four modes, the close window, desk and shelves. The outdoor view now has five ridges built as folded terrain grids with distance haze, wind-blown trees, layered cloud motion, varied buildings, moving reflections, stars and passing birds. The first window close-up exposed the bottom of a few buildings. Extended their foundations, lowered the skyline and softened the cloud tint.
+
+The bookcase has sixteen individually titled volumes, two rows of movable books and four ribbons. A chess table sits just behind the plant on the left. The opening position is legal after 4…Nf6 and the white queen pawn can move one square. The cradle transfers motion between end balls with a decaying swing. Reviewed both in close-up to check alignment.
+
+## Pass four — interactions and rendering
+
+Compared live Chrome captures of the room, poem, shelf, window, board, cradle, destinations and four lighting modes with the earlier passes. The large marker outlines have given way to four points of light. A compass opens the secondary views on narrow screens, where the framing crops some objects. Tested the live camera at 1440 × 900 and in portrait. Reviewed the image fallback at 320, 390, 768, 1440 and 1920 pixels and both reader themes. Fixed the phone pause control’s proportions after the first review.
+
+The initial live development sample averaged 29.8 browser frames per second at a 1,324-pixel canvas width on a 1,440-pixel viewport. Moved the distant sky and ridges behind foreground geometry in the opaque render order to take advantage of depth rejection. Removed per-pixel array allocations during wood and cloth generation. The new adaptive resolution uses recent frame times and a minimum ratio of 0.82 on the accelerated path. Shadow maps are cached between lighting and journal changes.

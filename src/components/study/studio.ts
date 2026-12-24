@@ -60,21 +60,28 @@ function grain(wood: boolean) {
           2 * Math.sin(x * 0.012 + y * 0.043);
         const noise = wood
           ? 183 +
-            16 * Math.sin(a * 0.45 + 2*Math.sin(a*.075)) +
+            16 * Math.sin(a * 0.45 + 2 * Math.sin(a * 0.075)) +
             7 * Math.sin(2.3 * a) +
             8 * Math.sin(a * 0.096) +
             29 * rand() +
             6 * Math.sin(0.044 * x + 0.8 * y)
           : 196 + 50 * rand() + 8 * Math.sin(x * 3) + 8 * Math.cos(y * 3);
         const i = (y * n + x) * 4;
-        data.data.set([noise, noise, noise, 255], i);
+        data.data[i] = data.data[i + 1] = data.data[i + 2] = noise;
+        data.data[i + 3] = 255;
       }
     c.putImageData(data, 0, 0);
-    if(wood)for(let i=0;i<480;i++){
-      const x=rand()*n,y=rand()*n
-      c.strokeStyle=rand()>.5?"#180d0935":"#fff2cb31";c.lineWidth=.35+rand()*.6
-      c.beginPath();c.moveTo(x,y);c.lineTo(x+rand()*65,y+rand()*2-1);c.stroke()
-    }
+    if (wood)
+      for (let i = 0; i < 480; i++) {
+        const x = rand() * n,
+          y = rand() * n;
+        c.strokeStyle = rand() > 0.5 ? "#180d0935" : "#fff2cb31";
+        c.lineWidth = 0.35 + rand() * 0.6;
+        c.beginPath();
+        c.moveTo(x, y);
+        c.lineTo(x + rand() * 65, y + rand() * 2 - 1);
+        c.stroke();
+      }
   });
 }
 export class Studio {
@@ -93,15 +100,28 @@ export class Studio {
     c.fillStyle = g;
     c.fillRect(0, 0, 128, 128);
   });
- private leather=texture(512,512,c=>{
- const r=rng();c.fillStyle="#dedede";c.fillRect(0,0,512,512)
- for(let j=0;j<42000;j++){
- c.fillStyle=r()<.5?"#fff4":"#280f062a";c.fillRect(r()*512,r()*512,1+r()*4,2)
- }
- for(let j=0;j<85;j++){const x=r()*512,y=r()*512;c.strokeStyle="#2917101d";c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+24,y+12,x+86,y+4);c.stroke()}
- })
- brass = new T.MeshStandardMaterial({
-    color: "#d9b571", map:this.wood,roughnessMap:this.cloth,
+  private leather = texture(512, 512, (c) => {
+    const r = rng();
+    c.fillStyle = "#dedede";
+    c.fillRect(0, 0, 512, 512);
+    for (let j = 0; j < 42000; j++) {
+      c.fillStyle = r() < 0.5 ? "#fff4" : "#280f062a";
+      c.fillRect(r() * 512, r() * 512, 1 + r() * 4, 2);
+    }
+    for (let j = 0; j < 85; j++) {
+      const x = r() * 512,
+        y = r() * 512;
+      c.strokeStyle = "#2917101d";
+      c.beginPath();
+      c.moveTo(x, y);
+      c.quadraticCurveTo(x + 24, y + 12, x + 86, y + 4);
+      c.stroke();
+    }
+  });
+  brass = new T.MeshStandardMaterial({
+    color: "#d9b571",
+    map: this.wood,
+    roughnessMap: this.cloth,
     metalness: 0.68,
     roughness: 0.425,
   });
@@ -114,11 +134,20 @@ export class Studio {
   paint(p: Paint) {
     if (typeof p !== "string") return p;
     if (!this.paints.has(p)) {
-      const map = p[0] === "w" ? this.wood : p[0] === "f" ? this.cloth : p[0]==="l"?this.leather:null;
+      const map =
+        p[0] === "w"
+          ? this.wood
+          : p[0] === "f"
+            ? this.cloth
+            : p[0] === "l"
+              ? this.leather
+              : null;
       const mat = new T.MeshStandardMaterial({
         color: map ? p.slice(1) : p,
         map,
-        roughness: map === this.wood ? 0.53 : map===this.leather?.78:.94,roughnessMap:map,
+        roughness:
+          map === this.wood ? 0.53 : map === this.leather ? 0.78 : 0.94,
+        roughnessMap: map,
         bumpMap: map,
         bumpScale: map === this.wood ? 0.0016 : 0.0008,
       });
@@ -382,7 +411,8 @@ export class Studio {
         return;
       resources.add(o.geometry);
       resources.add(o.material);
-      for(const v of Object.values(o.material))if(v instanceof T.Texture)resources.add(v);
+      for (const v of Object.values(o.material))
+        if (v instanceof T.Texture) resources.add(v);
     });
     resources.forEach((m) => m.dispose());
   }

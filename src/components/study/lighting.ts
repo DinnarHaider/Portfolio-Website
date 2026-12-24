@@ -21,7 +21,7 @@ export function lamps(s: Studio, desk: T.Group) {
   }
   s.ring(stand, brass, 0, 2.58, 0, 0.54, 0.019, true);
   s.ring(stand, brass, 0, 3.36, 0, 0.335, 0.013, true);
-  const halo=s.halo(stand, 0, 2.94, 0.25, 2.8, "#ffae4e", 0.33);
+  const halo = s.halo(stand, 0, 2.94, 0.25, 2.8, "#ffae4e", 0.33);
   s.batch(stand);
   const lamp = group(desk, -1.87, 0, -0.43, 0.21);
   s.shade(lamp, 0, 0, 0, 1, 0.78);
@@ -71,14 +71,14 @@ export function lamps(s: Studio, desk: T.Group) {
   const corner = new T.PointLight("#ffc38f", 11, 5, 1.85);
   corner.position.set(-0.14, 2.48, 0.22);
   stand.add(corner);
-  return { lamp, glass, bulb, task, corner, flare,silk,halo };
+  return { lamp, glass, bulb, task, corner, flare, silk, halo };
 }
-const palettes=[
- ["#12284a","#7297bb","#e4eaff","#a8cfff",.59,1.91,1,1],
- ["#75b5ec","#f2f7ed","#f4ffff","#ffeace",1.37,3.8,.055,0],
- ["#b37988","#ffe3ad","#ffe2c0","#ffb668",.81,6.55,.32,0],
- ["#090f29","#354a7b","#9eacdc","#739dff",.37,.94,.77,0],
-] as const
+const palettes = [
+  ["#12284a", "#7297bb", "#e4eaff", "#a8cfff", 0.59, 1.91, 1, 1],
+  ["#75b5ec", "#f2f7ed", "#f4ffff", "#ffeace", 1.37, 3.8, 0.055, 0],
+  ["#b37988", "#ffe3ad", "#ffe2c0", "#ffb668", 0.81, 6.55, 0.32, 0],
+  ["#090f29", "#354a7b", "#9eacdc", "#739dff", 0.37, 0.94, 0.77, 0],
+] as const;
 export function lighting(
   s: Studio,
   out: ReturnType<typeof garden>,
@@ -137,8 +137,8 @@ export function lighting(
         rain += w * p[7];
       }
       sun.position.set(
-        1.2 - weights[1] * 3.2 + weights[2] * .64,
-        5 - weights[2] * 2.34 - weights[1]*.8,
+        1.2 - weights[1] * 3.2 + weights[2] * 0.64,
+        5 - weights[2] * 2.34 - weights[1] * 0.8,
         -8,
       );
       sun.intensity = strength;
@@ -147,7 +147,7 @@ export function lighting(
       cool.color.copy(sun.color);
       cool.intensity = 5.6 * strength;
       bounce.intensity = ambient * 3.45;
-      library.intensity = 1.34 + practical * 1.65 - weights[3]*1.68;
+      library.intensity = 1.34 + practical * 1.65 - weights[3] * 1.68;
       out.moonlight.opacity = weights[3] * 0.93;
       out.trees.forEach((tree) =>
         (tree.material as T.MeshBasicMaterial).color.setRGB(
@@ -156,22 +156,32 @@ export function lighting(
           1 - weights[1] * 0.33,
         ),
       );
-      out.sky.uniforms.wet.value=rain;out.sky.uniforms.warm.value=weights[2];out.sky.uniforms.night.value=weights[3]
-      out.hills.forEach(({color},i)=>{
-       color.set("#162e51").multiplyScalar(weights[0])
-       color.add(shade.set("#294d46").multiplyScalar(weights[1]))
-       color.add(shade.set("#48383e").multiplyScalar(weights[2]))
-       color.add(shade.set("#111734").multiplyScalar(weights[3]))
-       color.multiplyScalar(1.18-.17*i)
-      })
-      out.buildings.forEach((m,i)=>m.color.copy(lowSky).multiplyScalar(.048+i*.024))
-      out.lit.color.set("#ffd496").multiplyScalar(.052+rain*.93+weights[3]+.25*weights[2])
+      out.sky.uniforms.wet.value = rain;
+      out.sky.uniforms.warm.value = weights[2];
+      out.sky.uniforms.night.value = weights[3];
+      out.hills.forEach(({ color }, i) => {
+        color.set("#162e51").multiplyScalar(weights[0]);
+        color.add(shade.set("#294d46").multiplyScalar(weights[1]));
+        color.add(shade.set("#48383e").multiplyScalar(weights[2]));
+        color.add(shade.set("#111734").multiplyScalar(weights[3]));
+        color.multiplyScalar(1.18 - 0.17 * i);
+      });
+      out.buildings.forEach((m, i) =>
+        m.color.copy(lowSky).multiplyScalar(0.048 + i * 0.024),
+      );
+      out.lit.color
+        .set("#ffd496")
+        .multiplyScalar(0.052 + rain * 0.93 + weights[3] + 0.25 * weights[2]);
       power = T.MathUtils.lerp(power, +lampOn, amount);
-      lamp.task.intensity = power * (8.35*practical+1.25*weights[3]);
-      lamp.corner.intensity = 1.05+5.55*practical-weights[3]*2.5;
-      lamp.silk.color.set("#ffe2b5").multiplyScalar(.35+.6*practical-.14*weights[3]);lamp.halo.material.opacity=.25*practical; lamp.glass.emissiveIntensity = power * 0.21*practical;
-      lamp.bulb.color.set("#ffedb0").multiplyScalar(0.08 + power*practical);
-      lamp.flare.material.opacity = 0.28 * power*practical;
+      lamp.task.intensity = power * (8.35 * practical + 1.25 * weights[3]);
+      lamp.corner.intensity = 1.05 + 5.55 * practical - weights[3] * 2.5;
+      lamp.silk.color
+        .set("#ffe2b5")
+        .multiplyScalar(0.35 + 0.6 * practical - 0.14 * weights[3]);
+      lamp.halo.material.opacity = 0.25 * practical;
+      lamp.glass.emissiveIntensity = power * 0.21 * practical;
+      lamp.bulb.color.set("#ffedb0").multiplyScalar(0.08 + power * practical);
+      lamp.flare.material.opacity = 0.28 * power * practical;
       return rain;
     },
   };

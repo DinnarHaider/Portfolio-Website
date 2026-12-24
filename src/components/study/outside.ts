@@ -1,11 +1,18 @@
-import {ridges} from "./ridges"
+import { ridges } from "./ridges";
 import * as T from "three";
 import { Studio, group, pi, texture, basic, glow, rng } from "./studio";
 export function garden(s: Studio) {
   const g = group(s.root),
     rand = rng(444);
   const sky = new T.ShaderMaterial({
-    uniforms: {wet:{value:1},warm:{value:0},night:{value:0},time:{value:0}, high: { value: new T.Color() }, low: { value: new T.Color() } },
+    uniforms: {
+      wet: { value: 1 },
+      warm: { value: 0 },
+      night: { value: 0 },
+      time: { value: 0 },
+      high: { value: new T.Color() },
+      low: { value: new T.Color() },
+    },
     vertexShader:
       "varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
     fragmentShader: `varying vec2 v;uniform vec3 high,low;uniform float time,wet,warm,night;void main(){
@@ -27,7 +34,8 @@ export function garden(s: Studio) {
  #include <colorspace_fragment>
  }`,
   });
-  s.plane(g, sky, 0, 3, -20, 40, 28);
+  // Render opaque foreground first so depth testing skips sky behind the room.
+  s.plane(g, sky, 0, 3, -20, 40, 28).renderOrder = 12;
   const moonlight = basic(
     texture(256, 256, (c) => {
       const halo = c.createRadialGradient(128, 128, 30, 128, 128, 128);
@@ -50,17 +58,24 @@ export function garden(s: Studio) {
   moonlight.transparent = true;
   moonlight.depthWrite = false;
   s.plane(g, moonlight, -2.25, 4.07, -15, 1.69, 1.69);
-  const hills=ridges(s,g,sky)
- const city=group(g,0,0,-8.7),lit=glow("#ffc589")
- const buildings=[glow("#193045"),glow("#395368"),glow("#203242")]
- for(let i=0;i<57;i++){
- const x=rand()*13-6.5,h=.65+rand()**2*.87,z=rand()*1.76,w=.15+rand()*.37
- const paint=buildings[i%3]
- s.box(city,paint,x,h/2-1,z,w,h+2,.35)
- s.box(city,paint,x,h+.04,z,w*.54,.09,.23)
- if(i%5===0)s.cyl(city,paint,x,h+.15,z,.009,.31)
- for(let j=-1;j<=1;j++)for(let y=.34;y<h-.074;y+=.135)if(rand()>.69)s.plane(city,lit,x+j*w*.28,y,z+.18,.038,.032)
- }
+  const hills = ridges(s, g, sky);
+  const city = group(g, 0, 0, -8.7),
+    lit = glow("#ffc589");
+  const buildings = [glow("#193045"), glow("#395368"), glow("#203242")];
+  for (let i = 0; i < 57; i++) {
+    const x = rand() * 13 - 6.5,
+      h = 0.65 + rand() ** 2 * 0.87,
+      z = rand() * 1.76,
+      w = 0.15 + rand() * 0.37;
+    const paint = buildings[i % 3];
+    s.box(city, paint, x, h / 2 - 1, z, w, h + 2, 0.35);
+    s.box(city, paint, x, h + 0.04, z, w * 0.54, 0.09, 0.23);
+    if (i % 5 === 0) s.cyl(city, paint, x, h + 0.15, z, 0.009, 0.31);
+    for (let j = -1; j <= 1; j++)
+      for (let y = 0.34; y < h - 0.074; y += 0.135)
+        if (rand() > 0.69)
+          s.plane(city, lit, x + j * w * 0.28, y, z + 0.18, 0.038, 0.032);
+  }
   s.batch(city);
   const trees: T.Mesh[] = [];
   for (const i of [-1, 1]) {
@@ -183,23 +198,44 @@ export function garden(s: Studio) {
     }),
   );
   g.add(drops);
-  const glint=basic(texture(512,512,c=>{
- for(const [x,y,r] of [[92,243,40],[465,152,63],[156,260,14]]){
- const a=c.createRadialGradient(x,y,1,x,y,r)
- a.addColorStop(0,"#ffda9a");a.addColorStop(1,"#ffd59800");c.fillStyle=a;c.fillRect(x-r,y-r,2*r,2*r)
- }
- }))
- glint.transparent=true;glint.depthWrite=false;glint.blending=T.AdditiveBlending
- s.plane(g,glint,.4,2.88,-3.58,3.8,3.15)
- const birds=group(g)
- const wings=[]
- for(let i=0;i<3;i++){
- for(const side of [-1,1]){
- const wing=s.curve(birds,glow("#233743"),[[0,0,0],[side*.066,.039,0],[side*.15,.028,0]],.006)
- wing.position.set(.36*i,.115*Math.sin(i*4),-10.2)
- wings.push(wing)
- }}
- const light = s.plane(g, glow("#ffe59a"), -0.33, 1.46, -6.5, 0.071, 0.075);
+  const glint = basic(
+    texture(512, 512, (c) => {
+      for (const [x, y, r] of [
+        [92, 243, 40],
+        [465, 152, 63],
+        [156, 260, 14],
+      ]) {
+        const a = c.createRadialGradient(x, y, 1, x, y, r);
+        a.addColorStop(0, "#ffda9a");
+        a.addColorStop(1, "#ffd59800");
+        c.fillStyle = a;
+        c.fillRect(x - r, y - r, 2 * r, 2 * r);
+      }
+    }),
+  );
+  glint.transparent = true;
+  glint.depthWrite = false;
+  glint.blending = T.AdditiveBlending;
+  s.plane(g, glint, 0.4, 2.88, -3.58, 3.8, 3.15);
+  const birds = group(g);
+  const wings: T.Mesh[] = [];
+  for (let i = 0; i < 3; i++) {
+    for (const side of [-1, 1]) {
+      const wing = s.curve(
+        birds,
+        glow("#233743"),
+        [
+          [0, 0, 0],
+          [side * 0.066, 0.039, 0],
+          [side * 0.15, 0.028, 0],
+        ],
+        0.006,
+      );
+      wing.position.set(0.36 * i, 0.115 * Math.sin(i * 4), -10.2);
+      wings.push(wing);
+    }
+  }
+  const light = s.plane(g, glow("#ffe59a"), -0.33, 1.46, -6.5, 0.071, 0.075);
   return {
     moonlight,
     sky,
@@ -209,12 +245,16 @@ export function garden(s: Studio) {
     pane,
     trees,
     weather(t: number, dt: number, wet: number) {
-      sky.uniforms.time.value=t
-      glint.opacity=.105*wet+.16*sky.uniforms.night.value
-      const flight=(t+21)%61
-      birds.visible=flight<10&&sky.uniforms.night.value<.3
-      birds.position.set(-6+flight*.92,3.23+.057*flight,0)
-      wings.forEach((m,i)=>m.rotation.z=(i%2?1:-1)*.42*Math.sin(t*7+Math.floor(i/2)))
+      sky.uniforms.time.value = t;
+      glint.opacity = 0.105 * wet + 0.16 * sky.uniforms.night.value;
+      const flight = (t + 21) % 61;
+      birds.visible = flight < 10 && sky.uniforms.night.value < 0.3;
+      birds.position.set(-6 + flight * 0.92, 3.23 + 0.057 * flight, 0);
+      wings.forEach(
+        (m, i) =>
+          (m.rotation.z =
+            (i % 2 ? 1 : -1) * 0.42 * Math.sin(t * 7 + Math.floor(i / 2))),
+      );
       droplets.opacity = wet * 0.81;
       drops.material.opacity = wet * 0.22;
       light.visible = t % 34 < 23;

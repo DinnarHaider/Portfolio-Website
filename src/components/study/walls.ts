@@ -1,4 +1,4 @@
-import {poem} from "./verse"
+import { poem } from "./verse";
 import * as T from "three";
 import {
   Studio,
@@ -65,22 +65,43 @@ export function walls(s: Studio) {
     }
   });
   const side = group(g, -5.09, 2.84, -0.85, pi / 2);
-  const print=group(side,.026,.17,0)
-  print.rotation.z=-.027
-  s.box(print,s.ebony,0,0,0,1.35,1.67,.092,.023)
-  s.box(print,s.brass,0,0,.052,1.263,1.586,.022,.01)
-  s.box(print,"w#4b2b1c",0,0,.065,1.231,1.55,.019)
-  s.plane(print,surface(texture(1024,1408,c=>{
-  const aging=c.createRadialGradient(500,670,240,510,680,920)
-  aging.addColorStop(0,"#ffefd3");aging.addColorStop(1,"#d1ac74")
-  c.fillStyle=aging;c.fillRect(0,0,1024,1408)
-  c.strokeStyle="#8f6031";c.lineWidth=2
-  for(const d of [44,54])c.strokeRect(d,d,1024-2*d,1408-2*d)
-  c.fillStyle="#372820";c.textAlign="center";c.font="italic 83px Georgia";c.fillText("If—",512,147)
-  c.font="24px Georgia";c.fillText("R U D Y A R D    K I P L I N G",512,198)
-  c.textAlign="left";c.font="27px Georgia"
-  poem.split("\n").forEach((line,i)=>c.fillText(line,213,259+i*30.5,628))
-  })),0,0,.078,1.172,1.49)
+  const print = group(side, 0.026, 0.17, 0);
+  print.rotation.z = -0.027;
+  s.box(print, s.ebony, 0, 0, 0, 1.35, 1.67, 0.092, 0.023);
+  s.box(print, s.brass, 0, 0, 0.052, 1.263, 1.586, 0.022, 0.01);
+  s.box(print, "w#4b2b1c", 0, 0, 0.065, 1.231, 1.55, 0.019);
+  s.plane(
+    print,
+    surface(
+      texture(1024, 1408, (c) => {
+        const aging = c.createRadialGradient(500, 670, 240, 510, 680, 920);
+        aging.addColorStop(0, "#ffefd3");
+        aging.addColorStop(1, "#d1ac74");
+        c.fillStyle = aging;
+        c.fillRect(0, 0, 1024, 1408);
+        c.strokeStyle = "#8f6031";
+        c.lineWidth = 2;
+        for (const d of [44, 54])
+          c.strokeRect(d, d, 1024 - 2 * d, 1408 - 2 * d);
+        c.fillStyle = "#372820";
+        c.textAlign = "center";
+        c.font = "italic 83px Georgia";
+        c.fillText("If—", 512, 147);
+        c.font = "24px Georgia";
+        c.fillText("R U D Y A R D    K I P L I N G", 512, 198);
+        c.textAlign = "left";
+        c.font = "27px Georgia";
+        poem
+          .split("\n")
+          .forEach((line, i) => c.fillText(line, 213, 259 + i * 30.5, 628));
+      }),
+    ),
+    0,
+    0,
+    0.078,
+    1.172,
+    1.49,
+  );
   illustration(s, side, 1.72, 0, 0, 1.26, 1.31, (c) => {
     c.fillStyle = "#e4c79a";
     c.fillRect(0, 0, 512, 512);
@@ -172,7 +193,7 @@ export function walls(s: Studio) {
     return hand;
   });
   s.ball(clock, s.brass, 0, 0, 0.131, 0.032);
-  return { clock, hands,print };
+  return { clock, hands, print };
 }
 export function curtains(s: Studio) {
   const g = group(s.root, 0.4, 0, -3.02);
@@ -186,12 +207,21 @@ export function curtains(s: Studio) {
     for (let i = 0; i < p.count; i++) {
       const u = p.getX(i) + 0.5,
         v = 0.5 - p.getY(i),
-        gather = Math.sqrt((v-(side>0?.67:.605))**2+.008);
-      const wave = Math.cos(u * 12 * pi + v*1.16 + Math.sin(u*9+side+v*4)*.88);
+        gather = Math.sqrt((v - (side > 0 ? 0.67 : 0.605)) ** 2 + 0.008);
+      const wave = Math.cos(
+        u * 12 * pi + v * 1.16 + Math.sin(u * 9 + side + v * 4) * 0.88,
+      );
       p.setXYZ(
         i,
-        side * (1.75+u*.5-(1-u)*gather*(side>0?1.36:1.18)+.047*Math.sin(v*9+side)),
-        4.58 - v * 4.41 + 0.064 * v * wave - .157*Math.sin(u*pi)*Math.sin(v*5.6+side*.25),
+        side *
+          (1.75 +
+            u * 0.5 -
+            (1 - u) * gather * (side > 0 ? 1.36 : 1.18) +
+            0.047 * Math.sin(v * 9 + side)),
+        4.58 -
+          v * 4.41 +
+          0.064 * v * wave -
+          0.157 * Math.sin(u * pi) * Math.sin(v * 5.6 + side * 0.25),
         0.07 + (0.056 + 0.135 * gather) * wave + 0.075 * Math.sin(4 * pi * v),
       );
     }
