@@ -1,16 +1,86 @@
 ---
-title: Project 01
+title: Parametric curves
+description: A sample case study on drawing a family of ellipses with a single rotation rule.
+year: 2026
+category: Graphics
+technologies: [TypeScript, SVG]
+status: Prototype
+featured: true
 draft: false
-cover: /study/focus5.webp
 ---
-## Project outline
+## Overview
 
-This preview shows where a project's description and supporting visuals will appear.
+This sample shows how to document a small rendering problem. All diagrams are illustrative. No benchmark results are implied.
+
+## The problem
+
+A decorative rosette can contain dozens of overlapping curves. Storing each path separately makes it hard to adjust their spacing.
+
+## Motivation
+
+Keeping a single source shape makes it possible to change every orbit with one edit.
 
 ## Approach
 
-Replace this text with the design choices, architecture, and implementation.
+Choose an ellipse and rotate copies around the origin. Draw each copy with a thin stroke and no fill.
 
-## Results
+## Mathematical intuition
 
-Use this space for observations, limitations, and next steps.
+A centered ellipse with radii $a$ and $b$ has the parametrization
+
+$$
+(x,y)=(a\cos t,b\sin t).
+$$
+
+A half turn returns the same set of points. For $n$ evenly spaced orientations, use a step of $180^\circ/n$.
+
+## System architecture
+
+<Figure caption="Figure 1. The generator emits geometry independently of the drawing surface.">
+<svg role="img" aria-label="Radii and count to rotation generator to SVG" viewBox="0 0 480 84" fill="none">
+<path stroke="currentColor" d="M1 10H125V74H1Z M170 10H310V74H170Z M355 10H479V74H355Z M125 42H170M310 42H355"/>
+<g textAnchor="middle" fontSize="16" fill="currentColor"><text x="63" y="48">Parameters</text><text x="240" y="48">Rotations</text><text x="417" y="48">SVG</text></g>
+</svg>
+</Figure>
+
+## Implementation
+
+```ts
+function angles(count: number) {
+  if (!Number.isInteger(count) || count < 1) throw RangeError()
+  return Array.from({ length: count }, (_, i) => (180 * i) / count)
+}
+```
+
+## Interactive demonstration
+
+<Orbit />
+
+## Experimental results
+
+A report could compare the calculated orientations with the output below. These are exact predictions.
+
+| Copies | Step |
+| --- | --- |
+| 4 | 45° |
+| 12 | 15° |
+
+## Challenges
+
+A full turn repeats every centered ellipse twice.
+
+## Limitations
+
+The half-turn shortcut fails if the ellipse is translated away from the rotation center.
+
+## What I learned
+
+Use this space for a personal retrospective.
+
+## Future improvements
+
+An export control could save the result as a vector image.
+
+## References
+
+The formula follows directly from the parametrization above.

@@ -9,7 +9,7 @@ import shiki from "@shikijs/rehype";
 import katex from "katex";
 import type { Root, RootContent } from "hast";
 import type { MDXComponents } from "mdx/types";
-import { Quiz, Scene3D, Visualization } from "./Demo";
+import { Orbit,Parabola,BinarySearch,Quiz, Scene3D, Visualization } from "./Demo";
 type Block = { children: React.ReactNode; title?: string };
 function box(name: string) {
   return function Box({ children, title }: Block) {
@@ -61,6 +61,7 @@ export const components: MDXComponents = {
     </details>
   ),
   Quiz,
+  Orbit,Parabola,BinarySearch,
   Visualization,
   Scene3D,
   InteractiveDemo: ({ children }: { children?: React.ReactNode }) =>

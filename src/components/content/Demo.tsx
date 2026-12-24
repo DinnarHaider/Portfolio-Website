@@ -99,3 +99,19 @@ export function Scene3D({
     </div>
   );
 }
+export function Orbit(){
+ const [n,set]=useState(12)
+ return <div className="note"><svg viewBox="-100 -100 200 200" width="100%" role="img" aria-label={n+" rotated ellipses"}>{Array.from({length:n},(_,i)=><ellipse key={i} rx={90} ry={40} stroke="var(--accent)" fill="none" transform={"rotate("+i*180/n+")"}/>)}</svg><label>Copies <input type="range" min="1" max="48" value={n} onChange={e=>set(+e.target.value)}/></label> <output>{n}</output></div>
+}
+export function Parabola(){
+ const [a,set]=useState(1)
+ return <div className="note"><svg viewBox="-160 -100 320 200" width="100%" role="img" aria-label={"y equals "+a+" times x squared"}>
+ <path d="M-160 0H160M0 -100V100" stroke="currentColor"/>
+ <path d={"M-160 "+(-640*a)+" Q0 "+(640*a)+" 160 "+(-640*a)} stroke="var(--accent)" strokeWidth="2" fill="none"/>
+ </svg><label>Coefficient <input type="range" min="-2" max="2" step=".1" value={a} onChange={e=>set(+e.target.value)}/></label> <output>y = {a}x²</output></div>
+}
+export function BinarySearch(){
+ const [step,set]=useState(0)
+ const range=[[0,6],[4,6],[4,4]][step]
+ return <div className="note"><p>Find 9 in this sorted array.</p>{[1,3,5,7,9,11,13].map((n,i)=><span key={n} style={{padding:6,opacity:i<range[0]||i>range[1]?0.52:1,fontWeight:i===(range[0]+range[1])/2?800:400}}>{n}</span>)}<p aria-live="polite">{["7 is too small. Keep the right half.","11 is too large. Keep the left half.","Found 9 at index 4."][step]}</p><button onClick={()=>set((step+1)%3)}>{step===2?"Reset":"Next step"}</button></div>
+}
