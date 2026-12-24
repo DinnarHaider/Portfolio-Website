@@ -1,3 +1,4 @@
+import { adapt, budgets, scale } from "../src/components/study/quality";
 import { titles } from "../src/components/study/titles";
 import { poem } from "../src/components/study/verse";
 import shelf from "../src/components/study/shelf.json";
@@ -57,5 +58,30 @@ describe("study details", () => {
     expect(poem.split("\n\n").map((s) => s.split("\n").length)).toEqual([
       8, 8, 8, 8,
     ]);
+  });
+});
+
+describe("adaptive graphics", () => {
+  it("respects native pixel density and per-tier canvas budgets", () => {
+    for (const tier of ["high", "balanced", "low"] as const) {
+      for (const size of [
+        { width: 390, height: 844, dpr: 3 },
+        { width: 3840, height: 2160, dpr: 2 },
+        { width: 1024, height: 768, dpr: 1 },
+      ]) {
+        const ratio = scale(size, tier);
+        expect(ratio).toBeLessThanOrEqual(size.dpr);
+        expect(ratio * ratio * size.width * size.height).toBeLessThanOrEqual(
+          budgets[tier].pixels + 0.01,
+        );
+      }
+    }
+  });
+  it("adjusts one tier at a time and holds near the frame budget", () => {
+    expect(adapt("high", 52)).toBe("balanced");
+    expect(adapt("balanced", 41)).toBe("low");
+    expect(adapt("low", 16.7)).toBe("balanced");
+    expect(adapt("balanced", 16.7)).toBe("high");
+    expect(adapt("balanced", 31)).toBe("balanced");
   });
 });

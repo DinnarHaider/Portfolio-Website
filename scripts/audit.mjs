@@ -109,16 +109,37 @@ function probes() {
     d.gpu = gl.getParameter(
       gl.getExtension("WEBGL_debug_renderer_info").UNMASKED_RENDERER_WEBGL,
     );
-    d.timer = !!gl.getExtension("EXT_disjoint_timer_query_webgl2");
+    const ext = gl.getExtension("EXT_disjoint_timer_query_webgl2");
+    d.timer = !!ext;
+    const pending = [];
+    window.finishGpu = () => {
+      if (!ext) return [];
+      const disjoint = gl.getParameter(ext.GPU_DISJOINT_EXT);
+      const times = [];
+      for (const query of pending) {
+        if (!disjoint && gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE))
+          times.push(gl.getQueryParameter(query, gl.QUERY_RESULT) / 1e6);
+        gl.deleteQuery(query);
+      }
+      pending.length = 0;
+      return times;
+    };
     const render = r.render;
     let inside = false;
     r.render = function (...a) {
       if (inside) return render.apply(this, a);
       inside = true;
+      let query;
+      if (ext && window.measureGpu && pending.length < 40) {
+        query = gl.createQuery();
+        gl.beginQuery(ext.TIME_ELAPSED_EXT, query);
+        pending.push(query);
+      }
       const t = performance.now();
       try {
         return render.apply(this, a);
       } finally {
+        if (query) gl.endQuery(ext.TIME_ELAPSED_EXT);
         const { render: stats, memory, programs } = r.info;
         d.frames.push([t, stats.calls, stats.triangles, performance.now() - t]);
         d.width = gl.drawingBufferWidth;
@@ -351,15 +372,13 @@ async function run(port) {
     await p.evaluate(() => {
       let t = 0;
       window.moveTimer = setInterval(() => {
-        document
-          .querySelector(".stage")
-          .dispatchEvent(
-            new PointerEvent("pointermove", {
-              clientX: 720 + 360 * Math.sin((t += 0.093)),
-              clientY: 350,
-              bubbles: true,
-            }),
-          );
+        document.querySelector(".stage").dispatchEvent(
+          new PointerEvent("pointermove", {
+            clientX: 720 + 360 * Math.sin((t += 0.093)),
+            clientY: 350,
+            bubbles: true,
+          }),
+        );
       }, 24);
     });
     await sleep(3300);
@@ -416,6 +435,27 @@ async function run(port) {
         .map((e) => [e.name, e.encodedBodySize, e.decodedBodySize]),
     );
     save("chunks", chunks);
+    if (worker) {
+      // Sample low activity and GPU time after the comparable workload.
+      await sleep(14500);
+      await phase("rest", () => sleep(2300));
+      await worker.evaluate(() => (globalThis.measureGpu = true));
+      await p.mouse.move(732, 390);
+      await p.mouse.move(860, 360, { steps: 20 });
+      await sleep(1800);
+      const gpuMs = await worker.evaluate(() => globalThis.finishGpu());
+      console.log("GPU samples", gpuMs.length);
+      save("results", { initial, events, stress, gpuMs });
+      if (port == 3100) {
+        await tap('nav a[href="/learn"]');
+        await p.waitForURL(origin + "/learn");
+        await tap(".index .row");
+        await p.waitForURL(origin + "/learn/lesson-01");
+        await sleep(400);
+        await phase("lesson", () => sleep(2200));
+        save("results", { initial, events, stress, gpuMs });
+      }
+    }
   } finally {
     await b.close();
   }

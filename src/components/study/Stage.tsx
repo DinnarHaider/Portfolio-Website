@@ -5,6 +5,7 @@ import shelf from "./shelf.json";
 import { Poem } from "./Poem";
 import {
   Component,
+  memo,
   useRef,
   useState,
   useCallback,
@@ -32,6 +33,54 @@ import { useEffects } from "../Header";
 import frames from "./pins.json";
 import { qualities, type Quality, type Input } from "./protocol";
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
+// Retain the last loaded image for the crossfade without downloading
+// invisible variants on every route or time-of-day change.
+const Backdrop = memo(
+  function Backdrop({
+    view,
+    mode,
+  }: {
+    view: number;
+    mode: number;
+    covered: boolean;
+  }) {
+    return (
+      <picture className="still" key={view}>
+        {!view && (
+          <>
+            <source
+              media="(max-aspect-ratio:69/100)"
+              srcSet={"/study/phone" + mode + ".webp"}
+            />
+            <source
+              media="(max-aspect-ratio:105/100)"
+              srcSet={"/study/square" + mode + ".webp"}
+            />
+          </>
+        )}
+
+        {view > 0 && (
+          <source
+            media="(max-aspect-ratio:105/100)"
+            srcSet={"/study/tall" + view + "-" + mode + ".webp"}
+          />
+        )}
+        <img
+          src={
+            view
+              ? "/study/desk" + view + "-" + mode + ".webp"
+              : "/study/wide" + mode + ".webp"
+          }
+          alt=""
+          fetchPriority="high"
+        />
+      </picture>
+    );
+  },
+  (previous, next) =>
+    next.covered ||
+    (previous.view === next.view && previous.mode === next.mode),
+);
 const skies = ["Rainy evening", "Morning", "Golden hour", "Midnight"];
 const icons = [CloudRain, Sunrise, Sunset, MoonStar];
 const objects = [
@@ -176,8 +225,8 @@ export default function Stage() {
         (x >= 0 && x <= 1 && y >= 0 && y <= 1)
           ? "visible"
           : "hidden";
-      const left = (x * 100).toFixed(3) + "%",
-        top = (y * 100).toFixed(3) + "%";
+      const left = (x * 100).toFixed(2) + "%",
+        top = (y * 100).toFixed(2) + "%";
       if (el.style.visibility !== visible) el.style.visibility = visible;
       if (el.style.left !== left) el.style.left = left;
       if (el.style.top !== top) el.style.top = top;
@@ -317,38 +366,7 @@ export default function Stage() {
         if (ready && !detail) window.dispatchEvent(new Event("study-input"));
       }}
     >
-      {shown && !(live && ready) && (
-        <picture className="still" key={view}>
-          {!view && (
-            <>
-              <source
-                media="(max-aspect-ratio:69/100)"
-                srcSet={"/study/phone" + mode + ".webp"}
-              />
-              <source
-                media="(max-aspect-ratio:105/100)"
-                srcSet={"/study/square" + mode + ".webp"}
-              />
-            </>
-          )}
-
-          {view > 0 && (
-            <source
-              media="(max-aspect-ratio:105/100)"
-              srcSet={"/study/tall" + view + "-" + mode + ".webp"}
-            />
-          )}
-          <img
-            src={
-              view
-                ? "/study/desk" + view + "-" + mode + ".webp"
-                : "/study/wide" + mode + ".webp"
-            }
-            alt=""
-            fetchPriority="high"
-          />
-        </picture>
-      )}
+      {shown && <Backdrop mode={mode} view={view} covered={live && ready} />}
       {awake && (
         <Guard fail={fail}>
           <Scene

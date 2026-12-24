@@ -109,6 +109,8 @@ export async function start(
     slow = 0,
     stableUntil = 0;
   let project = true;
+  let restAt = 0;
+  let lastPins = 0;
   function stop() {
     cancelAnimationFrame(raf);
     clearTimeout(timer);
@@ -121,6 +123,7 @@ export async function start(
     raf = requestAnimationFrame(draw);
   }
   function wake(duration: number) {
+    restAt = performance.now() + 15000;
     deadline = Math.max(deadline, performance.now() + duration);
     clearTimeout(timer);
     timer = 0;
@@ -130,7 +133,7 @@ export async function start(
     if (!auto || !continuous || now < stableUntil || elapsed <= 0 || !last)
       return;
     slow = elapsed > 180 ? slow + 1 : 0;
-    if (slow >= 10 && !initial.manual) {
+    if (slow >= 5 && !initial.manual) {
       stop();
       disposed = true;
       post({ kind: "still" });
@@ -154,7 +157,9 @@ export async function start(
       elapsed = last ? now - last : 0;
     measure(now, elapsed);
     if (disposed) return;
-    const dt = software ? 1 : Math.min(0.2, elapsed / 1000);
+    const dt = software
+      ? 1
+      : Math.min(0.2, (elapsed > 1000 ? 16 : elapsed) / 1000);
     last = now;
     t += dt;
     const { view } = state;
@@ -231,7 +236,10 @@ export async function start(
       (project && view === 0) ||
       (view === 6 && (project || now < deadline))
     ) {
-      post({ kind: "pins", view, points: pins(camera, view === 6) });
+      if (!ready || now - lastPins >= 30 || !continuous) {
+        post({ kind: "pins", view, points: pins(camera, view === 6) });
+        lastPins = now;
+      }
     }
     project = false;
     if (!ready) {
@@ -239,10 +247,14 @@ export async function start(
       post({ kind: "ready" });
       last = performance.now();
       deadline = last + 1200;
+      restAt = last + 15000;
     }
     continuous = !software && (!!flight || now < deadline || now < lightUntil);
     if (continuous) schedule();
     else if (view === 0 || view === 7) {
+      // After a quiet interval retain the last presented frame. Refresh the
+      // clock once per minute. High keeps the full ambient animation.
+      const resting = view === 0 && initial.quality !== "high" && now > restAt;
       const fps =
         view === 7
           ? budgets[tier].ambient
@@ -252,7 +264,7 @@ export async function start(
           timer = 0;
           schedule();
         },
-        software
+        software || resting
           ? 60000
           : Math.max(0, 1000 / fps - (performance.now() - now) - 8),
       );

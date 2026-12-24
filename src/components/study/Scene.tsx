@@ -58,7 +58,10 @@ export default function Scene({
         send.current({ kind: "size", size: size() });
     };
     const visibility = () =>
-      send.current({ kind: "visible", show: !document.hidden });
+      send.current({
+        kind: "visible",
+        show: !document.hidden && !document.querySelector("dialog[open]"),
+      });
     const update = () => {
       if (!queued)
         queued = requestAnimationFrame(() => {
@@ -67,6 +70,7 @@ export default function Scene({
           input.current.spin = 0;
         });
     };
+    const dialogs = new MutationObserver(visibility);
     const start = requestAnimationFrame(() => {
       try {
         const canvas = document.createElement("canvas");
@@ -106,6 +110,11 @@ export default function Scene({
         };
         w.postMessage(initial, [surface]);
         visibility();
+        document
+          .querySelectorAll("dialog")
+          .forEach((d) =>
+            dialogs.observe(d, { attributes: true, attributeFilter: ["open"] }),
+          );
         update();
         observer = new ResizeObserver(resize);
         observer.observe(host);
@@ -124,6 +133,7 @@ export default function Scene({
       document.removeEventListener("visibilitychange", visibility);
       window.removeEventListener("study-input", update);
       observer?.disconnect();
+      dialogs.disconnect();
       send.current = () => {};
       host.replaceChildren();
       if (worker) {

@@ -167,11 +167,43 @@ test("one live canvas across routes and context loss recovery", async ({
   test.setTimeout(150000);
   await page.setViewportSize({ width: 980, height: 680 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  // The transferred canvas belongs to the worker. Hold the first message
+  // while the test installs a real context-loss trigger in its owner.
+  await page.addInitScript(() => {
+    localStorage.setItem("effects", "on");
+    const post = Worker.prototype.postMessage;
+    const queued: Array<() => void> = [];
+    Worker.prototype.postMessage = function (this: Worker, ...args: unknown[]) {
+      queued.push(() => Reflect.apply(post, this, args));
+    };
+    Object.assign(window, {
+      releaseWorker: () => {
+        Worker.prototype.postMessage = post;
+        queued.forEach((fn) => fn());
+      },
+    });
+  });
+  const starting = page.waitForEvent("worker");
   await page.goto("/");
-  await page.waitForLoadState("networkidle");
-  const effects = page.getByLabel("3D effects");
-  if ((await effects.getAttribute("aria-pressed")) === "false")
-    await effects.click();
+  const worker = await starting;
+  await worker.evaluate(() => {
+    self.addEventListener("message", (event: MessageEvent) => {
+      if (event.data.kind === "start") {
+        const canvas: OffscreenCanvas = event.data.canvas;
+        Object.assign(self, {
+          loseStudyContext: () => {
+            const context = canvas.getContext("webgl2");
+            context?.getExtension("WEBGL_lose_context")?.loseContext();
+          },
+        });
+      }
+    });
+  });
+  await page.evaluate(() =>
+    (
+      window as Window & typeof globalThis & { releaseWorker: () => void }
+    ).releaseWorker(),
+  );
   await expect(page.locator(".stage")).toHaveAttribute("data-ready", "true", {
     timeout: 40000,
   });
@@ -189,14 +221,9 @@ test("one live canvas across routes and context loss recovery", async ({
   expect(
     await canvas?.evaluate((el) => el === document.querySelector("canvas")),
   ).toBe(true);
-  await page
-    .locator("canvas")
-    .evaluate((el) =>
-      (el as HTMLCanvasElement)
-        .getContext("webgl2")
-        ?.getExtension("WEBGL_lose_context")
-        ?.loseContext(),
-    );
+  await worker.evaluate(() =>
+    (self as typeof self & { loseStudyContext: () => void }).loseStudyContext(),
+  );
   await expect(page.getByLabel("Retry 3D")).toBeVisible();
   await expect(page.locator(".still")).toHaveCSS("opacity", "1");
   await expect(page.locator("canvas")).toHaveCount(0);
@@ -294,4 +321,20 @@ test("phone compass reaches details beyond the portrait crop", async ({
   await page.getByLabel("Close poem").click();
   await expect(page.locator(".discover summary")).toBeFocused();
   await expect(page.locator("canvas")).toHaveCount(0);
+});
+
+test("graphics preferences survive reload without overriding reduced motion", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".discover summary").click();
+  const menu = page.getByRole("combobox", { name: "Graphics" });
+  await expect(menu).toHaveValue("auto");
+  for (const value of ["high", "balanced", "low", "auto"]) {
+    await menu.selectOption(value);
+    await page.reload();
+    await page.locator(".discover summary").click();
+    await expect(menu).toHaveValue(value);
+    await expect(page.locator("canvas")).toHaveCount(0);
+  }
 });
