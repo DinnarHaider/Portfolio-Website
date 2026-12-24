@@ -1,0 +1,102 @@
+body:has(.journal) {
+  background: #301f20;
+  --bg: #f7edd7;
+  --paper: #3b2922;
+  --accent: #842b40;
+  --muted: #675045;
+  --line: #85522f44;
+}
+[data-theme="dark"] body:has(.journal) {
+  --bg: #282221;
+  --paper: #f8ebcf;
+  --muted: #dfccb1;
+  --accent: #efa296;
+  --line: #eed4a83d;
+}
+.journal {
+  position: relative;
+  width: min(90%, 1190px);
+  margin: 5vw auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  box-shadow:
+    0 3px #977552,
+    0 6px #ccae87,
+    0 8px #8e6349,
+    0 0 0 13px #682435,
+    0 0 0 15px #966544,
+    0 25px 60px #12060cca;
+  overflow-wrap: anywhere;
+}
+.leaf {
+  position: relative;
+  min-width: 0;
+  padding: clamp(32px, 4.8vw, 82px);
+  padding-bottom: 84px;
+  background:
+    linear-gradient(90deg, transparent 92%, #6a46121c 98%, #25160f47), var(--bg);
+  outline: 1px solid var(--line);
+  outline-offset: -16px;
+}
+.entries {
+  background:
+    linear-gradient(90deg, #25160f55, #6a461214 3%, transparent 8%), var(--bg);
+}
+.entries:before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  right: 14%;
+  width: 24px;
+  height: 80px;
+  background: linear-gradient(90deg, #692132, #a7424f, #682335);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+}
+.leaf small {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  font: italic 18px var(--serif);
+  color: var(--accent);
+}
+.identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.orrery,
+.portrait {
+  width: min(80%, 265px);
+  margin: 2.5em auto 1em;
+  color: var(--accent);
+}
+.identity h1 {
+  font-size: clamp(42px, 5.2vw, 82px);
+}
+.leaf p {
+  font: 400 clamp(19px, 1.55vw, 26px)/1.45 var(--serif);
+  color: var(--muted);
+}
+.info h2 {
+  color: var(--accent);
+}
+@media (max-width: 760px) {
+  .journal {
+    display: block;
+    margin: 32px auto;
+  }
+  .leaf {
+    background: var(--bg);
+  }
+  .orrery {
+    margin-top: 24px;
+  }
+  .entries:before {
+    height: 58px;
+  }
+  .identity h1 {
+    font-size: 42px;
+  }
+}
