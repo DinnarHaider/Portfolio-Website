@@ -9,8 +9,8 @@ import {render} from '@/components/content/mdx'
 import {Scene3D} from '@/components/content/Demo'
 import Controls from '@/components/content/Controls'
 type Props={params:Promise<{section:Collection;slug:string}>}
-export async function generateStaticParams({params}:{params:{section:Collection}}){
- return (await entries(params.section)).filter(e=>!e.external).map(e=>({slug:e.slug}))
+export async function generateStaticParams(){
+ return (await Promise.all(collections.map(entries))).flat().filter(e=>!e.external).map(({section,slug})=>({section,slug}))
 }
 async function resolveEntry({params}:Props){
  const {section,slug}=await params

@@ -1,7 +1,7 @@
 // Bake the exact live geometry into transparent stills for the static first paint.
-const {chromium}=require('playwright')
-const {readFileSync,writeFileSync}=require('node:fs')
-const {stripTypeScriptTypes}=require('node:module')
+import {chromium} from 'playwright'
+import {readFileSync,writeFileSync} from 'node:fs'
+import {stripTypeScriptTypes} from 'node:module'
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
