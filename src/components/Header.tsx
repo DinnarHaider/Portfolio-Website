@@ -1,0 +1,43 @@
+"use client"
+import Link from "next/link"
+import {usePathname} from "next/navigation"
+import {Sun,Moon,Search,Menu,X,Box} from "lucide-react"
+import {useEffect,useState} from "react"
+import {sections,site} from "@/config/site"
+export function useEffects(){
+ const [active,setActive]=useState(false)
+ useEffect(()=>{
+ const media=matchMedia("(prefers-reduced-motion: reduce)")
+ function sync(){
+ let choice
+ try{choice=localStorage.getItem("effects")}catch{}
+ const net=(navigator as Navigator & {connection?:{saveData:boolean,effectiveType:string}}).connection
+ setActive(choice?choice==="on":!media.matches && site.quality!=="still"&&!net?.saveData&&!net?.effectiveType.includes("2g"))
+ }
+ sync()
+ media.addEventListener("change",sync)
+ window.addEventListener("effects",sync)
+ return ()=>{media.removeEventListener("change",sync);window.removeEventListener("effects",sync)}
+ },[])
+ return active
+}
+export default function Header(){
+ const path=usePathname(),current=path.split("/")[1]||"about"
+ const [open,setOpen]=useState(false)
+ const active=useEffects()
+ useEffect(()=>{
+ const close=()=>setOpen(false)
+ function key(e:KeyboardEvent){if(e.key==="Escape")close()}
+ window.addEventListener("keydown",key);window.addEventListener("popstate",close)
+ return ()=>{window.removeEventListener("keydown",key);window.removeEventListener("popstate",close)}
+ },[])
+ return <header onClick={e=>{if((e.target as Element).closest("a"))setOpen(false)}}>
+ <Link href="/" aria-label={site.name+" home"} className="brand"><svg viewBox="0 0 52 40" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M0 2h12C38 2 38 38 12 38H0v-1l4-1V4L0 3zm10 2v32h2C30 36 30 4 12 4z"/><path d="M21 2h14v1l-4 1v14h12V4l-4-1V2h13v1l-3 1v32l3 1v1H39v-1l4-1V20H31v16l4 1v1H21v-1l4-1V4l-4-1z"/></svg></Link>
+ <nav id="primary" aria-label="Main" className={open?"open":""}>{sections.map(s=><Link key={s} href={"/"+s} aria-current={current===s?"page":undefined}>{s}</Link>)}</nav>
+ <div className="tools flex items-center">
+ <Link href="/search" aria-label="Search" className="search"><Search/><kbd>⌘ K</kbd></Link>
+ <button className="theme" aria-label="Switch theme" onClick={()=>{const root=document.documentElement;const mode=root.dataset.theme==="dark"?"light":"dark";root.dataset.theme=mode;try{localStorage.setItem("theme",mode)}catch{}}}><Sun/><Moon/></button>
+ <button className="effects" aria-pressed={active} aria-label="3D effects" title={active?"Disable 3D":"Enable 3D"} onClick={()=>{try{localStorage.setItem("effects",active?"off":"on")}catch{}window.dispatchEvent(new Event("effects"))}}><Box/><span>3D {active?"On":"Off"}</span></button>
+ <button className="menu" aria-expanded={open} aria-controls="primary" aria-label="Menu" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button></div>
+ </header>
+}
