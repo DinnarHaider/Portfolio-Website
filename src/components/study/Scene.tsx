@@ -21,29 +21,41 @@ function World({input,view,mode,lamp,ready,failed,align,low,active}:Props&{low:b
  const aspect=size.width/size.height
  const end=useMemo(()=>shot(view,aspect),[view,aspect])
  const [state]=useState(()=>({eye:end.eye.slice(),look:end.look.slice(),shift:end.shift,lift:end.lift,fov:end.fov,open:+(view===1),raised:+(view===4)}))
- const tick=useRef({frames:0,elapsed:0,t:0,dx:0,dy:0,started:false,light:0,mode:-1,lamp})
+ const tick=useRef({frames:0,elapsed:0,t:0,dx:0,dy:0,started:false,open:0,modeChange:false,light:0,mode:-1,lamp})
  useEffect(()=>{
  const el=gl.domElement
  el.addEventListener('webglcontextlost',failed)
  return ()=>el.removeEventListener('webglcontextlost',failed)
  },[gl,failed])
  useEffect(()=>{
- if(!active||!low)return
- const timer=window.setInterval(()=>invalidate(),softwareRenderer?650:50)
+ if(!active||!low||softwareRenderer)return
+ const timer=window.setInterval(()=>invalidate(),50)
  return ()=>clearInterval(timer)
  },[active,low,invalidate])
  useEffect(()=>()=>{world.dispose();ready(false)},[world,ready])
  useEffect(()=>{
- const timeline=gsap.timeline({defaults:{duration:softwareRenderer?.52:1.17,ease:'power3.inOut'},onUpdate:()=>{if(!softwareRenderer)invalidate()}})
+ if(softwareRenderer)return
+ const timeline=gsap.timeline({defaults:{duration:1.17,ease:'power3.inOut'},onUpdate:()=>{invalidate()}})
  timeline.to(state.eye,{endArray:end.eye},0).to(state.look,{endArray:end.look},0)
  .to(state,{fov:end.fov,shift:end.shift,lift:end.lift,open:+(view===1),raised:+(view===4)},0)
  return ()=>{timeline.kill()}
  },[end,state,view,invalidate])
+ // Software GL can take seconds per frame. Draw the requested view directly and
+ // redraw on input, without accumulating a queue of obsolete camera poses.
+ useEffect(()=>{
+ if(!active||!softwareRenderer)return
+ invalidate()
+ const redraw=()=>invalidate()
+ const interval=setInterval(redraw,60000)
+ window.addEventListener("study-input",redraw)
+ return ()=>{clearInterval(interval);window.removeEventListener("study-input",redraw)}
+ },[active,mode,lamp,end,invalidate])
  useFrame((_,delta)=>{
  const i=input.current,k=tick.current
  const dt=Math.min(delta,softwareRenderer?.6:.12)
  k.t+=dt
- if(k.mode!==mode||k.lamp!==lamp){k.light=k.started&&!softwareRenderer?1.35:0;k.mode=mode;k.lamp=lamp}
+ k.modeChange=k.mode!==mode||k.lamp!==lamp
+ if(k.modeChange){k.light=k.started&&!softwareRenderer?1.35:0;k.mode=mode;k.lamp=lamp}
  k.light=Math.max(0,k.light-dt)
  if(!softwareRenderer&&delta<.5){
  k.elapsed+=delta
@@ -53,9 +65,12 @@ function World({input,view,mode,lamp,ready,failed,align,low,active}:Props&{low:b
  }}
  k.dx=T.MathUtils.damp(k.dx,view?0:i.x*.19,4,dt)
  k.dy=T.MathUtils.damp(k.dy,view?0:i.y*.091,4,dt)
- place(camera as T.PerspectiveCamera,aspect,{...state,eye:state.eye as [number,number,number],look:state.look as [number,number,number]},k.dx,k.dy)
- world.update(k.t,dt,mode,lamp,k.light>0?1-Math.exp(-4.7*dt):1,state.open,state.raised,i.tea)
- animateObject(world,gl,i,dt,k.light>0||!k.started||state.open>0&&state.open<1)
+ const open=softwareRenderer?+(view===1):state.open
+ const raised=softwareRenderer?+(view===4):state.raised
+ place(camera as T.PerspectiveCamera,aspect,softwareRenderer?end:{...state,eye:state.eye as [number,number,number],look:state.look as [number,number,number]},k.dx,k.dy)
+ world.update(k.t,dt,mode,lamp,k.light>0?1-Math.exp(-4.7*dt):1,open,raised,i.tea)
+ animateObject(world,gl,i,dt,k.light>0||!k.started||k.open!==open||k.modeChange)
+ k.open=open
  if(view===0){
  align(project(world.objects,camera))
  }
@@ -73,13 +88,13 @@ function World({input,view,mode,lamp,ready,failed,align,low,active}:Props&{low:b
 }
 export default function Scene(props:Props){
  const low=site.quality==="low"||softwareRenderer||(site.quality==="auto"&&navigator.hardwareConcurrency<=4)
- const dpr=softwareRenderer?.59:low?1:site.quality==="medium"?1.18:1.65
+ const dpr=softwareRenderer?.92:low?1:site.quality==="medium"?1.18:1.65
  const [fonts,setFonts]=useState(false)
  useEffect(()=>{
  document.fonts.load('400 60px "Noto Nastaliq Urdu"',site.calligraphy).finally(()=>setFonts(true))
  },[])
  if(!fonts)return null
- return <Canvas className="live" frameloop={props.active?low?"demand":"always":"never"} gl={{alpha:false,antialias:!low,powerPreference:"high-performance"}} camera={{near:.045,far:48}} dpr={Math.min(dpr,devicePixelRatio)} shadows onCreated={({gl})=>{
+ return <Canvas className="live" frameloop={props.active?low?"demand":"always":"never"} gl={{alpha:false,antialias:!low||softwareRenderer,powerPreference:"high-performance"}} camera={{near:.045,far:48}} dpr={Math.min(dpr,devicePixelRatio)} shadows onCreated={({gl})=>{
  gl.shadowMap.type=T.PCFShadowMap;gl.shadowMap.autoUpdate=false;gl.shadowMap.needsUpdate=true;gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1.14
  }}>
  <World {...props} low={low}/>

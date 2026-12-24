@@ -43,7 +43,7 @@ export function useEffects() {
           : !media.matches &&
             site.quality !== "still" &&
             !net?.saveData &&
-            !net?.effectiveType.includes("2g")) && supports3D(),
+            !net?.effectiveType.includes("2g")) && supports3D() && (choice === "on" || !softwareRenderer),
       );
     }
     sync();
@@ -61,6 +61,7 @@ export default function Header() {
     current = path.split("/")[1] || "";
   const [open, setOpen] = useState(false);
   const active = useEffects();
+ const [unavailable,setUnavailable]=useState(false);
   useEffect(() => {
     if (open) document.querySelector<HTMLAnchorElement>("#primary a")?.focus();
   }, [open]);
@@ -144,10 +145,11 @@ export default function Header() {
           className="effects"
           aria-pressed={active}
           aria-label="3D effects"
-          title={active ? "Pause room effects" : "Enable room effects"}
+          disabled={unavailable}
+          title={unavailable?"WebGL unavailable":active ? "Pause room effects" : "Enable room effects"}
           onClick={() => {
             manual = active ? "off" : "on";
-            capable = undefined;
+            if(!active&&!supports3D()){setUnavailable(true);return}
             try {
               localStorage.setItem("effects", manual);
             } catch {}
@@ -156,6 +158,7 @@ export default function Header() {
         >
           {active?<Pause/>:<Play/>}
         </button>
+        {unavailable&&<span role="status" className="sr-only">WebGL is unavailable. You can still explore the room.</span>}
         <button
           className="menu"
           aria-expanded={open}

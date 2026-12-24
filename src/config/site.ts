@@ -24,4 +24,3 @@ export const site = {
   quality: "auto" as "auto" | "high" | "medium" | "low" | "still",
 };
 export const sections = ["about", "projects", "learn", "writing"] as const;
-export const studies = ["Continuum", "Assembly", "Orbit", "Folio"];

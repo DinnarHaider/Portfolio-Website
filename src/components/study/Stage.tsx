@@ -33,7 +33,7 @@ function Time({mode,set}:{mode:number;set:(m:number)=>void}){
 export default function Stage(){
  const path=usePathname()
  const view=sections.findIndex(s=>path==="/"+s)+1,home=path==="/",shown=home||view>0
- const [visited,visit]=useState(false),[engaged,engage]=useState(false)
+ const [visited,visit]=useState(false)
  const [ready,markReady]=useState(false),[failed,setFailed]=useState(false)
  const [mode,setMode]=useState(0),[lamp,toggle]=useState(true)
  const [notice,say]=useState(""),[full,expand]=useState(false)
@@ -79,16 +79,22 @@ export default function Stage(){
  observer.observe(node);sync()
  return ()=>observer.disconnect()
  },[align,home,live,ready])
+ function highlight(i:number){
+ input.current.hover=i
+ if(softwareRenderer)window.dispatchEvent(new Event("study-input"))
+ }
  function interact(i:number){
- dismiss(false);engage(true)
+ highlight(-1)
+ dismiss(false)
  if(i===4)toggle(!lamp)
  if(i===5)input.current.spin=8
  if(i===6)input.current.tea=1.6
+ if(softwareRenderer&&(i===5||i===6))window.setTimeout(()=>highlight(-1),1800)
  if(i===7)say("Pakistan · "+new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Karachi",hour:"2-digit",minute:"2-digit"}).format(new Date()))
  }
- const awake=live&&visited&&(!softwareRenderer||engaged)
+ const awake=live&&visited
  return <div className="stage" ref={stage} hidden={!shown} data-ready={live&&ready} data-active={live} data-home={home} onPointerMove={e=>{
- if(!engaged&&live)engage(true)
+
  input.current.x=e.clientX/innerWidth-.5
  input.current.y=.5-e.clientY/innerHeight
  }} onPointerLeave={()=>{input.current.x=input.current.y=0}}>
@@ -102,7 +108,7 @@ export default function Stage(){
  {home&&<>
  <div className="pins" ref={pins} aria-label="Objects in the study" role="group">
  {objects.map((label,i)=>{
- const attrs={className:"pin pin"+i,"aria-label":label,onPointerEnter:()=>{input.current.hover=i;if(i<4)dismiss(false)},onPointerLeave:()=>{input.current.hover=-1},onFocus:()=>{engage(true);input.current.hover=i;dismiss(false)},onBlur:()=>{input.current.hover=-1},onClick:()=>interact(i)}
+ const attrs={className:"pin pin"+i,"aria-label":label,onPointerEnter:()=>{highlight(i);if(i<4)dismiss(false)},onPointerLeave:()=>{highlight(-1)},onFocus:()=>{highlight(i);dismiss(false)},onBlur:()=>{highlight(-1)},onClick:()=>interact(i)}
  const tag=<><i/><span>{label}</span></>
  return i<4||i>7?<Link key={i} {...attrs} href={"/"+sections[i===8?0:i===9?2:i]}>{tag}</Link>:<button key={i} {...attrs} hidden={!live&&i!==7} aria-pressed={i===4?lamp:undefined}>{tag}</button>
  })}

@@ -1,27 +1,18 @@
 @import "tailwindcss";
 :root {
-  --bg: #121311;
-  --paper: #f3efe6;
-  --muted: #b8b8ae;
-  --line: #ffffff2a;
-  --accent: #ff774b;
   --serif: "Newsreader Variable", Georgia, serif;
   --mono: "IBM Plex Mono", monospace;
-  --gutter: clamp(24px, 5vw, 140px);
-  --header: clamp(86px, 12vh, 140px);
-  --bottom: clamp(30px, 5vh, 75px);
   --edge: calc(var(--gutter) * 1.6);
   --height: max(720px, 100svh);
+  --bottom: clamp(30px, 5vh, 75px);
   color-scheme: dark;
 }
-[data-theme="light"] {
-  --bg: #f6f3eb;
-  --paper: #21211d;
-  --muted: #595952;
-  --line: #17171335;
-  --accent: #b13c14;
-  color-scheme: light;
+[data-theme="light"] {color-scheme: light}
+:root{
+ --bg:#152e2b;--paper:#fff1d4;--line:#fff6de36;--accent:#f1c47e;--muted:#d1c6b0;--header:clamp(80px,10vh,116px);--gutter:clamp(28px,4vw,112px);
 }
+[data-theme=light]{--bg:#faf2df;--paper:#34251d;--line:#59381747;--accent:#8f4e19;--muted:#655445}
+::selection{background:#c6a769;color:#1b3027}
 body {
   background: var(--bg);
   color: var(--paper);
@@ -31,10 +22,6 @@ body {
   transition:
     background 0.35s,
     color 0.35s;
-}
-::selection {
-  color: #111;
-  background: #ffad87;
 }
 a,
 button,
@@ -226,11 +213,6 @@ mark {
   color: #171713;
   background: #ffad87;
 }
-:root{
- --bg:#152e2b;--paper:#fff1d4;--line:#fff6de36;--accent:#f1c47e;--muted:#d1c6b0;--header:clamp(80px,10vh,116px);--gutter:clamp(28px,4vw,112px);
-}
-[data-theme=light]{--bg:#faf2df;--paper:#34251d;--line:#59381747;--accent:#8f4e19;--muted:#655445}
-::selection{background:#c6a769;color:#1b3027}
 header{
  position:sticky;top:0;z-index:12;height:var(--header);padding:0 var(--gutter);display:flex;justify-content:space-between;align-items:center;background:var(--bg);border-bottom:1px solid var(--line)
 }
@@ -302,7 +284,7 @@ body:has(.stage[data-home=true]:not([hidden])){overflow:hidden}
 .index .row img{object-fit:cover;width:4.9em;height:4.9em}
 .index:has(.filters){padding-top:clamp(28px,3vw,69px)}
 .index .filters{border-top:1px solid var(--line);padding-top:.45em}
-body:has(.index) main{pointer-events:none}
+body:has(.index) main{position:relative;z-index:2;pointer-events:none}
 .index{pointer-events:auto}
 body:has(.index):has(.stage[data-ready=true]) .index{animation:unfold .72s .22s both cubic-bezier(.22,.9,.26,1)}
 @keyframes unfold{from{opacity:0;transform:translateY(32px)}}
@@ -310,10 +292,10 @@ body:has(.index):has(.stage[data-ready=true]) .index{animation:unfold .72s .22s 
 @media(max-aspect-ratio:105/100){
  .stage[data-home=false] .still img{width:100%;height:53svh}
  .index{width:auto;margin:46svh 4vw 5vh;padding:clamp(28px,6vw,68px);min-height:46vh}
- .pin{width:max(50px,16vw);height:6vh}
- .pin:nth-child(n+5){width:34px;height:36px}
- .pin3 span{left:16%}
- .pin5 span{left:140%}
+ .pin{width:max(50px,16vw);height:max(44px,6vh)}
+ .pin:nth-child(n+5){width:34px;height:34px}
+ .pin3 span{left:16%}.pin5 span{left:180%}.pin7 span{left:-90%}.pin4 span{left:80%}
+ 
  .guide{bottom:65px}
 }
 @media(max-width:850px){
@@ -330,7 +312,7 @@ body:has(.index):has(.stage[data-ready=true]) .index{animation:unfold .72s .22s 
 }
 @media(max-width:480px){.tools .search,.tools .theme{min-width:33px}.tools .return{min-width:30px}.tools .effects{min-width:30px;width:30px}.guide{font-size:18px}.brand svg{width:1em}.index .row img{width:3.4em;height:3.4em}}
 @media(max-width:370px){header[data-home=false] .brand svg{display:none}header[data-home=false] .brand{font-size:18px}.tools .menu{min-width:32px}.index h1{font-size:39px}}
-@media(max-height:570px){:root{--header:58px}.guide{display:none}.period summary,.round{min-height:40px}.period button{padding:.48em}.index{min-width:350px;padding:28px}.index h1{font-size:42px}}
+@media(max-height:570px){:root{--header:58px}.guide{display:none}.period summary,.round{min-height:40px}.period button{padding:.48em}.index{min-width:min(350px,92vw);padding:28px}.index h1{font-size:42px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 .stage[data-active=false] .pin i{animation:none}
 [hidden]{display:none!important}
