@@ -1,6 +1,6 @@
 # The Digital Study
 
-The visitor stands on the working side of the desk. The camera looks just past the laptop toward a window above the foothills. The angle lets the paper, mechanical keys and writing tools read as objects a visitor could reach for. A lamp and bookcase balance the armchair and reading light. The study is an imagined setting inspired by Pakistan. Its objects and location are environmental storytelling, not biographical claims.
+The visitor stands on the working side of the desk. The camera looks just past the laptop toward a window above the foothills. The angle lets the paper, mechanical keys and writing tools read as objects a visitor could reach for. A lamp and bookcase balance the armchair and reading light. The study is an imagined setting inspired by Pakistan. The objects and location belong to that fictional setting.
 
 ## Visual hierarchy
 
@@ -8,6 +8,22 @@ The amber pool on walnut should be the brightest warm area. Rain and distant bui
 
 Four restrained points of light sit over the journal, computer, textbook and typewriter. A visible link to each section accompanies the spatial navigation. Let the room recede when reading begins. Keep the four time settings separate from the reader’s paper preference.
 
-## Plan
+## Details to keep
 
-Establish perspective and architecture, place the furniture and lights, furnish the room, direct camera movement to the four objects, add weather and optional discoveries, integrate with the existing routes, then inspect actual renders on desktop and mobile. Capture the same scene for browsers without WebGL.
+The journal leaf carries a small study of the same hills visible outside. A ribbon on About echoes the red bookmark. The laptop screen and project index share a teal accent and workspace label. The brass icosahedron beside the textbook slowly turns. The typewritten lines describe rain coming across the hills. These are small pieces of original set dressing. The public archive remains under the owner’s control.
+
+The portrait frame uses a star chart until a local image is configured. The print on the left wall reads علم (knowledge). The canvas uses right-to-left text shaping with Noto Nastaliq Urdu. The home view always starts on the rainy evening setting for a new visitor.
+
+## Art and licensing
+
+All furniture, props, room models, geometric art, sketches, sky, rain, textures and printed ornament were made for this project in TypeScript using Three.js primitives, custom meshes, shaders and the Canvas API. The library bindings and paper textures are procedurally drawn. The room stills are local WebGL renders of the same scene. There are no downloaded furniture models, stock images, commercial environment maps or remote texture requests.
+
+| External asset | Distribution and source | License shipped with site |
+| --- | --- | --- |
+| Newsreader | [Fontsource](https://fontsource.org/fonts/newsreader) | [SIL OFL 1.1](public/licenses/newsreader.txt) |
+| Manrope | [Fontsource](https://fontsource.org/fonts/manrope) | [SIL OFL 1.1](public/licenses/manrope.txt) |
+| IBM Plex Mono | [Fontsource](https://fontsource.org/fonts/ibm-plex-mono) | [SIL OFL 1.1](public/licenses/ibm-plex-mono.txt) |
+| Noto Nastaliq Urdu | [Fontsource](https://fontsource.org/fonts/noto-nastaliq-urdu) | [SIL OFL 1.1](public/licenses/urdu.txt) |
+| Interface icons | [Lucide React](https://lucide.dev/) | [ISC and MIT notices](public/licenses/lucide-react.txt) |
+
+The open-book identity is an original SVG. For section photography and future local assets record the source and rights alongside the entries. See [3D_GUIDE.md](3D_GUIDE.md) for camera and render instructions.
