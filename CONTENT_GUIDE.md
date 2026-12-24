@@ -1,0 +1,60 @@
+# Publishing guide
+
+## Profile
+
+Edit src/config/site.ts. Use short copy in intro for the landing page. The default sentence describes the site. Longer material belongs in biography, education, interests, now or philosophy. Newlines are preserved. Empty fields, CV, portrait and contact links disappear. Use a local path such as /images/portrait.webp for photo after adding the file under public/images. Set cv to a local PDF path, email to a plain email address and socials to an array of objects with name and url. The supplied Substack profile is independent of any feed.
+
+## Drafts and examples
+
+Run one command from the project root. Each uses a template in content/templates and refuses to overwrite an existing file.
+
+```sh
+npm run new:project -- "Project Title"
+npm run new:subject -- "Subject Title"
+npm run new:lesson -- "Lesson Title"
+npm run new:article -- "Article Title"
+```
+
+The file name without .mdx or .md becomes the URL slug. Keep lowercase, hyphenated names and avoid duplicating preview slugs. Frontmatter is YAML between two lines containing three hyphens. Quote dates and text containing punctuation. Unknown keys and invalid values stop validation. Check src/lib/schema.ts for the accepted fields.
+
+Set draft to false to include an entry. Missing draft flags default to private. To inspect a draft locally, change that flag temporarily in your working copy and restore it before committing. Unpublished drafts are excluded from lists, URLs, metadata and search. A public repository still exposes source files. Keep private material out of Git and public/.
+
+Set PREVIEW_CONTENT=false in .env.local and restart to hide all sample entries. Production excludes them by default. Never set PREVIEW_CONTENT=true on a public host. Fixtures can be removed from their folders once sample-specific tests are updated. Do not move them into content. Build again after changing published material.
+
+## Projects
+
+Use description for the short summary and the MDX body for the case study. The template includes headings for the problem, approach, architecture, implementation, results, limitations, improvements and technical writing. Remove irrelevant headings. Use year, category, status, technologies, thumbnail, cover, screenshots, video, github, demo and writeup when available. Images are paths under public. Use scene with a local GLB path for a 3D preview. A boolean true shows the built-in cube. Prefer descriptive inline figures when the image conveys information. Use category or tags to activate filtering. Three entries also enable archive search.
+
+## Lessons
+
+Subjects and lessons live in content/learn. Set kind to subject for an overview. Set subject on each associated lesson to the exact overview title. Assign course and chapter labels and increasing numeric order values within a path. Lessons appear in order, with previous and next links within the same subject and course. Leave the hierarchy out for standalone lessons. Set difficulty, prerequisites, tags, related (an array of sibling slugs), and optional minutes. Otherwise the site estimates minutes from word count. The completion button stores a per-path flag on that browser only.
+
+Use Markdown level-two headings for the contents list. Add inline math with `$a^2+b^2$` and display math between lines of `$$`. Use fenced code blocks with a language such as ts, js, python, html, css, bash or json. GFM tables and footnotes use Markdown syntax. Link citations to numbered notes or a References block. Use standard HTML video with controls and captions for inline media.
+
+```mdx
+## Example section
+
+<Definition title="Term">Add a definition here.</Definition>
+
+<Equation tex={String.raw`\frac{a}{b}`} />
+
+<Exercise>Ask a question.</Exercise>
+<Solution>Explain the steps.</Solution>
+<Quiz question="Choose the second item" options={["One", "Two"]} answer={1} />
+
+<InteractiveDemo />
+<Scene3D alt="A cube with six square faces" />
+<Figure caption="A caption">
+  <img src="/images/example.webp" alt="Describe the figure" width="800" height="400" />
+</Figure>
+```
+
+Quiz answers start at zero. Theorem, Proof, Example, Callout and References accept the same props as Definition. Visualization supplies the adjustable square grid. InteractiveDemo accepts children or defaults to that grid. Add new widgets to src/components/content and register them once in the components map in mdx.tsx. Provide a text equivalent and keyboard controls. MDX executes code on the server. Only use material you trust.
+
+## Writing and Substack
+
+Use content/writing for essays, observations and external publication metadata. Set category, tags, subtitle, cover, date and updated as needed. Dates use YYYY-MM-DD. The archive sorts newest first. Use featured or add a URL path to the featured list in site.ts. Related entries use common tags or explicit related slugs. Articles support the same MDX as lessons.
+
+For a link-only entry, supply original with the full article URL and set external to true. For your own local article keep external false and optionally add original for attribution. Only publish local text you have rights to use.
+
+To opt into RSS import, verify the public publication feed yourself and set SUBSTACK_FEED to that HTTPS URL. Rebuild. The importer expects RSS 2.0, reads title, date and link, and ignores article bodies. Local original URLs take priority. Query strings, fragments and a final slash are ignored for duplicate detection. Failed feeds stop the build so a missing archive is visible. Unset the variable to return to manual entries. No profile scraping, scheduler or feed discovery runs.
