@@ -22,7 +22,7 @@ export function room(low=false,urdu="علم"){
  stack(s,s.root,2,.94,-1.48,3)
  const {steam,cup,frame}=details(s,top)
  const {laptop,writer,cursor,carriage,paper}=machines(s,top)
- const {book,journal,spine,leaf,model}=papers(s,top)
+ const {book,journal,spine,leaf,model,turn}=papers(s,top)
  const light=lighting(s,out,lamp,low),air=life(s),glass=weather(s)
  const objects=[journal,laptop,book,writer,lamp.lamp,globe,cup,clock,frame,model,bookcase]
  combine(s.root,[globe,plantPot,model,spine,leaf,carriage,...hands,drapes,lamp.lamp])
@@ -40,9 +40,8 @@ export function room(low=false,urdu="علم"){
  m.rotation.y=t*.85+i*2
  m.material.opacity=Math.sin(pi*cycle)*(.32+tea*.41)
  })
- spine.rotation.z=open*3.06
- leaf.rotation.z=open**2*2.99
+ turn(open)
  carriage.position.x=raised*-.114
- paper.position.y=.01+raised*.18
+ paper.position.y=.01+raised*.126
  },dispose(){s.dispose();light.sun.shadow.dispose();lamp.task.shadow.dispose()}}
 }

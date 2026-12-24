@@ -1,24 +1,52 @@
 import * as T from 'three'
 import {Studio,group,texture,surface,pi,rng,type Context} from './studio'
-export function ink(c:Context,math=false){
+type Page="notes"|"mountains"|"triangle"|"waves"
+export function ink(c:Context,page:Page="notes"){
  const rand=rng(72)
- c.fillStyle='#fae6bc';c.fillRect(0,0,512,640)
+ const wash=c.createLinearGradient(0,0,512,0)
+ wash.addColorStop(0,"#d3af78");wash.addColorStop(.12,"#f9e8c1");wash.addColorStop(.92,"#f6e2ba");wash.addColorStop(1,"#e2c999")
+ c.fillStyle=wash;c.fillRect(0,0,512,640)
+ c.fillStyle="#84481012"
+ for(let i=0;i<28000;i++)c.fillRect(rand()*512,rand()*640,2,2)
  c.strokeStyle='#96583f';c.lineWidth=2;c.strokeRect(23,24,466,590)
- c.fillStyle='#452e24';c.font="italic 31px Georgia";c.textAlign="center"
- c.fillText(math?"Geometric Studies":"Field notes",256,78)
+ c.fillStyle='#452e24';c.font="italic 33px Georgia";c.textAlign="center"
+ c.fillText(({notes:"Field notes",mountains:"A study in light",triangle:"The right triangle",waves:"Harmonic motion"})[page],256,87)
  c.textAlign="left"
- if(math){
- c.strokeStyle='#4a5962';c.beginPath();c.arc(256,224,115,0,pi*2);c.stroke()
- for(let i=0;i<5;i++){c.beginPath();c.moveTo(256,108);c.lineTo(121+i*69,320);c.stroke()}
- c.beginPath();c.moveTo(85,320);c.lineTo(430,320);c.stroke()
- c.fillText('a² + b² = c²',170,385)
+ const line=(pts:number[][],color='#364452',width=2)=>{
+ c.strokeStyle=color;c.lineWidth=width;c.beginPath()
+ for(const [x,y] of pts)c.lineTo(x,y)
+ c.stroke()
  }
- for(let y=math?428:137;y<580;y+=31){
- c.beginPath();c.strokeStyle='#766045'
- for(let x=52;x<399+54*rand();x+=5){
- if(rand()<.15)c.moveTo(x,y)
- else c.lineTo(x,y-18*rand())
- }c.stroke()
+ function notes(lines:string[],y:number){
+ c.font="italic 23px Georgia";c.fillStyle="#423935"
+ lines.forEach((str,i)=>{
+ const yy=y+i*40
+ line([[58,yy+7],[453,yy+7]],'#916c424d',1)
+ c.save();c.translate(64,yy);c.rotate(rand()*.023-.011)
+ c.fillText(str,0,0,376);c.restore()
+ })
+ }
+ if(page==="triangle"){
+ line([[112,309],[112,129],[352,309],[112,309]],"#204957",3)
+ line([[112,286],[135,286],[135,309]])
+ c.font='italic 26px Georgia'
+ c.fillText("a",78,225);c.fillText("b",225,345);c.fillText("c",242,201)
+ notes(["a² + b² = c²","3² + 4² = 9 + 16 = 25","c = 5", "", "What if the angle changes?"],408)
+ }else if(page==="waves"){
+ for(let i=0;i<13;i++)line([[75+30*i,140],[75+30*i,355]],"#ac794a5e",1)
+ line([[75,135],[75,355]]);line([[55,250],[460,250]])
+ for(let i=0;i<2;i++)line(Array.from({length:361},(_,j)=>[75+j,250-85*Math.sin(j*pi/180+i*pi/2)]),i?"#9e4133":"#284c59",3)
+ notes(["x = cos θ       y = sin θ","One revolution takes 2π radians.","","sin² θ + cos² θ = 1","The radius stays constant."],409)
+ }else if(page==="mountains"){
+ c.strokeStyle="#9e4133";c.beginPath();c.arc(306,209,51,0,pi*2);c.stroke()
+ for(let i=0;i<4;i++){
+ const ridge=Array.from({length:133},(_,j)=>[58+3*j,226+i*36+21*Math.sin(j*.09+i*3)+4*rand()+7*Math.sin(j*.22)])
+ c.fillStyle=["#e1c295","#bb996d","#7a7858","#394c43"][i]
+ line([[58,370],...ridge,[454,370]],"#656044",1);c.fill()
+ }
+ notes(["Foothills, after rain.","The far ridge is almost blue.","","Try a wash of indigo first."],430)
+ }else{
+ notes(["Evening  /  rain","","A line of lights under the hill.","One window goes dark,","then another comes on.","","Sketch the clouds before","the last light disappears.","","A question for tomorrow —","how far can the eye see?"],154)
  }
 }
 export function pen(s:Studio,g:T.Group,x:number,y:number,z:number,yaw:number){
@@ -52,11 +80,34 @@ export function papers(s:Studio,top:T.Group){
  })
  s.box(spine,'f#753233',.347,0,0,.704,.046,.88,.02)
  s.plane(spine,surface(cover),.347,.024,0,.684,.854,true)
- s.plane(spine,notes,.347,-.024,0,.68,.85,true).scale.x=-.68
+ s.plane(spine,"#f1d69e",.347,-.024,0,.68,.85,true).scale.x=-.68
  s.cyl(journal,'#5d291c',-.34,.079,0,.056,.821).rotation.x=pi/2
  for(let i=-2;i<=2;i++)s.cyl(journal,s.brass,-.34,.079,i*.149,.058,.014).rotation.x=pi/2
  const leaf=group(journal,-.327,.115,0)
- s.plane(leaf,notes,.328,0,0,.66,.84,true)
+ const turning=new T.PlaneGeometry(.66,.84,24,1)
+ const back=surface(texture(512,640,c=>ink(c,"mountains")))
+ back.side=T.BackSide
+ const front=notes.clone();front.side=T.FrontSide
+ const outer=turning.clone()
+ const uv=outer.attributes.uv
+ for(let i=0;i<uv.count;i++)uv.setX(i,1-uv.getX(i))
+ outer.setAttribute("position",turning.attributes.position)
+ outer.setAttribute("normal",turning.attributes.normal)
+ for(const sheet of [s.mesh(leaf,turning,front,.33,0,0),s.mesh(leaf,outer,back,.33,0,0)])sheet.rotation.x=-pi/2
+ let previous=-1
+ function turn(open:number){
+ if(previous===open)return
+ previous=open
+ spine.rotation.z=open*3.122
+ leaf.position.y=.115+.051*open**4
+ leaf.rotation.z=open**2*3.102
+ const pos=turning.attributes.position
+ for(let i=0;i<pos.count;i++){
+ const u=pos.getX(i)/.66+.5
+ pos.setZ(i,.088*Math.sin(u*pi)*Math.sin(open*open*pi))
+ }
+ pos.needsUpdate=true;turning.computeVertexNormals()
+ }
  pen(s,journal,.47,.024,0,.29)
  const book=group(top,.568,.033,.587,.067)
  s.shade(book,0,0,0,1.96,1.12)
@@ -69,7 +120,7 @@ export function papers(s:Studio,top:T.Group){
  const pos=geo.attributes.position
  for(let i=0;i<pos.count;i++)pos.setZ(i,.039*Math.cos(pos.getX(i)*pi/.66))
  geo.computeVertexNormals()
- s.mesh(page,geo,surface(texture(512,640,c=>ink(c,side===1))),side*.341,.139,0).rotation.x=-pi/2
+ s.mesh(page,geo,surface(texture(512,640,c=>ink(c,side===1?"triangle":"waves"))),side*.341,.139,0).rotation.x=-pi/2
  }
  s.box(book,'#862528',0,.148,.298,.028,.011,.446)
  const model=group(top,.993,.032,-.409)
@@ -93,5 +144,5 @@ export function papers(s:Studio,top:T.Group){
  s.rod(loose,s.brass,[side*.29,.08,0],[side*.23,.041,.35],.008)
  }
  s.rod(loose,s.brass,[-.04,.078,0],[.04,.078,0],.009)
- return {journal,book,spine,leaf,model}
+ return {journal,book,spine,leaf,model,turn}
 }

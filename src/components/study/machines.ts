@@ -51,12 +51,21 @@ export function machines(s:Studio,top:T.Group){
  s.box(writer,shell,0,.249,-.224,1.14,.389,.493,.078)
  s.box(writer,black,0,.177,.189,1.063,.096,.513,.029)
  const deck=group(writer)
+ const alphabet=["1234567890-","QWERTYUIOP/","ASDFGHJKL;:", "ZXCVBNM,.?!"]
+ const caps=surface(texture(704,256,c=>{
+ c.fillStyle="#1d2220";c.fillRect(0,0,704,256)
+ c.fillStyle="#f6ddae";c.font="bold 38px Georgia";c.textAlign="center"
+ alphabet.forEach((line,j)=>[...line].forEach((ch,i)=>c.fillText(ch,32+i*64,45+j*64)))
+ }))
  for(let row=0;row<4;row++)for(let i=0;i<11;i++){
  const x=(i-5)*.087+(row%2)*.029,z=.043+row*.096,y=.358-.038*row
  s.cyl(deck,s.brass,x,y-.04,z,.015,.08)
  s.cyl(deck,s.brass,x,y,z,.039,.024)
  s.cyl(deck,'#1c2221',x,y+.015,z,.032,.009)
- s.box(deck,'#ebce96',x,y+.021,z,.013,.002,.008)
+ const cap=new T.PlaneGeometry(.044,.044)
+ const uv=cap.attributes.uv
+ for(let j=0;j<4;j++)uv.setXY(j,(i+uv.getX(j))/11,(3-row+uv.getY(j))/4)
+ s.mesh(deck,cap,caps,x,y+.0205,z).rotation.x=-pi/2
  }
  s.box(deck,s.brass,0,.215,.437,.687,.026,.073,.01)
  for(const i of [-1,1])s.box(deck,shell,.534*i,.214,.14,.089,.22,.63,.037).rotation.x=.28
@@ -79,7 +88,10 @@ export function machines(s:Studio,top:T.Group){
  s.mesh(paper,geo,surface(texture(512,512,c=>{
  c.fillStyle='#fff0ce';c.fillRect(0,0,512,512)
  c.fillStyle='#36251b';c.font="bold 32px monospace";c.fillText("Writing",192,102)
- for(let i=0;i<8;i++)for(let j=0;j<46;j++)if(s.random()>.12)c.fillRect(69+j*8,164+22*i,5,3+s.random()*6)
+ c.font="18px monospace"
+ const draft=["The rain begins at the far edge of","the city. From the window it looks","like a curtain drawn across the","hills, one fold at a time.","","A cup cools beside the keys. The","next sentence can wait a little.","","                         *  *  *"]
+ draft.forEach((line,i)=>c.fillText(line,65,159+i*27))
+ 
  })),0,.261,0)
  const letters=group(top,1.95,.013,.635,.17)
  for(let i=0;i<4;i++)s.box(letters,'#edd09a',0,i*.008,0,.702,.007,.408).rotation.y=.07*i-.21
