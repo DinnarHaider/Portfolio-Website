@@ -57,6 +57,10 @@ export function SearchPanel({ close }: { close?: () => void }) {
             choose(0);
           }}
           onKeyDown={(e) => {
+            if (e.key === "Escape" && close) {
+              e.preventDefault();
+              close();
+            }
             if (e.key === "Enter")
               ref.current
                 ?.querySelector<HTMLAnchorElement>("[aria-current=true]")
@@ -97,7 +101,7 @@ export function SearchPanel({ close }: { close?: () => void }) {
               : !items.length
                 ? "No matches. Try a shorter phrase."
                 : items.length +
-                  " results" +
+                  (items.length === 1 ? " result" : " results") +
                   (items[index] ? " / " + items[index].title : "")}
       </p>
       {items.map((e, i) => {

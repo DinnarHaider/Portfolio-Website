@@ -143,6 +143,7 @@ kbd {
   color: var(--muted);
 }
 .hero {
+  position: relative;
   height: calc(var(--height) - var(--header));
   display: flex;
   align-items: center;
@@ -220,7 +221,7 @@ h1 span {
 }
 .substack {
   position: absolute;
-  top: calc(var(--height) - var(--bottom) - 36px);
+  bottom: calc(var(--bottom) + 4px);
   left: var(--gutter);
   font-size: 0.95em;
   height: 32px;

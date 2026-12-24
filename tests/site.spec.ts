@@ -35,6 +35,11 @@ test("keyboard search, interaction and reader preferences", async ({
   await expect(input).toBeFocused();
   await input.fill("grid");
   await expect(page.locator("mark").first()).toBeVisible();
+  await input.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.keyboard.press("Control+k");
+  await input.fill("grid");
+  await expect(page.locator("mark").first()).toBeVisible();
   await input.press("ArrowDown");
   await input.press("Enter");
   await expect(page).toHaveURL("/learn/lesson-01");
@@ -146,6 +151,16 @@ test("one live canvas across routes and context loss recovery", async ({
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   await expect(page.locator(".stage")).toHaveAttribute("data-active", "true");
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Math.abs(
+          document.querySelector(".substack")!.getBoundingClientRect().bottom -
+            document.querySelector(".figbar")!.getBoundingClientRect().bottom,
+        ),
+      ),
+    )
+    .toBeLessThan(10);
   await page.locator(".stage").hover();
   await expect(page.locator("canvas")).toBeVisible({ timeout: 35000 });
   const canvas = await page.locator("canvas").elementHandle();
