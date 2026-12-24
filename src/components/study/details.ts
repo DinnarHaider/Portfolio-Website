@@ -1,5 +1,5 @@
 import * as T from "three";
-import { group, Studio, glow } from "./studio";
+import { group, Studio, texture, surface } from "./studio";
 import { illustration, starChart } from "./walls";
 import { stack } from "./library";
 export function details(s: Studio, top: T.Group, portrait?: HTMLImageElement) {
@@ -26,41 +26,23 @@ export function details(s: Studio, top: T.Group, portrait?: HTMLImageElement) {
     );
   });
   s.box(frame, s.ebony, 0, -0.017, 0, 0.531, 0.04, 0.21, 0.016);
-  const cup = group(top, 1.539, 0.038, 0.353, 0.21);
-  const ceramic = new T.MeshStandardMaterial({
-    color: "#f2e3ca",
-    roughness: 0.21,
-  });
-  s.shade(cup, 0, -0.018, 0, 0.79, 0.671);
-  s.cyl(cup, ceramic, 0, 0.03, 0, 0.19, 0.04, 0.224);
-  s.cyl(cup, ceramic, 0, 0.162, 0, 0.105, 0.218, 0.164);
-  s.cyl(cup, "#8c4824", 0, 0.272, 0, 0.152, 0.006);
-  s.ring(cup, ceramic, 0, 0.27, 0, 0.16, 0.009, true);
-  for (const i of [0, 1])
-    s.ring(
-      cup,
-      "#1d6267",
-      0,
-      0.222 - i * 0.019,
-      0,
-      0.152 - 0.005 * i,
-      0.008,
-      true,
-    );
-  s.ring(cup, ceramic, 0.158, 0.164, 0, 0.076, 0.019);
-  const steam = Array.from({ length: 3 }, (_, i) =>
-    s.curve(
-      cup,
-      glow("#f7e8d8", 0.23),
-      [
-        [0, 0.283, 0],
-        [0.022, 0.36, 0],
-        [-0.021, 0.46, 0],
-        [0.015, 0.588, 0],
-      ],
-      0.004 + i * 0.001,
-    ),
-  );
+  const ink=group(top,1.515,.008,.325,-.185)
+ const glass=new T.MeshStandardMaterial({color:"#8eb9bd",roughness:.105,metalness:.16,transparent:true,opacity:.4,depthWrite:false,side:T.DoubleSide})
+ const blue=new T.MeshStandardMaterial({color:"#07152c",metalness:.22,roughness:.2})
+ s.box(ink,glass,0,.119,0,.291,.228,.254,.05)
+ s.box(ink,blue,0,.109,0,.259,.154,.219,.038)
+ s.box(ink,glass,0,.03,0,.286,.048,.254,.021)
+ s.cyl(ink,glass,0,.227,0,.097,.067,.079)
+ s.cyl(ink,s.brass,0,.26,0,.095,.019)
+ s.cyl(ink,"#15181d",0,.306,0,.097,.078)
+ s.ring(ink,s.brass,0,.344,0,.082,.005,true)
+ for(let i=0;i<24;i++)s.cyl(ink,"#292424",.095*Math.cos(i*Math.PI/12),.307,.095*Math.sin(i*Math.PI/12),.003,.07, .003,6)
+ s.plane(ink,surface(texture(384,180,c=>{
+ c.fillStyle="#ecd8a6";c.fillRect(0,0,384,180);c.strokeStyle="#675031";c.lineWidth=4;c.strokeRect(10,10,364,160)
+ c.fillStyle="#162539";c.font="italic 65px Georgia";c.textAlign="center";c.fillText("Indigo",192,85)
+ c.font="32px Georgia";c.fillText("W R I T I N G   I N K",192,138)
+ })),0,.123,.129,.198,.098)
+ s.batch(ink)
   const stationery = group(top, -2.397, 0, -0.177);
   s.cyl(stationery, "#173d35", 0, 0.17, 0, 0.123, 0.34);
   for (const y of [0.02, 0.298, 0.324])
@@ -73,5 +55,5 @@ export function details(s: Studio, top: T.Group, portrait?: HTMLImageElement) {
   }
   s.batch(stationery);
   stack(s, top, -2.256, 0, -0.866, 2, 0.577);
-  return { cup, steam, frame };
+  return { frame };
 }

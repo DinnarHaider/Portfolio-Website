@@ -1,3 +1,4 @@
+import {poem} from "./verse"
 import * as T from "three";
 import {
   Studio,
@@ -49,7 +50,7 @@ export function illustration(
   s.box(g, s.brass, x, y, z + 0.04, w + 0.048, h + 0.048, 0.021);
   s.plane(g, surface(texture(512, 512, paint)), x, y, z + 0.055, w, h);
 }
-export function walls(s: Studio, urdu: string) {
+export function walls(s: Studio) {
   const g = group(s.root);
   illustration(s, g, 3.22, 2.65, -3.39, 1.09, 1.24, starChart);
   illustration(s, g, 4.58, 2.16, -3.39, 0.74, 0.91, (c) => {
@@ -64,17 +65,22 @@ export function walls(s: Studio, urdu: string) {
     }
   });
   const side = group(g, -5.09, 2.84, -0.85, pi / 2);
-  illustration(s, side, 0, 0, 0, 1.55, 1.23, (c) => {
-    c.fillStyle = "#19473e";
-    c.fillRect(0, 0, 512, 512);
-    c.fillStyle = c.strokeStyle = "#e8c680";
-    c.lineWidth = 4;
-    c.strokeRect(26, 26, 460, 460);
-    c.direction = "rtl";
-    c.font = '158px "Noto Nastaliq Urdu"';
-    c.textAlign = "center";
-    c.fillText(urdu, 256, 284, 410);
-  });
+  const print=group(side,.026,.17,0)
+  print.rotation.z=-.027
+  s.box(print,s.ebony,0,0,0,1.35,1.67,.092,.023)
+  s.box(print,s.brass,0,0,.052,1.263,1.586,.022,.01)
+  s.box(print,"w#4b2b1c",0,0,.065,1.231,1.55,.019)
+  s.plane(print,surface(texture(1024,1408,c=>{
+  const aging=c.createRadialGradient(500,670,240,510,680,920)
+  aging.addColorStop(0,"#ffefd3");aging.addColorStop(1,"#d1ac74")
+  c.fillStyle=aging;c.fillRect(0,0,1024,1408)
+  c.strokeStyle="#8f6031";c.lineWidth=2
+  for(const d of [44,54])c.strokeRect(d,d,1024-2*d,1408-2*d)
+  c.fillStyle="#372820";c.textAlign="center";c.font="italic 83px Georgia";c.fillText("If—",512,147)
+  c.font="24px Georgia";c.fillText("R U D Y A R D    K I P L I N G",512,198)
+  c.textAlign="left";c.font="27px Georgia"
+  poem.split("\n").forEach((line,i)=>c.fillText(line,213,259+i*30.5,628))
+  })),0,0,.078,1.172,1.49)
   illustration(s, side, 1.72, 0, 0, 1.26, 1.31, (c) => {
     c.fillStyle = "#e4c79a";
     c.fillRect(0, 0, 512, 512);
@@ -166,7 +172,7 @@ export function walls(s: Studio, urdu: string) {
     return hand;
   });
   s.ball(clock, s.brass, 0, 0, 0.131, 0.032);
-  return { clock, hands };
+  return { clock, hands,print };
 }
 export function curtains(s: Studio) {
   const g = group(s.root, 0.4, 0, -3.02);

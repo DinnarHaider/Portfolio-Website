@@ -877,3 +877,10 @@ header :is(.tools, nav, .brand) {
     top: var(--phone-y);
   }
 }
+.poem{max-height:86svh;overscroll-behavior:contain;border:1px solid #bc925d;box-shadow:0 20px 90px #06040488}
+.poem::backdrop{background:#081612ba;backdrop-filter:blur(6px)}
+.poem>div{padding:1.5em clamp(20px,5vw,86px) 2.6em;font:400 clamp(17px,1.55vw,22px)/1.56 var(--serif);outline:1px solid var(--line);outline-offset:-10px}
+.poem button{position:sticky;float:right;top:10px;margin-right:-.6em;border-radius:50%;background:var(--bg);padding:10px;box-shadow:0 0 0 1px var(--line)}
+.poem h2{font-size:3.3em;letter-spacing:-.06em;text-align:center;padding-left:.65em}
+.poem small{display:block;text-align:center;color:var(--muted);font: .68em var(--mono);text-transform:uppercase;letter-spacing:.12em}
+.poem p{margin-top:1.5em;white-space:pre-wrap}

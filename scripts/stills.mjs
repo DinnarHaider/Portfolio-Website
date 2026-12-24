@@ -17,18 +17,6 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage();
   page.on("console", (m) => console.log(m.text().slice(0, 400)));
-  await page.evaluate(
-    async (url) => {
-      const font = new FontFace("Noto Nastaliq Urdu", "url(" + url + ")");
-      document.fonts.add(await font.load());
-    },
-    "data:font/woff2;base64," +
-      (await import("node:fs"))
-        .readFileSync(
-          "node_modules/@fontsource/noto-nastaliq-urdu/files/noto-nastaliq-urdu-arabic-400-normal.woff2",
-        )
-        .toString("base64"),
-  );
   await page.addScriptTag({ content: js.outputFiles[0].text });
   const { site } = await tsImport("../src/config/site.ts", import.meta.url);
   const portrait = site.photo
@@ -40,15 +28,15 @@ try {
       ).toString("base64")
     : "";
   await page.evaluate(
-    async ([urdu, src]) => {
+    async (src) => {
       const img = new Image();
       if (src) {
         img.src = src;
         await img.decode();
       }
-      window.capture = window.study.setup(urdu, src ? img : undefined);
+      window.capture = window.study.setup(src ? img : undefined);
     },
-    [site.calligraphy, portrait],
+    portrait,
   );
   const pinsBySize = {};
   const sizes = {

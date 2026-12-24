@@ -11,7 +11,7 @@ export type Input = {
   y: number;
   hover: number;
   spin: number;
-  tea: number;
+
 };
 type Props = {
   input: RefObject<Input>;
@@ -33,7 +33,7 @@ function animateObject(
 ) {
   world.globe.rotation.y += input.spin * dt;
   input.spin *= Math.exp(-1.85 * dt);
-  input.tea *= Math.exp(-1.24 * dt);
+
   if (shadow) renderer.shadowMap.needsUpdate = true;
 }
 function illuminate(
@@ -68,7 +68,7 @@ function World({
   active,
   portrait,
 }: Props & { low: boolean; portrait?: HTMLImageElement }) {
-  const [world] = useState(() => room(low, site.calligraphy, portrait));
+  const [world] = useState(() => room(low, portrait));
   const { size, gl, invalidate, setDpr, camera } = useThree();
   const aspect = size.width / size.height;
   const end = useMemo(() => shot(view, aspect), [view, aspect]);
@@ -205,7 +205,7 @@ function World({
       k.light > 0 ? 1 - Math.exp(-4.7 * dt) : 1,
       open,
       raised,
-      i.tea,
+
     );
     animateObject(
       world,
@@ -246,11 +246,7 @@ export default function Scene(props: Props) {
   useEffect(() => {
     const photo = new Image();
     if (site.photo) photo.src = site.photo;
-    const font = document.fonts.load(
-      '400 60px "Noto Nastaliq Urdu"',
-      site.calligraphy,
-    );
-    Promise.allSettled([font, site.photo ? photo.decode() : undefined]).then(
+    Promise.allSettled([site.photo ? photo.decode() : undefined]).then(
       () => loaded({ portrait: photo.naturalWidth ? photo : undefined }),
     );
   }, []);

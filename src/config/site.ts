@@ -8,7 +8,6 @@ export const site = {
   now: "",
   philosophy: "",
   photo: "",
-  calligraphy: "علم",
   cv: "",
   email: "",
   socials: [] as { name: string; url: string }[],

@@ -197,7 +197,7 @@ export function machines(s: Studio, top: T.Group) {
           "like a curtain drawn across the",
           "hills, one fold at a time.",
           "",
-          "A cup cools beside the keys. The",
+          "The ribbon catches again. The",
           "next sentence can wait a little.",
           "",
           "                         *  *  *",

@@ -12,7 +12,7 @@ Four restrained points of light sit over the journal, computer, textbook and typ
 
 The journal leaf carries a small study of the same hills visible outside. A ribbon on About echoes the red bookmark. The laptop screen and project index share a teal accent and workspace label. The brass icosahedron beside the textbook slowly turns. The typewritten lines describe rain coming across the hills. These are small pieces of original set dressing. The public archive remains under the owner’s control.
 
-The portrait frame uses a star chart until a local image is configured. The print on the left wall reads علم (knowledge). The canvas uses right-to-left text shaping with Noto Nastaliq Urdu. The home view always starts on the rainy evening setting for a new visitor.
+The portrait frame uses a star chart until a local image is configured. The framed print is a typesetting of Rudyard Kipling’s public-domain poem *If—*, published in *Rewards and Fairies* (1910). Book spines use original title treatments. The home view always starts on the rainy evening setting for a new visitor.
 
 ## Art and licensing
 
@@ -23,7 +23,6 @@ All furniture, props, room models, geometric art, sketches, sky, rain, textures 
 | Newsreader | [Fontsource](https://fontsource.org/fonts/newsreader) | [SIL OFL 1.1](public/licenses/newsreader.txt) |
 | Manrope | [Fontsource](https://fontsource.org/fonts/manrope) | [SIL OFL 1.1](public/licenses/manrope.txt) |
 | IBM Plex Mono | [Fontsource](https://fontsource.org/fonts/ibm-plex-mono) | [SIL OFL 1.1](public/licenses/ibm-plex-mono.txt) |
-| Noto Nastaliq Urdu | [Fontsource](https://fontsource.org/fonts/noto-nastaliq-urdu) | [SIL OFL 1.1](public/licenses/urdu.txt) |
 | Interface icons | [Lucide React](https://lucide.dev/) | [ISC and MIT notices](public/licenses/lucide-react.txt) |
 
 The open-book identity is an original SVG. For section photography and future local assets record the source and rights alongside the entries. See [3D_GUIDE.md](3D_GUIDE.md) for camera and render instructions.

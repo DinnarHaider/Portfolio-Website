@@ -1,4 +1,5 @@
 "use client";
+import {Poem} from "./Poem"
 import {
   Component,
   useRef,
@@ -37,7 +38,7 @@ const objects = [
   "Writing",
   "Desk lamp",
   "Globe",
-  "Chai",
+  "Read If—",
   "Pakistan time",
   "About me",
   "Learn",
@@ -130,6 +131,7 @@ export default function Stage() {
   const view = sections.findIndex((s) => path === "/" + s) + 1,
     home = path === "/",
     shown = home || view > 0;
+  const [reading,read]=useState(false)
   const [visited, visit] = useState(false);
   const [ready, markReady] = useState(false),
     [failed, setFailed] = useState(false);
@@ -142,7 +144,7 @@ export default function Stage() {
   const live = active && !failed;
   const stage = useRef<HTMLDivElement>(null),
     pins = useRef<HTMLDivElement>(null);
-  const input = useRef<Input>({ x: 0, y: 0, spin: 0, tea: 0, hover: -1 });
+  const input = useRef<Input>({ x: 0, y: 0, spin: 0, hover: -1 });
   const align = useCallback((points: number[][]) => {
     const children = pins.current?.children;
     if (!children) return;
@@ -215,8 +217,8 @@ export default function Stage() {
     dismiss(false);
     if (i === 4) toggle(!lamp);
     if (i === 5) input.current.spin = 8;
-    if (i === 6) input.current.tea = 1.6;
-    if (softwareRenderer && (i === 5 || i === 6))
+    if(i===6)read(true)
+    if (softwareRenderer && i===5)
       window.setTimeout(() => highlight(-1), 1800);
     if (i === 7)
       say(
@@ -283,7 +285,7 @@ export default function Stage() {
             input={input}
             mode={mode}
             lamp={lamp}
-            active={shown}
+            active={shown&&!reading}
             view={view}
             ready={markReady}
             failed={fail}
@@ -291,7 +293,7 @@ export default function Stage() {
           />
         </Guard>
       )}
-      <div className="shade" />
+<div className="shade" />{reading&&home&&<Poem close={()=>read(false)}/>}
       {home && (
         <>
           <div
@@ -339,7 +341,7 @@ export default function Stage() {
                 <button
                   key={i}
                   {...attrs}
-                  hidden={!live && i !== 7}
+                  hidden={!live && i !== 7 && i!==6}
                   aria-pressed={i === 4 ? lamp : undefined}
                 >
                   {tag}

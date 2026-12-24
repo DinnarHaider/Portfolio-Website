@@ -1,9 +1,9 @@
 import * as T from "three";
 import { room } from "../src/components/study/room";
 import { frame, place, shot, project } from "../src/components/study/camera";
-export function setup(urdu: string, portrait?: HTMLImageElement) {
+export function setup(portrait?: HTMLImageElement) {
   const scene = new T.Scene();
-  const world = room(false, urdu, portrait);
+  const world = room(false, portrait);
   scene.add(world.s.root);
   const cam = new T.PerspectiveCamera(44, 1, 0.045, 48);
   const gl = new T.WebGLRenderer({
