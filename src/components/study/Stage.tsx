@@ -72,7 +72,7 @@ export default function Stage(){
  const node=stage.current!
  const sync=()=>{
  const aspect=node.clientWidth/node.clientHeight
- const still=aspect<=.61?frames.phone:aspect<=1.04?frames.square:frames.wide
+ const still=aspect<=.69?frames.phone:aspect<=1.05?frames.square:frames.wide
  align(still.pins.map(([x,y])=>[.5+(x-.5)*Math.max(1,still.aspect/aspect),.5+(y-.5)*Math.max(1,aspect/still.aspect)]))
  }
  const observer=new ResizeObserver(sync)
@@ -98,10 +98,11 @@ export default function Stage(){
  input.current.x=e.clientX/innerWidth-.5
  input.current.y=.5-e.clientY/innerHeight
  }} onPointerLeave={()=>{input.current.x=input.current.y=0}}>
- {shown&&<picture className="still" key={view?view:-mode}>
- {!view&&<><source media="(max-aspect-ratio:61/100)" srcSet={"/study/phone"+mode+".webp"}/><source media="(max-aspect-ratio:104/100)" srcSet={"/study/square"+mode+".webp"}/></>}
+ {shown&&<picture className="still" key={view}>
+ {!view&&<><source media="(max-aspect-ratio:69/100)" srcSet={"/study/phone"+mode+".webp"}/><source media="(max-aspect-ratio:105/100)" srcSet={"/study/square"+mode+".webp"}/></>}
 
- <img src={view?"/study/focus"+view+".webp":"/study/wide"+mode+".webp"} alt="" fetchPriority="high"/>
+ {view>0&&<source media="(max-aspect-ratio:105/100)" srcSet={"/study/tall"+view+"-"+mode+".webp"}/>}
+ <img src={view?"/study/desk"+view+"-"+mode+".webp":"/study/wide"+mode+".webp"} alt="" fetchPriority="high"/>
  </picture>}
  {awake&&<Guard fail={fail}><Scene input={input} mode={mode} lamp={lamp} active={shown} view={view} ready={markReady} failed={fail} align={align}/></Guard>}
  <div className="shade"/>

@@ -211,7 +211,7 @@ dialog::backdrop {
 }
 mark {
   color: #171713;
-  background: #ffad87;
+  background: #e5bf7a;
 }
 header{
  position:sticky;top:0;z-index:12;height:var(--header);padding:0 var(--gutter);display:flex;justify-content:space-between;align-items:center;background:var(--bg);border-bottom:1px solid var(--line)
@@ -240,7 +240,7 @@ body:has(.stage[data-home=true]:not([hidden])){overflow:hidden}
 .stage :is(.still,.live,.shade,.pins){position:absolute!important;inset:0;pointer-events:none}
 .still{opacity:1;transition:opacity .55s}
 .still img{width:100%;height:100%;object-fit:cover}
-.stage[data-home=false] .still img{width:56%;height:100%;object-position:center}
+.stage[data-home=false] .still img{object-position:26.6% center}
 .stage[data-ready=true] .still{opacity:0}
 .live{opacity:0;transition:opacity .45s}
 .stage[data-ready=true] .live{opacity:1}
@@ -290,7 +290,7 @@ body:has(.index):has(.stage[data-ready=true]) .index{animation:unfold .72s .22s 
 @keyframes unfold{from{opacity:0;transform:translateY(32px)}}
 @media(max-width:1100px){.tools .return span{display:none}.tools{gap:0}.brand{font-size:23px}nav{gap:24px}.index{padding:35px}.pin{width:8vw}}
 @media(max-aspect-ratio:105/100){
- .stage[data-home=false] .still img{width:100%;height:53svh}
+ .stage[data-home=false] .still img{object-position:center 27.7%}
  .index{width:auto;margin:46svh 4vw 5vh;padding:clamp(28px,6vw,68px);min-height:46vh}
  .pin{width:max(50px,16vw);height:max(44px,6vh)}
  .pin:nth-child(n+5){width:34px;height:34px}
