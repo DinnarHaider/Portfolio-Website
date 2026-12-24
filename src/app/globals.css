@@ -96,3 +96,10 @@ nav.open{display:grid;top:100%;width:100%;background:var(--bg);padding:1em 10vw 
 .row:last-child{border-bottom:1px solid var(--line)}
 .row svg{transition:transform .3s}
 .row:hover svg{transform:translate(2px,-2px)}
+dialog{margin:auto;max-height:80svh;max-width:94vw;background:var(--bg);color:var(--paper);border:1px solid var(--line)}
+dialog::backdrop{background:#000a}
+.lookup{width:min(680px,92vw);margin:auto;padding:clamp(18px,4vw,48px);overflow-wrap:anywhere}
+.lookup h1{font-size:3em}
+.lookup .row[aria-current=true]{color:var(--accent)}
+.lookup .label{margin:1em 0}
+mark{color:#171713;background:#ffad87}

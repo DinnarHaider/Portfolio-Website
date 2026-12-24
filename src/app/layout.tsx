@@ -1,3 +1,4 @@
+import {SearchDialog} from "@/components/Search"
 import "@fontsource-variable/newsreader/wght.css"
 import "@fontsource-variable/newsreader/wght-italic.css"
 import "@fontsource-variable/manrope/wght.css"
@@ -11,6 +12,6 @@ export default function Layout({children}:{children:React.ReactNode}){
 return <html lang="en" data-theme={site.theme} suppressHydrationWarning><body>
 <script dangerouslySetInnerHTML={{__html:`try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}`}}/>
 <a href="#main" className="skip">Skip to content</a>
-<Header/><main id="main">{children}</main><Stage/>
+<Header/><SearchDialog/><main id="main">{children}</main><Stage/>
 </body></html>
 }
