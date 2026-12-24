@@ -38,7 +38,7 @@ try {
     },
     portrait,
   );
-  const pinsBySize = {};
+  const pinsBySize = {};const shelf={}
   const sizes = {
     wide: [1792, 1120],
     square: [1152, 1440],
@@ -50,7 +50,8 @@ try {
       for (let i = 0; i < 4; i++)
         jobs.push("public/study/" + name + i + ":" + w + ":" + h + ":" + i);
     for (let mode = 0; mode < 4; mode++)
-      for (let i = 1; i <= 4; i++) {
+      for (let i = 1; i <= 9; i++) {
+        if(i===5)continue
         jobs.push(
           "public/study/desk" +
             i +
@@ -85,12 +86,14 @@ try {
     );
     for (const [name, [width, height]] of Object.entries(sizes))
       if (path === "public/study/" + name + "0") {
-        pinsBySize[name] = { aspect: width / height, pins };
+        pinsBySize[name] = { aspect: width / height, pins:pins.slice(0,14) };
       }
+    if (/^public\/study\/(desk|tall)6-0$/.test(path))shelf[path.includes("tall")?"tall":"desk"]={aspect:w/h,pins:pins.slice(14)}
     writeFileSync(path + ".webp", Buffer.from(url.split(",")[1], "base64"));
   }
+  if(Object.keys(shelf).length===2)writeFileSync("src/components/study/shelf.json",JSON.stringify(shelf,null,2)+"\n")
   if (Object.keys(pinsBySize).length === 3)
-    writeFileSync("src/components/study/pins.json", JSON.stringify(pinsBySize));
+    writeFileSync("src/components/study/pins.json", JSON.stringify(pinsBySize,null,2)+"\n");
 } finally {
   await browser.close();
 }

@@ -1,3 +1,4 @@
+import {chess,cradle} from "./mechanisms"
 import {occlusion,reflections} from "./reflections"
 import * as T from "three";
 import { weather } from "./weather";
@@ -36,6 +37,7 @@ export function room(low = false, portrait?: HTMLImageElement) {
     air = life(s),
     glass = weather(s);
   occlusion(s,top)
+  const game=chess(s), pendulum=cradle(s)
   const objects = [
     journal,
     laptop,
@@ -47,9 +49,9 @@ export function room(low = false, portrait?: HTMLImageElement) {
     clock,
     frame,
     model,
-    bookcase,
+    bookcase,out.pane,game.board,pendulum.stand,...volumes
   ];
-  combine(s.root, [...volumes,
+  combine(s.root, [game.pawn,...pendulum.swings,...volumes,
     globe,
     plantPot,
     model,
@@ -66,7 +68,7 @@ export function room(low = false, portrait?: HTMLImageElement) {
     objects,
     light,
     globe,
-    highlight,
+    highlight,game,pendulum,
     update(
       t: number,
       dt: number,

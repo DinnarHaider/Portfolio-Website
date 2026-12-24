@@ -180,7 +180,7 @@ export function library(s: Studio) {
         y = 0.22 + 0.64 * i;
       if ((i === 4 && !side) || (i === 3 && side) || (i === 5 && side)) {
         stack(s, books, x0 + 0.45, y, 0.04, 3, 0.64);
-        if (i === 5) plant(s, bookcase, x0 + 1.15, y, 0.21, 0.56, true);
+        if (i === 5) plant(s, bookcase, x0 + 1.253, y, 0.21, 0.414, true);
         continue;
       }
       const first=i===4&&side?0:i===5&&!side?8:-1
@@ -228,27 +228,22 @@ export function library(s: Studio) {
       texture(512, 256, (c) => {
         c.fillStyle = "#1d6571";
         c.fillRect(0, 0, 512, 256);
-        const r = rng(1);
-        for (const [x, y, w, h] of [
-          [97, 73, 62, 28],
-          [137, 159, 29, 53],
-          [262, 126, 40, 50],
-          [344, 71, 83, 41],
-          [422, 188, 25, 17],
-          [318, 131, 13, 23],
-        ]) {
-          for (let i = 0; i < 370; i++) {
-            const a = 2 * pi * r(),
-              d = r();
-            c.fillStyle = i % 2 ? "#b48b4a" : "#dcc080";
-            c.fillRect(
-              x + w * d * Math.cos(a),
-              y + h * d * Math.sin(a),
-              12,
-              11,
-            );
-          }
+        const r=rng(421)
+        const continents=[
+        [[27,42],[82,35],[142,53],[177,75],[135,107],[143,128],[119,123],[79,83],[68,57],[23,74]],
+        [[144,121],[188,138],[208,157],[187,184],[164,201],[159,222],[147,183],[132,154]],
+        [[171,20],[209,16],[231,44],[189,67]],
+        [[248,97],[280,85],[309,108],[334,133],[315,167],[291,183],[280,145],[248,140],[233,124]],
+        [[244,85],[261,59],[304,39],[379,31],[448,41],[505,48],[452,79],[411,108],[409,132],[386,109],[364,136],[343,103],[319,120],[302,88],[280,79]],
+        [[414,164],[442,151],[472,177],[457,193],[431,187],[414,182]]]
+        for(const pts of continents){
+        c.beginPath();c.moveTo(...pts[0] as [number,number])
+        pts.forEach(([x,y],i)=>{
+        const end=pts[(i+1)%pts.length]
+        for(let j=0;j<12;j++)c.lineTo(x+(end[0]-x)*j/12+6*r(),y+(end[1]-y)*j/12+6*r())
+        });c.fillStyle="#d5b16c";c.fill()
         }
+        for(let j=0;j<27000;j++){c.fillStyle=r()>.5?"#452d2033":"#ffecb119";c.fillRect(r()*512,r()*256,2,2)}
         c.fillStyle = "#ffebb355";
         for (let i = 0; i < 512; i += 32) {
           c.fillRect(i, 0, 1, 256);
@@ -262,6 +257,7 @@ export function library(s: Studio) {
     0.204,
   );
   s.ring(earth, s.brass, 0, 0.278, 0, 0.226, 0.012);
+  s.ring(earth,s.brass,0,.278,0,.222,.005,true)
   const radio = group(bookcase, 1.119, 2.36, 0.1);
   s.box(radio, s.walnut, 0, 0, 0, 0.59, 0.4, 0.31, 0.059);
   for (let i = 0; i < 11; i++)
