@@ -100,3 +100,27 @@ body:has(.journal) {
     font-size: 42px;
   }
 }
+.leaf {
+  background-image:
+    repeating-linear-gradient(7deg, transparent 0 3px, #b9864208 3px 4px),
+    linear-gradient(90deg, transparent 92%, #6a46121c 98%, #25160f47);
+}
+.entries {
+  background-image:
+    repeating-linear-gradient(7deg, transparent 0 3px, #b9864208 3px 4px),
+    linear-gradient(90deg, #25160f55, #6a461214 3%, transparent 8%);
+}
+.leaf .info + .info {
+  margin-top: 1.35em;
+  padding-top: 1.25em;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 760px) {
+  .leaf {
+    background-image: repeating-linear-gradient(
+      7deg,
+      transparent 0 3px,
+      #b9864208 3px 4px
+    );
+  }
+}

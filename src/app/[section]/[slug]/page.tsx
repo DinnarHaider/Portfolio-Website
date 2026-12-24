@@ -63,16 +63,22 @@ export default async function Detail(props: Props) {
     e.year,
     e.status,
     e.category,
-    e.date,
+    e.date &&
+      new Date(e.date).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }),
     e.updated && "Updated " + e.updated,
     e.difficulty,
     e.minutes && e.minutes + " min read",
     ...e.technologies,
     ...e.tags,
   ].filter(Boolean);
-  const chapters =
+  const chapters = (expanded: boolean) =>
     e.section === "learn" && e.kind !== "subject" ? (
-      <details className="chapters" open>
+      <details className="chapters" open={expanded}>
         <summary>{e.course || e.subject || "Lessons"}</summary>
         {siblings.map((v, i) => (
           <div key={v.href}>
@@ -88,7 +94,9 @@ export default async function Detail(props: Props) {
     ) : null;
   return (
     <div className={"reading-layout " + e.section + "-layout"}>
-      {chapters && <aside className="rail">{chapters}</aside>}
+      {e.section === "learn" && (
+        <aside className="rail">{chapters(true)}</aside>
+      )}
       <article className={"reader " + e.section}>
         {!e.fixture && (
           <script
@@ -111,7 +119,9 @@ export default async function Detail(props: Props) {
         <div className="dek">{e.subtitle || e.description}</div>
         <p className="byline">{meta.join("  ·  ")}</p>
         <Controls title={e.title} path={e.href} />
-        {chapters && <div className="compact-chapters">{chapters}</div>}
+        {e.section === "learn" && (
+          <div className="compact-chapters">{chapters(false)}</div>
+        )}
         {e.cover && (
           <Image
             loading="eager"
@@ -133,7 +143,7 @@ export default async function Detail(props: Props) {
             <p>Prerequisites — {e.prerequisites.join(", ")}</p>
           )}
           {toc.length > 1 && (
-            <details className="contents">
+            <details className="contents-menu">
               <summary>Contents</summary>
               {toc.map((t) => (
                 <a key={t.id} href={"#" + t.id} className="block">
@@ -203,7 +213,7 @@ export default async function Detail(props: Props) {
         </div>
       </article>
       {e.section !== "writing" && toc.length > 1 && (
-        <aside className="outline">
+        <aside className="section-links">
           <strong>On this page</strong>
           {toc.map((t) => (
             <a key={t.id} href={"#" + t.id}>

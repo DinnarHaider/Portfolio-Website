@@ -39,16 +39,20 @@ export function Reading({ path }: { path: string }) {
   const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const key = "position:" + path;
-    try {
-      set(!!localStorage.getItem("saved:" + path));
-      const previous = Number(localStorage.getItem(key));
-      if (previous > 0.025 && previous < 0.99 && !location.hash)
-        resume(previous);
-    } catch {}
+    function load() {
+      try {
+        set(!!localStorage.getItem("saved:" + path));
+        const previous = Number(localStorage.getItem(key));
+        if (previous > 0.025 && previous < 0.99 && !location.hash)
+          resume(previous);
+      } catch {}
+    }
+    load();
+    window.addEventListener("storage", load);
     const headings = Array.from(
       document.querySelectorAll<HTMLElement>(".prose h2[id]"),
     );
-    const links = Array.from(document.querySelectorAll(".outline a"));
+    const links = Array.from(document.querySelectorAll(".section-links a"));
     let fraction = 0,
       timer = 0;
     function persist() {
@@ -86,6 +90,7 @@ export function Reading({ path }: { path: string }) {
     return () => {
       clearTimeout(timer);
       persist();
+      window.removeEventListener("storage", load);
       window.removeEventListener("scroll", scroll);
       window.removeEventListener("resize", update);
       window.removeEventListener("pagehide", persist);

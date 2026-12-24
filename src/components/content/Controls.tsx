@@ -50,7 +50,20 @@ export default function Controls({
       className="reader-tools flex flex-wrap gap-4 items-center"
       data-focus={focus}
     >
-      {path.startsWith("/writing/") && <button onClick={()=>{const root=document.documentElement;root.dataset.theme=root.dataset.theme==="sepia"?"light":"sepia";try{localStorage.setItem("theme",root.dataset.theme)}catch{}}}>Sepia</button>}
+      {path.startsWith("/writing/") && (
+        <button
+          onClick={() => {
+            const root = document.documentElement;
+            root.dataset.theme =
+              root.dataset.theme === "sepia" ? "light" : "sepia";
+            try {
+              localStorage.setItem("theme", root.dataset.theme);
+            } catch {}
+          }}
+        >
+          Sepia
+        </button>
+      )}
       <Reading path={path} key={path} />
       <button onClick={() => change(-2)} aria-label="A− Smaller text">
         A−

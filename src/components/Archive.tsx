@@ -42,36 +42,101 @@ function Artwork({ entry: e, number }: { entry: Result; number: number }) {
     >
       <path d="M14 20h12m-6 -6v12M374 194h12m-6 -6v12M14 194h12m-6 -6v12M374 20h12m-6 -6v12" />
       <g transform="translate(200 107)">
-        {Array.from({ length: 40 }, (_, i) =>
-          number % 3 === 0 ? (
-            <ellipse
-              key={i}
-              rx="87"
-              ry="39"
-              transform={"rotate(" + i * 4.5 + ") translate(0 9)"}
-            />
-          ) : number % 3 === 1 ? (
-            <rect
-              key={i}
-              x="-61"
-              y="-61"
-              width="122"
-              height="122"
-              transform={"rotate(" + i * 2.25 + ") scale(" + (1 - i / 52) + ")"}
-            />
-          ) : (
-            <path
-              key={i}
-              d={
-                "M-164 " +
-                (i * 3 - 60) +
-                " Q-102 " +
-                (i * 7 - 152) +
-                " 0 0 T164 " +
-                (60 - i * 3)
-              }
-            />
-          ),
+        {e.kind === "subject" ? (
+          <g strokeWidth="1.45">
+            {number % 3 === 0 ? (
+              <>
+                <circle r="82" />
+                <path d="M0 -82L71 41H-71ZM0 82L71 -41H-71Z" />
+                <circle r="41" />
+                <circle r="6" fill="currentColor" />
+              </>
+            ) : number % 3 === 1 ? (
+              <>
+                {[0, 1, 2, 3].map((level) =>
+                  Array.from({ length: 2 ** level }, (_, i) => {
+                    const gap = 288 / 2 ** level,
+                      x = (i + 0.5) * gap - 144,
+                      y = level * 43 - 65;
+                    return (
+                      <g key={i}>
+                        {level < 3 && (
+                          <path
+                            d={
+                              "M" +
+                              (x - gap / 4) +
+                              " " +
+                              (y + 43) +
+                              " L" +
+                              x +
+                              " " +
+                              y +
+                              " l" +
+                              gap / 4 +
+                              " 43"
+                            }
+                          />
+                        )}
+                        <circle cx={x} cy={y} r="7" fill="#133e34" />
+                      </g>
+                    );
+                  }),
+                )}
+              </>
+            ) : (
+              <>
+                <path d="M-160 0H160M0 -85V85" strokeDasharray="3 3" />
+                {[18, 40, 64].map((h) => (
+                  <path
+                    key={h}
+                    d={
+                      "M-150 0 C-100 " +
+                      h * 3 +
+                      " -50 " +
+                      -h * 3 +
+                      " 0 0 S100 " +
+                      h * 3 +
+                      " 150 0"
+                    }
+                  />
+                ))}
+              </>
+            )}
+          </g>
+        ) : (
+          Array.from({ length: 40 }, (_, i) =>
+            number % 3 === 0 ? (
+              <ellipse
+                key={i}
+                rx="87"
+                ry="39"
+                transform={"rotate(" + i * 4.5 + ") translate(0 9)"}
+              />
+            ) : number % 3 === 1 ? (
+              <rect
+                key={i}
+                x="-61"
+                y="-61"
+                width="122"
+                height="122"
+                transform={
+                  "rotate(" + i * 2.25 + ") scale(" + (1 - i / 52) + ")"
+                }
+              />
+            ) : (
+              <path
+                key={i}
+                d={
+                  "M-164 " +
+                  (i * 3 - 60) +
+                  " Q-102 " +
+                  (i * 7 - 152) +
+                  " 0 0 T164 " +
+                  (60 - i * 3)
+                }
+              />
+            ),
+          )
         )}
       </g>
     </svg>

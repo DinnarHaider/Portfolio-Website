@@ -248,17 +248,17 @@ body:has(.projects-layout) {
   --bg: #070e19;
 }
 .rail,
-.outline {
+.section-links {
   display: none;
 }
 .rail,
-.outline,
+.section-links,
 .compact-chapters {
   font-size: 15px;
   overflow-wrap: anywhere;
 }
 .chapters summary,
-.outline strong,
+.section-links strong,
 .chapters strong {
   display: block;
   margin: 18px 0 8px;
@@ -269,7 +269,7 @@ body:has(.projects-layout) {
   font-weight: 700;
 }
 .chapters a,
-.outline a,
+.section-links a,
 .saved a,
 .saved summary {
   display: block;
@@ -280,7 +280,7 @@ body:has(.projects-layout) {
   display: list-item;
 }
 .chapters [aria-current],
-.outline [aria-current] {
+.section-links [aria-current] {
   font-weight: 800;
   color: var(--accent);
   border-left: 2px solid;
@@ -326,7 +326,7 @@ body:has(.projects-layout) {
   color: white;
 }
 body:has([data-focus="true"])
-  :is(.rail, .outline, .compact-chapters, .contents) {
+  :is(.rail, .section-links, .compact-chapters, .contents-menu) {
   display: none;
 }
 @media (min-width: 1150px) {
@@ -343,7 +343,7 @@ body:has([data-focus="true"])
     max-width: none;
   }
   .rail,
-  .outline {
+  .section-links {
     display: block;
     position: sticky;
     top: calc(var(--header) + 25px);
@@ -352,19 +352,19 @@ body:has([data-focus="true"])
     align-self: start;
     padding: 12px;
   }
-  .outline {
+  .section-links {
     grid-column: 3;
   }
   .compact-chapters,
-  .reading-layout:not(.writing-layout) .contents {
+  .reading-layout:not(.writing-layout) .contents-menu {
     display: none;
   }
 }
 @media print {
   .rail,
-  .outline,
+  .section-links,
   .compact-chapters,
-  .contents,
+  .contents-menu,
   .codebox button,
   .anchor,
   .meter {
@@ -381,8 +381,46 @@ body:has([data-focus="true"])
     --paper: #000;
   }
 }
-.writing .prose hr{width:20%;margin:2em auto;border-color:var(--accent)}
-.writing .prose .pull{font-size:1.55em;text-align:center;color:var(--accent);background:none;border:0;border-block:1px solid var(--line)}
-.writing .dek{line-height:1.3}
-.writing .byline{color:var(--accent)}
-.writing h1{margin-top:.7em}
+.writing .prose hr {
+  width: 20%;
+  margin: 2em auto;
+  border-color: var(--accent);
+}
+.writing .prose .pull {
+  font-size: 1.55em;
+  text-align: center;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  border-block: 1px solid var(--line);
+}
+.writing .dek {
+  line-height: 1.3;
+}
+.writing .byline {
+  color: var(--accent);
+}
+.writing h1 {
+  margin-top: 0.7em;
+}
+.section-links {
+  border-left: 1px solid var(--line);
+}
+.reader .byline {
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+.reader-tools {
+  margin-bottom: 1.45em;
+}
+@media (max-width: 760px) {
+  .reader {
+    margin-top: 32px;
+  }
+  .reader-tools {
+    gap: 10px;
+  }
+  .reader .byline {
+    font-size: 12px;
+  }
+}

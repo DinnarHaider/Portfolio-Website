@@ -1,3 +1,4 @@
+import Link from "next/link";
 import "./journal.css";
 import { meta } from "@/lib/metadata";
 import Image from "next/image";
@@ -117,9 +118,9 @@ export default async function About() {
           <div className="info">
             <h2>From the study</h2>
             <p>Explore the projects, lessons and writing collected here.</p>
-            <a className="action" href="/writing">
+            <Link className="action" href="/writing">
               Browse writing →
-            </a>
+            </Link>
           </div>
         )}
         <small>02</small>

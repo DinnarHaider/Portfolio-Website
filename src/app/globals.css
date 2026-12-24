@@ -4,7 +4,7 @@
   --mono: "IBM Plex Mono", monospace;
   color-scheme: dark;
 }
-:is([data-theme="light"],[data-theme="sepia"]) {
+:is([data-theme="light"], [data-theme="sepia"]) {
   color-scheme: light;
 }
 :root {
@@ -16,7 +16,7 @@
   --header: clamp(80px, 10vh, 116px);
   --gutter: clamp(28px, 4vw, 112px);
 }
-:is([data-theme="light"],[data-theme="sepia"]) {
+:is([data-theme="light"], [data-theme="sepia"]) {
   --bg: #faf2df;
   --paper: #34251d;
   --line: #59381747;
@@ -314,7 +314,7 @@ nav a:is(:hover, [aria-current])::after {
   height: 1.15em;
 }
 .tools .menu,
-:is([data-theme="light"],[data-theme="sepia"]) .lucide-sun,
+:is([data-theme="light"], [data-theme="sepia"]) .lucide-sun,
 [data-theme="dark"] .lucide-moon {
   display: none;
 }
@@ -1110,6 +1110,22 @@ nav a {
     transform: translateY(22%) scale(2);
   }
 }
-body:is(:has(.writing-layout),:has([data-section=writing])){--bg:#fbf7ee;--paper:#2b1f1e;--accent:#862a37;--muted:#66504b}
-[data-theme=dark] body:is(:has(.writing-layout),:has([data-section=writing])){--bg:#211c1d;--paper:#f9eedc;--accent:#f5aa9e;--muted:#dac7ba}
-[data-theme=sepia] body:is(:has(.writing-layout),:has([data-section=writing])){--bg:#f2dfb9;--paper:#3f271a;--accent:#762235}
+body:is(:has(.writing-layout), :has([data-section="writing"])) {
+  --bg: #fbf7ee;
+  --paper: #2b1f1e;
+  --accent: #862a37;
+  --muted: #66504b;
+}
+[data-theme="dark"]
+  body:is(:has(.writing-layout), :has([data-section="writing"])) {
+  --bg: #211c1d;
+  --paper: #f9eedc;
+  --accent: #f5aa9e;
+  --muted: #dac7ba;
+}
+[data-theme="sepia"]
+  body:is(:has(.writing-layout), :has([data-section="writing"])) {
+  --bg: #f2dfb9;
+  --paper: #3f271a;
+  --accent: #762235;
+}
