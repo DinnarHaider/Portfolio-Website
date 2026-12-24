@@ -85,3 +85,14 @@ nav.open{display:grid;top:100%;width:100%;background:var(--bg);padding:1em 10vw 
 .index-art .figbar{top:calc(var(--header) + 210px + 7vw);justify-content:center}
 .index h1{font-size:clamp(52px,12vw,90px)}
 }
+.filters{display:flex;gap:12px;margin:1em 0;align-items:center}
+.filters input,select{background:var(--bg);color:var(--paper);padding:.55em 0;min-width:0}
+.filters input{flex:1}
+.filters select{max-width:42%}
+.row{display:flex;gap:1em;align-items:center;border-top:1px solid var(--line);padding:1.1em 0}
+.row h2{font-size:clamp(28px,2.4vw,56px);margin:.2em 0 .08em}
+.row small,.row p{color:var(--muted);font-size:.87em}
+.row img{width:clamp(60px,5vw,100px)}
+.row:last-child{border-bottom:1px solid var(--line)}
+.row svg{transition:transform .3s}
+.row:hover svg{transform:translate(2px,-2px)}
