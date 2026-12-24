@@ -22,3 +22,11 @@ body:has([data-focus=true]) .reader-tools{position:sticky;top:0;background:var(-
 .neighbors{border-top:1px solid var(--line);margin-top:5em;padding-top:1.5em}
 @media(max-width:600px){.prose{font-size:var(--size,19px)}}
 @media print{header,.reader-tools,.neighbors,.reader>.label,.skip{display:none}body{background:white;color:black;--paper:black;--muted:#444}.reader{margin:0;max-width:none}.prose{font-size:12pt}.prose pre{white-space:pre-wrap}}
+.writing h1,.writing .dek,.writing .byline{text-align:center}
+.writing .dek{font:italic 1.65em var(--serif);margin:auto}
+.writing .reader-tools{justify-content:center}
+.writing .prose>p:first-of-type:first-letter{float:left;font-size:3.7em;line-height:1;padding:.07em .09em 0 0;color:var(--accent)}
+.learn .prose h2{font:600 1.35em "Manrope Variable",sans-serif;letter-spacing:-.03em}
+.learn .note,.learn details{font:500 .9em/1.6 "Manrope Variable",sans-serif}
+.learn .note svg{max-height:280px}
+.prose :target{scroll-margin-top:calc(var(--header) + 25px)}

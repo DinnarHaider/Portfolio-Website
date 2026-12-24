@@ -5,7 +5,7 @@ import {gsap} from 'gsap'
 import {site} from '@/config/site'
 import {sculpture,type Tier} from './geometry'
 import {paper} from './material'
-type Props={index:number;drag:RefObject<{x:number;y:number}>;playing:boolean;onReady:(v:boolean)=>void;onFail:()=>void}
+type Props={index:number;drag:RefObject<{x:number;y:number;px:number;py:number}>;playing:boolean;onReady:(v:boolean)=>void;onFail:()=>void}
 function Model({index,drag,onReady,onFail,tier}:{tier:Tier}&Props){
  const mesh=useRef<Mesh>(null!)
  const geo=useMemo(()=>sculpture(tier),[tier])
@@ -13,22 +13,23 @@ function Model({index,drag,onReady,onFail,tier}:{tier:Tier}&Props){
  const gl=useThree(s=>s.gl)
  const size=useThree(s=>s.size)
  const clock=useRef(0)
+ useEffect(()=>()=>{geo.dispose();material.dispose()},[geo,material])
  useEffect(()=>{
  const el=gl.domElement
  el.addEventListener('webglcontextlost',onFail)
  return ()=>el.removeEventListener('webglcontextlost',onFail)
  },[gl,onFail])
  useEffect(()=>{
- const t=gsap.to(material.uniforms.weights.value,{x:+(index===0),y:+(index===1),z:+(index===2),w:+(index===3),duration:1.05,ease:"power3.inOut"})
+ const t=gsap.to(material.uniforms.weights.value,{x:+(index===0),y:+(index===1),z:+(index===2),w:+(index===3),duration:.9,ease:"power3.inOut"})
  return ()=>{t.kill()}
  },[index,material])
  useEffect(()=>{const id=requestAnimationFrame(()=>onReady(true));return ()=>{cancelAnimationFrame(id);onReady(false)}},[onReady])
- useFrame(({pointer,camera},dt)=>{
+ useFrame(({camera},dt)=>{
  const d=Math.min(.06,dt)
  clock.current+=d
  const r=mesh.current.rotation
- r.y=MathUtils.damp(r.y,drag.current.x+.14*pointer.x+.13*Math.sin(.34*clock.current),5,d)
- r.x=MathUtils.damp(r.x,drag.current.y-.12*pointer.y+.07*Math.sin(.46*clock.current),5,d)
+ r.y=MathUtils.damp(r.y,drag.current.x+.29*drag.current.px+.13*Math.sin(.34*clock.current),5,d)
+ r.x=MathUtils.damp(r.x,drag.current.y+.23*drag.current.py+.07*Math.sin(.46*clock.current),5,d)
  camera.position.z=11*Math.max(1,size.height/size.width)
  })
  return <mesh geometry={geo} material={material} ref={mesh} position={[0,.14,0]} frustumCulled={false}/>

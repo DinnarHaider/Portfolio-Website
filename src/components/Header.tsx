@@ -4,15 +4,25 @@ import {usePathname} from "next/navigation"
 import {Sun,Moon,Search,Menu,X,Box} from "lucide-react"
 import {useEffect,useState} from "react"
 import {sections,site} from "@/config/site"
+let capable:boolean|undefined
+let manual:string|undefined
+function supports3D(){
+ if(capable===undefined){
+ const gl=document.createElement("canvas").getContext("webgl2")
+ capable=!!gl
+ gl?.getExtension("WEBGL_lose_context")?.loseContext()
+ }
+ return capable
+}
 export function useEffects(){
  const [active,setActive]=useState(false)
  useEffect(()=>{
  const media=matchMedia("(prefers-reduced-motion: reduce)")
  function sync(){
- let choice
- try{choice=localStorage.getItem("effects")}catch{}
+ let choice=manual
+ try{choice=localStorage.getItem("effects")||manual}catch{}
  const net=(navigator as Navigator & {connection?:{saveData:boolean,effectiveType:string}}).connection
- setActive(choice?choice==="on":!media.matches && site.quality!=="still"&&!net?.saveData&&!net?.effectiveType.includes("2g"))
+ setActive((choice?choice==="on":!media.matches && site.quality!=="still"&&!net?.saveData&&!net?.effectiveType.includes("2g"))&&supports3D())
  }
  sync()
  media.addEventListener("change",sync)
@@ -37,7 +47,7 @@ export default function Header(){
  <div className="tools flex items-center">
  <Link href="/search" aria-label="Search" className="search" onClick={e=>{e.preventDefault();setOpen(false);window.dispatchEvent(new Event("lookup"))}}><Search/><kbd>⌘ K</kbd></Link>
  <button className="theme" aria-label="Switch theme" onClick={()=>{const root=document.documentElement;const mode=root.dataset.theme==="dark"?"light":"dark";root.dataset.theme=mode;try{localStorage.setItem("theme",mode)}catch{}}}><Sun/><Moon/></button>
- <button className="effects" aria-pressed={active} aria-label="3D effects" title={active?"Disable 3D":"Enable 3D"} onClick={()=>{try{localStorage.setItem("effects",active?"off":"on")}catch{}window.dispatchEvent(new Event("effects"))}}><Box/><span>3D {active?"On":"Off"}</span></button>
+ <button className="effects" aria-pressed={active} aria-label="3D effects" title={active?"Disable 3D":"Enable 3D"} onClick={()=>{manual=active?"off":"on";capable=undefined;try{localStorage.setItem("effects",manual)}catch{}window.dispatchEvent(new Event("effects"))}}><Box/><span>3D {active?"On":"Off"}</span></button>
  <button className="menu" aria-expanded={open} aria-controls="primary" aria-label="Menu" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button></div>
  </header>
 }
