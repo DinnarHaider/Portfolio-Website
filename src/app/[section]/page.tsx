@@ -1,3 +1,4 @@
+import {meta} from "@/lib/metadata"
 import {notFound} from "next/navigation"
 import {sections,site} from "@/config/site"
 import {collections,type Collection} from "@/lib/schema"
@@ -10,7 +11,7 @@ export const dynamicParams=false
 type Props={params:Promise<{section:Collection}>}
 export async function generateMetadata({params}:Props){
  const {section}=await params
- return {title:section[0].toUpperCase()+section.slice(1)}
+ return meta("/"+section,section[0].toUpperCase()+section.slice(1),({projects:"Project archive",writing:"Writing and publications",learn:"Lessons and collections"})[section]+" by "+site.name)
 }
 export default async function Index({params}:Props){
  const {section}=await params

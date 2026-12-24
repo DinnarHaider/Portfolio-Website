@@ -1,7 +1,8 @@
+import {meta} from "@/lib/metadata"
 import Image from "next/image"
 import {ArrowUpRight} from "lucide-react"
 import {site} from "@/config/site"
-export const metadata={title:"About"}
+export const metadata=meta("/about","About","About "+site.name+" and where to follow along.")
 export default function About(){
  const info=[["Biography",site.biography],["Education",site.education],["Interests",site.interests],["Currently",site.now],["Philosophy",site.philosophy]]
  return <section className="index">

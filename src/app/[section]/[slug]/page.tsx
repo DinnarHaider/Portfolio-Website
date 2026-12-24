@@ -1,5 +1,7 @@
+import {meta,jsonLd} from "@/lib/metadata"
 import 'katex/dist/katex.min.css'
 import './reader.css'
+import {site} from "@/config/site"
 import Link from "next/link"
 import Image from "next/image"
 import {notFound} from "next/navigation"
@@ -22,7 +24,7 @@ async function resolveEntry({params}:Props){
 }
 export async function generateMetadata(props:Props){
  const {e}=await resolveEntry(props)
- return {title:e.title,description:e.description||e.subtitle}
+ return meta(e.href,e.title,e.description||e.subtitle||e.title,true)
 }
 export default async function Detail(props:Props){
  const {list,e}=await resolveEntry(props)
@@ -32,12 +34,13 @@ export default async function Detail(props:Props){
  const related=list.filter(v=>v!==e&&(e.related.includes(v.slug)||v.tags.some(t=>e.tags.includes(t))||e.kind==="subject"&&v.subject===e.title))
  const meta=[e.fixture?"Placeholder":null,e.year,e.status,e.category,e.date,e.updated&&"Updated "+e.updated,e.difficulty,e.minutes&&e.minutes+" min read",...e.technologies,...e.tags].filter(Boolean)
  return <article className={"reader "+e.section}>
+ {!e.fixture&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd({"@type":"Article",headline:e.title,datePublished:e.date,dateModified:e.updated,author:{"@type":"Person",name:site.name}})}}/>}
  <Link href={"/"+e.section} className="label">← {e.section}</Link>
  <h1>{e.title}</h1>
  <div className="dek">{e.subtitle||e.description}</div>
  <p className="byline">{meta.join("  ·  ")}</p>
  <Controls title={e.title}/>
- {e.cover&&<Image src={e.cover} alt="" width="1400" height="800" sizes="(max-width:800px) 90vw, 760px" className="cover"/>}
+ {e.cover&&<Image loading="eager" src={e.cover} alt="" width="1400" height="800" sizes="(max-width:800px) 90vw, 760px" className="cover"/>}
  <div className="prose">
  {e.subject&&<p>{[e.subject,e.course,e.chapter].filter(Boolean).join(" / ")}</p>}
  {!!e.prerequisites.length&&<p>Prerequisites — {e.prerequisites.join(", ")}</p>}
