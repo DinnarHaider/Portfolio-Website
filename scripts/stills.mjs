@@ -6,6 +6,7 @@ const browser=await chromium.launch({channel:"chrome",args:["--enable-unsafe-swi
 try{
 const page=await browser.newPage()
 page.on("console",m=>console.log(m.text().slice(0,400)))
+await page.evaluate(async url=>{const font=new FontFace("Noto Nastaliq Urdu","url("+url+")");document.fonts.add(await font.load())},"data:font/woff2;base64,"+(await import("node:fs")).readFileSync("node_modules/@fontsource/noto-nastaliq-urdu/files/noto-nastaliq-urdu-arabic-400-normal.woff2").toString("base64"))
 await page.addScriptTag({content:js.outputFiles[0].text})
 await page.evaluate(()=>{window.capture=window.study.setup()})
 for(const job of process.argv.slice(2)){

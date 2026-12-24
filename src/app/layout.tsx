@@ -1,3 +1,4 @@
+import "@fontsource/noto-nastaliq-urdu/arabic-400.css";
 import { meta, jsonLd } from "@/lib/metadata";
 import { SearchDialog } from "@/components/Search";
 import "@fontsource-variable/newsreader/wght.css";

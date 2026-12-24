@@ -44,7 +44,7 @@ export function garden(s:Studio){
  for(let n=0;n<3;n++)branch(256+n*34,770,128+r()*43,r()*.5-.25,17,9)
  }))
  mat.transparent=true;mat.depthWrite=false
- trees.push(s.plane(g,mat,i*2.16-.15,1.45,-5.2,3.8,6.7))
+ trees.push(s.plane(g,mat,i*3.16-.15,1.26,-5.2,3.55,6.6))
  }
  const cloud=basic(texture(768,256,c=>{
  for(let j=0;j<260;j++){
