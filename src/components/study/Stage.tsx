@@ -6,6 +6,7 @@ import {
   useCallback,
   useEffect,
   type ReactNode,
+  type CSSProperties,
 } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -41,6 +42,27 @@ const objects = [
   "About me",
   "Learn",
 ];
+// Position the links on the server too. Scale the baked projection just as
+// object-fit: cover scales each source, before the first browser effect.
+const fallbackPositions = objects.map((_, i) => {
+  const style: Record<string, string> = {};
+  for (const [key, frame] of Object.entries(frames)) {
+    const [x, y] = frame.pins[i];
+    style["--" + key + "-x"] =
+      "calc(50% + " +
+      (x - 0.5) +
+      " * max(100%, " +
+      frame.aspect * 100 +
+      "cqh))";
+    style["--" + key + "-y"] =
+      "calc(50% + " +
+      (y - 0.5) +
+      " * max(100%, " +
+      100 / frame.aspect +
+      "cqw))";
+  }
+  return style as CSSProperties;
+});
 class Guard extends Component<{ children: ReactNode; fail: () => void }> {
   state = { failed: false };
   static getDerivedStateFromError() {
@@ -281,6 +303,7 @@ export default function Stage() {
             {objects.map((label, i) => {
               const attrs = {
                 className: "pin pin" + i,
+                style: fallbackPositions[i],
                 "aria-label": label,
                 onPointerEnter: () => {
                   highlight(i);

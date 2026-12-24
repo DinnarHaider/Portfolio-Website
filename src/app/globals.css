@@ -382,7 +382,12 @@ body:has(.stage[data-home="true"]:not([hidden])) {
       #08090930
     );
 }
+.pins {
+  container-type: size;
+}
 .pin {
+  left: var(--wide-x);
+  top: var(--wide-y);
   position: absolute;
   pointer-events: auto;
   transform: translate(-50%, -50%);
@@ -857,5 +862,18 @@ header :is(.tools, nav, .brand) {
   }
   .index[data-section="projects"] .row h2 {
     font-size: 1.04em;
+  }
+}
+
+@media (max-aspect-ratio: 105/100) {
+  .pin {
+    left: var(--square-x);
+    top: var(--square-y);
+  }
+}
+@media (max-aspect-ratio: 69/100) {
+  .pin {
+    left: var(--phone-x);
+    top: var(--phone-y);
   }
 }
