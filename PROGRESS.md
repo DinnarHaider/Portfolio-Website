@@ -80,3 +80,11 @@ The camera uses the same cubic easing and poses, integrated in the single worker
 ## GPU and memory
 
 Bound the moving page blocks and covers to instance buffers. Simplified tube and terrain subdivisions on constrained tiers, kept the outlines and materials, reduced the atlas size and kept high detail on printed spines. Reused pin projection buffers, cached stable light values and requested parallel shader compilation when available. In a preliminary development run the rainy frame fell from 393 draws and 242,258 triangles to 341 draws and 170,502 triangles. The About panel stayed still. Three repeated cycles used one renderer and one context. The still-image request count remained at one, down from 24 in the baseline development run.
+
+## Verified performance changes
+
+The full method and both production runs are in [PERFORMANCE.md](PERFORMANCE.md). Largest startup task fell from 20,966 to 201 ms in development and from 15,427 to 165–177 ms in production. Active render submissions measured 30.77 FPS in development and 23.41–31.86 FPS in production. Auto used a 967 px drawing buffer on this laptop. Neither sustained 30 FPS nor 60 FPS was demonstrated. Active renderer CPU rose. Development LCP regressed in the measured run. The picture and links remain available during the 18–20 second initialization.
+
+Each build completed three cycles of the four lighting changes and destinations. One renderer, one WebGL context and stable page listener counts were recorded. About and the resting home scene submitted zero frames in the respective sample windows. The lesson reader also submitted zero room frames. No unbounded leak was confirmed. The development heap still showed modest growth across cycles.
+
+Lint, typecheck, all 21 unit tests, all 11 browser tests, Prettier and a production build passed. Reviewed 320, 768 and 1920 px layouts in both themes. All 82 stills were regenerated to an isolated directory, both coordinate files matched and the existing artwork was retained. This work is local to perf/study-runtime. No push or deployment.
