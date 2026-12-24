@@ -32,17 +32,12 @@ export default function Archive({
   function row(e: Result) {
     const i = rows.indexOf(e);
     return (
-      <Link
-        key={e.href}
-        href={e.href}
-        className="row"
-
-      >
+      <Link key={e.href} href={e.href} className="row">
         {section === "projects" && (e.thumbnail || e.fixture) && (
           <Image
             width={84}
             height={84}
-            src={e.thumbnail || "/study/focus" + [5,6,2][i%3] + ".webp"}
+            src={e.thumbnail || "/study/focus" + [5, 6, 2][i % 3] + ".webp"}
             alt=""
           />
         )}

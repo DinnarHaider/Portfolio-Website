@@ -36,11 +36,11 @@ export default async function Index({ params }: Props) {
     }),
   );
   return (
-    <section className="index">
+    <section className="index" data-section={section}>
       <div className="label">
         <i />0{sections.indexOf(section) + 1} /{" "}
         {section === "projects"
-          ? "Portfolio"
+          ? "Workspace"
           : section === "learn"
             ? "Library"
             : "Journal"}

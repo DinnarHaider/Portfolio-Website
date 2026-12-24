@@ -16,7 +16,7 @@ export default function About() {
     ["Philosophy", site.philosophy],
   ];
   return (
-    <section className="index">
+    <section className="index journal">
       <div className="label">
         <i />
         Personal journal
@@ -34,10 +34,7 @@ export default function About() {
           className="mb-6"
         />
       )}
-      <p>
-        {site.intro ||
-          "You can find my writing on Substack."}
-      </p>
+      <p>{site.intro || "You can find my writing on Substack."}</p>
       {info.map(
         ([title, value]) =>
           value && (

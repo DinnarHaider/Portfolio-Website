@@ -9,13 +9,16 @@ test("navigation, browser history, theme and reduced motion", async ({
   ).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator("canvas")).toHaveCount(0);
   await page.locator(".period summary").click();
-  await page.getByRole("button",{name:"Midnight"}).click();
-  await page.reload()
-  await expect(page.locator(".period summary")).toHaveText("Midnight")
-  await expect(page.locator(".stage img")).toHaveAttribute("src","/study/wide3.webp");
-  await page.locator(".pin0").focus()
-  await page.keyboard.press("Enter")
-  await expect(page).toHaveURL("/about")
+  await page.getByRole("button", { name: "Midnight" }).click();
+  await page.reload();
+  await expect(page.locator(".period summary")).toHaveText("Midnight");
+  await expect(page.locator(".stage img")).toHaveAttribute(
+    "src",
+    "/study/wide3.webp",
+  );
+  await page.locator(".pin0").focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/about");
   await page.getByLabel("Switch theme").click();
   for (const name of ["About", "Projects", "Learn", "Writing"]) {
     await page
@@ -143,12 +146,18 @@ test("WebGL disabled still provides art and controls", async ({
   });
   const page = await browser.newPage({ reducedMotion: "no-preference" });
   await page.goto("http://127.0.0.1:3100/");
-  await page.locator(".period summary").click()
-  await page.getByRole("button",{name:"Morning"}).click()
-  await expect(page.locator(".stage img")).toHaveAttribute("src","/study/wide1.webp")
-  await page.locator(".pin3").click()
-  await expect(page).toHaveURL("/writing")
-  await expect(page.getByRole("link",{name:"Substack"})).toHaveAttribute("href","https://substack.com/@dinnarhaider")
+  await page.locator(".period summary").click();
+  await page.getByRole("button", { name: "Morning" }).click();
+  await expect(page.locator(".stage img")).toHaveAttribute(
+    "src",
+    "/study/wide1.webp",
+  );
+  await page.locator(".pin3").click();
+  await expect(page).toHaveURL("/writing");
+  await expect(page.getByRole("link", { name: "Substack" })).toHaveAttribute(
+    "href",
+    "https://substack.com/@dinnarhaider",
+  );
   await expect(page.locator("canvas")).toHaveCount(0);
   await browser.close();
 });
@@ -156,24 +165,27 @@ test("one live canvas across routes and context loss recovery", async ({
   page,
 }) => {
   test.setTimeout(150000);
-  await page.setViewportSize({width:980,height:680})
+  await page.setViewportSize({ width: 980, height: 680 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  await page.waitForLoadState("networkidle")
-  const effects=page.getByLabel("3D effects")
-  if(await effects.getAttribute("aria-pressed")==="false")await effects.click()
-  await expect(page.locator(".stage")).toHaveAttribute("data-ready","true",{timeout:40000})
-  const canvas=await page.locator("canvas").elementHandle()
-  const lamp=page.getByLabel("Desk lamp")
-  await lamp.click()
-  await expect(lamp).toHaveAttribute("aria-pressed","false")
-  await page.locator(".pin1").click()
-  await expect(page).toHaveURL("/projects")
-  await page.locator(".index .row").first().click()
-  await expect(page).toHaveURL("/projects/project-01")
-  await expect(page.locator(".stage")).toBeHidden()
-  await page.getByLabel("Return to room").click()
-  await expect(page).toHaveURL("/")
+  await page.waitForLoadState("networkidle");
+  const effects = page.getByLabel("3D effects");
+  if ((await effects.getAttribute("aria-pressed")) === "false")
+    await effects.click();
+  await expect(page.locator(".stage")).toHaveAttribute("data-ready", "true", {
+    timeout: 40000,
+  });
+  const canvas = await page.locator("canvas").elementHandle();
+  const lamp = page.getByLabel("Desk lamp");
+  await lamp.click();
+  await expect(lamp).toHaveAttribute("aria-pressed", "false");
+  await page.locator(".pin1").click();
+  await expect(page).toHaveURL("/projects");
+  await page.locator(".index .row").first().click();
+  await expect(page).toHaveURL("/projects/project-01");
+  await expect(page.locator(".stage")).toBeHidden();
+  await page.getByLabel("Return to room").click();
+  await expect(page).toHaveURL("/");
   expect(
     await canvas?.evaluate((el) => el === document.querySelector("canvas")),
   ).toBe(true);
@@ -187,34 +199,42 @@ test("one live canvas across routes and context loss recovery", async ({
     );
   await expect(page.getByLabel("Retry 3D")).toBeVisible();
   await expect(page.locator(".still")).toHaveCSS("opacity", "1");
- await expect(page.locator("canvas")).toHaveCount(0)
- await page.getByLabel("Retry 3D").click()
- await expect(page.locator(".stage")).toHaveAttribute("data-ready","true",{timeout:40000})
+  await expect(page.locator("canvas")).toHaveCount(0);
+  await page.getByLabel("Retry 3D").click();
+  await expect(page.locator(".stage")).toHaveAttribute("data-ready", "true", {
+    timeout: 40000,
+  });
 });
 
-test("room objects at phone, tablet and desktop sizes",async ({page})=>{
-  await page.goto("/")
-  for(const [width,height] of [[320,710],[390,844],[768,1024],[1024,768],[1920,1080]]){
-   await page.setViewportSize({width,height})
-   for(const i of [0,1,2,3]){
-    await page.locator(".pin"+i).click({trial:true})
-   }
+test("room objects at phone, tablet and desktop sizes", async ({ page }) => {
+  await page.goto("/");
+  for (const [width, height] of [
+    [320, 710],
+    [390, 844],
+    [768, 1024],
+    [1024, 768],
+    [1920, 1080],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const i of [0, 1, 2, 3]) {
+      await page.locator(".pin" + i).click({ trial: true });
+    }
   }
-  await page.setViewportSize({width:390,height:844})
-  for(const [i,slug] of ["about","projects","learn","writing"].entries()){
-   await page.locator(".pin"+i).click()
-   await expect(page).toHaveURL("/"+slug)
-   await expect(page.locator(".index h1")).toBeInViewport()
-   await page.getByLabel("Return to room").click()
-   await expect(page).toHaveURL("/")
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [i, slug] of ["about", "projects", "learn", "writing"].entries()) {
+    await page.locator(".pin" + i).click();
+    await expect(page).toHaveURL("/" + slug);
+    await expect(page.locator(".index h1")).toBeInViewport();
+    await page.getByLabel("Return to room").click();
+    await expect(page).toHaveURL("/");
   }
-})
-test("clock, period menu, dismissal and focus",async ({page})=>{
- await page.goto("/")
- await page.locator(".pin7").press("Enter")
- await expect(page.getByRole("status")).toContainText(/Pakistan · \d\d:\d\d/)
- await page.locator(".period summary").click()
- await page.keyboard.press("Escape")
- await expect(page.locator(".period summary")).toBeFocused()
- await expect(page.locator(".period button").first()).toBeHidden()
-})
+});
+test("clock, period menu, dismissal and focus", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".pin7").press("Enter");
+  await expect(page.getByRole("status")).toContainText(/Pakistan · \d\d:\d\d/);
+  await page.locator(".period summary").click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".period summary")).toBeFocused();
+  await expect(page.locator(".period button").first()).toBeHidden();
+});
