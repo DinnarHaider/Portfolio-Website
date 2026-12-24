@@ -1,6 +1,6 @@
 # Portfolio-Website
 
-Dinnar Haider’s personal website. The four destinations are About, Projects, Learn and Writing. The home screen is an illustrated index. All profile fields beyond the name and Substack link are optional.
+Dinnar Haider’s personal website. The four destinations are About, Projects, Learn and Writing. The Digital Study opens on a rainy evening in a fictional, Pakistan-inspired study. All profile fields beyond the name and Substack link are optional.
 
 ## Run locally
 
@@ -17,9 +17,9 @@ Open [the local preview](http://127.0.0.1:3100). Development includes visibly ma
 
 - Next.js App Router serves server-rendered content, static section and entry routes and a generated search index. The RSS, sitemap and social card handlers run on the server.
 - src/config/site.ts holds profile and presentation defaults. src/lib validates trusted Markdown and MDX with Zod, reads published entries and merges optional publication metadata.
-- src/components/art owns the persistent React Three Fiber stage. GSAP handles shape weights. Motion handles short route entrances. Tailwind and scoped CSS set the interface and reading styles.
+- src/components/study owns the persistent React Three Fiber room. GSAP moves the perspective camera and the journal and typewriter mechanisms. Motion handles short route entrances. Tailwind and scoped CSS set the interface and reading styles.
 - content holds the permanent archive and draft templates. fixtures is for development. The reading system in src/components/content maps MDX tags to server components and small interactive islands.
-- The magnifier or Ctrl/Cmd+K opens search. Use the arrow keys and Enter to follow a result. Escape exits search or focus mode. Drag the sculpture or focus it and use the horizontal arrows. The cube switches 3D on or off.
+- The magnifier or Ctrl/Cmd+K opens search. Use the arrow keys and Enter to follow a result. Escape exits search or focus mode. Use the linked objects or the header to enter sections. The lower-left time control changes the room lighting. Play and pause control the live scene. The sun or moon on the inside pages switches reading themes.
 
 ## Verification
 
@@ -40,6 +40,6 @@ Run `npx lighthouse http://127.0.0.1:3101/ --chrome-flags="--headless=new"` agai
 
 - [Content and drafts](CONTENT_GUIDE.md)
 - [Visual direction and assets](DESIGN.md)
-- [Sculpture rendering](3D_GUIDE.md)
+- [Room rendering and fallback images](3D_GUIDE.md)
 - [Production and rollback](DEPLOYMENT.md)
 - [Verification record](PROGRESS.md)

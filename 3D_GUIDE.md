@@ -1,28 +1,33 @@
-# Sculpture system
+# The Digital Study renderer
 
-## Rendering path
+## How a visit works
 
-The server lays out real text, links and a transparent image. Header.tsx reads motion, data-saving and stored preferences, then checks WebGL 2 availability. Stage.tsx sits in the root layout and owns the current study, input, intersection observer and fallback. Scene.tsx is lazy and keeps the same canvas across section changes. It pauses while offscreen and on detail routes. Browsers suspend animation frames in background tabs.
+The root layout keeps Stage mounted. The server sends a responsive picture, a heading and real links. On the home page the four points of light lead to the journal, laptop, mathematics book and typewriter. The picture frame and wire model provide secondary ways into About and Learn. The lamp switches off, the globe spins, the cup sends up steam and the clock reveals Pakistan time. Keyboard focus reveals the same labels as pointer hover.
 
-The index of each study matches the order of sections in src/config/site.ts. The previous and next controls select artwork independently of navigation. Project focus and hover request a different study through the study event. Drag capture and the left and right arrow keys set rotation targets. A damped transform limits abrupt changes. Vertical touch scrolling remains native. The perspective camera backs away for narrow containers.
+The pathname selects the camera. Direct links and history navigation therefore work without a separate router for the room. Scene loads React Three Fiber after the room enters the viewport. It shares one canvas across section visits. Articles and lessons hide the room and set the frame loop to never. The inline lesson viewer in Diagram.tsx has independent Drei controls and supports a local GLB.
 
-## Geometry, material and timeline
+## Changing the study
 
-geometry.ts samples a closed parametric curve, constructs a local frame, twists an ellipse and repeats a six-point crest profile. All four shapes use compatible indices. Ambient shading estimates occlusion from nearby parts of each curve. The vertex shader blends positions, normals and occlusion through four weights. GSAP tweens those weights over 0.9 seconds and cancels the previous tween on interruption.
+Files below are in src/components/study.
 
-material.ts defines a double-sided paper shader. Adjust the angled key, side fill and rim terms in the fragment program. Color is calculated in linear space before display conversion. Grain breaks up smooth highlights. There are no texture downloads, HDR maps or postprocessing passes.
+| Area | Files and behavior |
+| --- | --- |
+| Scene assembly | room.ts creates the study and updates the clock, page, cursor, tea, mechanism and plants. The desk group defines a common surface for its props. |
+| Construction | furniture.ts, textile.ts, library.ts and walls.ts build the room, rug, chair, books, architectural details and prints. |
+| Props | paper.ts makes the illustrated folios and curling page. machines.ts builds the laptop and typewriter. details.ts places the cup, stationery and frame. |
+| Surfaces | studio.ts makes deterministic canvas textures, shared materials, contact shadows and local instance batches. batch.ts merges compatible opaque geometry in world space. Keep moving pivots out of the merge. |
+| Atmosphere | outside.ts, weather.ts and life.ts handle the mountain skyline, distant foliage, clouds, window droplets, rain, light shafts, motes and a falling leaf. lighting.ts mixes the four palettes in linear color space and adjusts actual lights, shadows and lamp power. |
+| Direction | camera.ts defines positions, look targets, vertical field of view and off-axis projection. The journal is view 1, then Projects, Learn and Writing. Views 5 and 6 capture the desk and shelves. Stage.tsx places DOM links using projected points. |
+| Runtime | Scene.tsx runs the GSAP camera timeline, frame budget, lighting interpolation, highlights and resource cleanup. Each transition starts from the current pose so it can be interrupted. |
 
-To change a study, edit its path and frame in geometry.ts, preserving the same vertex ordering across all four. Check the loop seam, grazing angles, drag limits and intermediate shapes. Run `node scripts/render.mjs` with Chrome installed. The script loads local Three.js in Playwright, renders transparent 1800px WebPs and makes 640, 800 and 1080px variants using Sharp. Use `node scripts/render.mjs --resize` to resize existing originals. Check public/art and compare live and still framing before committing.
+## Regenerating art
+
+Run `node scripts/stills.mjs` from the package root with Chrome installed. This bundles the same TypeScript scene through esbuild and renders it in Playwright using WebGL. The script reads the configured calligraphy and optional local portrait. It writes the three home sizes for each time, both section orientations for each time, six detail renders and the projected coordinates in pins.json. Commit both the images and the coordinates when the art changes. The clock in a still records the time of capture.
+
+For a single framing test, create reviews/study and run `node scripts/stills.mjs reviews/study/check:1440:900:2:3:1`. The fields are output stem, width, height, lighting index, camera index and optional layout flag. The example frames Learn in golden light beside the section panel. Omit the layout flag for a centered detail. Lighting indices run from 0 through 3 in the order rainy evening, morning, golden hour and midnight.
 
 ## Performance and recovery
 
-| Tier | Leaves | Segments per ring | Behavior |
-| --- | ---: | ---: | --- |
-| High | 288 | 88 | Continuous, DPR up to 2 |
-| Medium | 240 | 64 | Continuous, DPR up to 2 |
-| Low | 180 | 40 | On demand, DPR 1 |
-| Still | — | — | Responsive WebP and working figure controls |
+The quality field in src/config/site.ts accepts auto, high, medium, low and still. High and medium cap the pixel ratio at 1.65 and 1.18. Slow frames lower it further. Low requests updates at 20 Hz with smaller sun shadows. Software WebGL starts with the stills and can opt into on-demand rendering. On that path the camera goes directly to the selected pose. In a live accelerated view the camera eases over 1.17 seconds. Images and conventional links stay available when WebGL is unavailable. A lost context offers retry. Pause unloads the scene.
 
-Set quality in site.ts to auto, high, medium, low or still. Auto uses renderer and logical processor hints. Known software renderers wait for interaction before loading the scene. Continuous modes measure windows of 55 frames and lower pixel ratio after slow windows. The geometry is drawn by one mesh. Use the cube to release the scene. WebGL initialization or context loss leaves the artwork visible and provides retry on renderer error. Clear the effects preference in browser storage to retest OS defaults.
-
-The lesson viewer is independent. Diagram.tsx uses Drei controls, a demand loop and an optional local GLB. Keep models centered, scale to roughly two units, simplify meshes and compress textures before adding files to public. Provide a meaningful alt description and an equivalent explanation in the text.
+Stored preferences use study-time for the room, effects for the motion override and theme for the reader. With no explicit override the OS reduced motion setting, data saver and slow connections keep the image path. Clear those keys to retest defaults.
