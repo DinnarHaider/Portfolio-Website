@@ -187,6 +187,13 @@ test("one live canvas across routes and context loss recovery", async ({
   await page.goto("/");
   const worker = await starting;
   await worker.evaluate(() => {
+    const draw = WebGL2RenderingContext.prototype.drawElements;
+    let calls = 0;
+    WebGL2RenderingContext.prototype.drawElements = function (...args) {
+      calls++;
+      return draw.apply(this, args);
+    };
+    Object.assign(self, { drawCount: () => calls });
     self.addEventListener("message", (event: MessageEvent) => {
       if (event.data.kind === "start") {
         const canvas: OffscreenCanvas = event.data.canvas;
@@ -213,6 +220,15 @@ test("one live canvas across routes and context loss recovery", async ({
   await expect(lamp).toHaveAttribute("aria-pressed", "false");
   await page.locator(".pin1").click();
   await expect(page).toHaveURL("/projects");
+  await expect(page.locator(".stage")).toBeHidden();
+  const count = () =>
+    worker.evaluate(() =>
+      (self as typeof self & { drawCount: () => number }).drawCount(),
+    );
+  const settled = await count();
+  expect(settled).toBeGreaterThan(0);
+  await page.waitForTimeout(800);
+  expect(await count()).toBe(settled);
   await page.locator(".index .row").first().click();
   await expect(page).toHaveURL("/projects/project-01");
   await expect(page.locator(".stage")).toBeHidden();

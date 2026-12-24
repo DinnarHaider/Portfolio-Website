@@ -55,3 +55,31 @@ it.each(["lesson", "project", "article", "subject"])(
     expect(parseEntry("test.mdx", file, "learn").draft).toBe(true);
   },
 );
+
+it("preserves editorial metadata in archive projections", () => {
+  const sample = parseEntry(
+    "example.mdx",
+    `---
+title: Example
+technologies: [SVG]
+status: Concept
+selected: true
+accent: "#cc8855"
+canonical: https://example.org/story
+---
+`,
+    "projects",
+  );
+  expect(toResult(sample)).toMatchObject({
+    technologies: ["SVG"],
+    status: "Concept",
+    selected: true,
+    accent: "#cc8855",
+  });
+  expect(schema.safeParse({ title: "x", accent: "var(--bad)" }).success).toBe(
+    false,
+  );
+  expect(
+    schema.safeParse({ title: "x", canonical: "javascript:alert(1)" }).success,
+  ).toBe(false);
+});

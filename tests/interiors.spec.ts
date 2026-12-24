@@ -1,0 +1,87 @@
+import { test, expect } from "@playwright/test";
+
+test("direct projects bypass the study and combine filters", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const requests: string[] = [];
+  page.on("request", (req) => {
+    if (req.url().includes("/study/")) requests.push(req.url());
+  });
+  await page.goto("/projects");
+  await page.getByLabel("Technology").selectOption("Python");
+  await expect(page.locator(".gallery h2")).toHaveText("Spatial partitions");
+  await page.getByLabel("Year").selectOption("2026");
+  await expect(page.getByText(/No matches/)).toBeVisible();
+  await page.getByLabel("Year").selectOption("");
+  await page.getByLabel("Technology").selectOption("");
+  await page.getByLabel("Category").selectOption("Graphics");
+  await expect(page.locator(".gallery h2")).toHaveCount(2);
+  await page.getByRole("searchbox").fill("curves");
+  await page.locator(".gallery a.row").click();
+  await expect(page).toHaveURL("/projects/project-01");
+  await page.getByRole("slider").press("ArrowRight");
+  await expect(page.getByText("13", { exact: true })).toBeVisible();
+  expect(requests).toEqual([]);
+  expect(page.workers()).toHaveLength(0);
+});
+test("essay saves, sepia, reading position, sharing and long text", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/writing/article-01");
+  await page.getByText("Sepia", { exact: true }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByLabel("Copy link").click();
+  await expect(page.getByText("Link copied")).toBeVisible();
+  await page.evaluate(() => scrollTo(0, 1000));
+  await page.waitForTimeout(450);
+  await page.goto("/writing");
+  await page.locator(".saved summary").click();
+  await page.locator(".saved a").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "sepia");
+  await page.getByRole("button", { name: /Resume at/ }).click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(600);
+  await page.evaluate(() => {
+    const prose = document.querySelector(".prose")!;
+    const p = prose.querySelector("p")!;
+    for (let i = 0; i < 160; i++) prose.appendChild(p.cloneNode(true));
+  });
+  expect(
+    await page
+      .locator(".prose")
+      .evaluate((e) => e.textContent!.split(/\s+/).length),
+  ).toBeGreaterThan(5000);
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect
+    .poll(() =>
+      page
+        .locator(".meter")
+        .evaluate((e) => e.getBoundingClientRect().width / innerWidth),
+    )
+    .toBeGreaterThan(0.99);
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".reader-tools")).toBeHidden();
+});
+test("chapter navigation, code, graph and algorithm controls", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/learn/lesson-01");
+  await page.getByText("Copy code").click();
+  await expect(page.getByText("Copied", { exact: true })).toBeVisible();
+  await page.locator(".rail summary").click();
+  await expect(page.locator(".rail a").first()).toBeHidden();
+  await page.locator(".rail summary").click();
+  await page.locator(".rail a").nth(1).click();
+  await expect(page).toHaveURL("/learn/lesson-02");
+  await page.goto("/learn/lesson-05");
+  await page.getByRole("slider").press("ArrowRight");
+  await expect(page.getByText("y = 1.1x²")).toBeVisible();
+  await page.goto("/learn/lesson-04");
+  await page.getByText("Next step").click();
+  await page.getByText("Next step").click();
+  await expect(page.getByText(/Found 9/)).toBeVisible();
+});
