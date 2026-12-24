@@ -2,7 +2,11 @@ import * as T from "three";
 import { group, Studio, texture, surface } from "./studio";
 import { illustration, starChart } from "./walls";
 import { stack } from "./library";
-export function details(s: Studio, top: T.Group, portrait?: HTMLImageElement) {
+export function details(
+  s: Studio,
+  top: T.Group,
+  portrait?: HTMLImageElement | ImageBitmap,
+) {
   const frame = group(top, -1.295, 0.09, -0.754, 0.12);
   frame.rotation.x = -0.22;
   illustration(s, frame, 0, 0.279, 0, 0.422, 0.514, (c) => {

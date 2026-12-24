@@ -1181,3 +1181,19 @@ nav a {
     display: none;
   }
 }
+.graphics {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.65em 0.9em;
+  border-top: 1px solid #f1d18f44;
+  font-size: 0.9em;
+}
+.graphics select {
+  cursor: pointer;
+  color: #ffdf9a;
+  background: #0c211e;
+  padding: 0.48em;
+  border: 1px solid #f1d18f66;
+  border-radius: 6px;
+}

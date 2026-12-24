@@ -27,10 +27,10 @@ import {
   Mouse,
   RotateCcw,
 } from "lucide-react";
-import { sections } from "@/config/site";
-import { useEffects, softwareRenderer } from "../Header";
+import { sections, site } from "@/config/site";
+import { useEffects } from "../Header";
 import frames from "./pins.json";
-import type { Input } from "./Scene";
+import { qualities, type Quality, type Input } from "./protocol";
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
 const skies = ["Rainy evening", "Morning", "Golden hour", "Midnight"];
 const icons = [CloudRain, Sunrise, Sunset, MoonStar];
@@ -135,6 +135,13 @@ function Time({ mode, set }: { mode: number; set: (m: number) => void }) {
 }
 export default function Stage() {
   const path = usePathname();
+  const [quality, setQuality] = useState<Quality>(
+    site.quality === "still"
+      ? "auto"
+      : site.quality === "medium"
+        ? "balanced"
+        : site.quality,
+  );
   const [detail, inspect] = useState(0);
   const [selected, select] = useState(0);
   const [played, play] = useState(false);
@@ -185,6 +192,9 @@ export default function Stage() {
     function sync() {
       expand(!!document.fullscreenElement);
       try {
+        const savedQuality = localStorage.getItem("study-quality");
+        const choice = qualities.find((q) => q === savedQuality);
+        if (choice) setQuality(choice);
         const saved = Number(localStorage.getItem("study-time"));
         if (skies[saved]) setMode(saved);
       } catch {}
@@ -252,16 +262,16 @@ export default function Stage() {
     return () => document.removeEventListener("keydown", key);
   }, [detail]);
   useEffect(() => {
-    if (!live || detail < 8) return;
+    if (!live || !ready || detail < 8) return;
     const timer = setTimeout(() => {
       if (detail === 9) strike((n) => n + 1);
       else play(true);
     }, 1100);
     return () => clearTimeout(timer);
-  }, [detail, live]);
+  }, [detail, live, ready]);
   function highlight(i: number) {
     input.current.hover = i;
-    if (softwareRenderer) window.dispatchEvent(new Event("study-input"));
+    window.dispatchEvent(new Event("study-input"));
   }
   function interact(i: number) {
     highlight(-1);
@@ -275,8 +285,7 @@ export default function Stage() {
     if (i === 4) toggle(!lamp);
     if (i === 5) input.current.spin = 8;
     if (i === 6) read(true);
-    if (softwareRenderer && i === 5)
-      window.setTimeout(() => highlight(-1), 1800);
+
     if (i === 7)
       say(
         "Pakistan · " +
@@ -296,16 +305,19 @@ export default function Stage() {
       data-ready={live && ready}
       data-detail={detail}
       data-active={live}
+      data-quality={quality}
       data-home={home}
       onPointerMove={(e) => {
         input.current.x = e.clientX / innerWidth - 0.5;
         input.current.y = 0.5 - e.clientY / innerHeight;
+        if (ready && !detail) window.dispatchEvent(new Event("study-input"));
       }}
       onPointerLeave={() => {
         input.current.x = input.current.y = 0;
+        if (ready && !detail) window.dispatchEvent(new Event("study-input"));
       }}
     >
-      {shown && (
+      {shown && !(live && ready) && (
         <picture className="still" key={view}>
           {!view && (
             <>
@@ -340,6 +352,7 @@ export default function Stage() {
       {awake && (
         <Guard fail={fail}>
           <Scene
+            quality={quality}
             input={input}
             selected={selected}
             played={played}
@@ -462,7 +475,16 @@ export default function Stage() {
                 ))}
             </div>
             <div className="flex gap-3">
-              <Discover open={interact} />
+              <Discover
+                open={interact}
+                quality={quality}
+                change={(value) => {
+                  setQuality(value);
+                  try {
+                    localStorage.setItem("study-quality", value);
+                  } catch {}
+                }}
+              />
               {failed && (
                 <button
                   className="round"

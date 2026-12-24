@@ -1,0 +1,328 @@
+import * as T from "three";
+import { room } from "./room";
+import { shot, place, projector, type Shot } from "./camera";
+import { adapt, scale, budgets } from "./quality";
+import type { Command, Input, Result, Tier } from "./protocol";
+
+async function portrait(url: string) {
+  if (!url) return;
+  try {
+    const response = await fetch(new URL(url, self.location.origin));
+    if (response.ok) return await createImageBitmap(await response.blob());
+  } catch {} // Missing portraits use the original star chart.
+}
+function mixPose(from: Shot, to: Shot, out: Shot, u: number) {
+  for (let i = 0; i < 3; i++) {
+    out.eye[i] = T.MathUtils.lerp(from.eye[i], to.eye[i], u);
+    out.look[i] = T.MathUtils.lerp(from.look[i], to.look[i], u);
+  }
+  out.shift = T.MathUtils.lerp(from.shift, to.shift, u);
+  out.lift = T.MathUtils.lerp(from.lift, to.lift, u);
+  out.fov = T.MathUtils.lerp(from.fov, to.fov, u);
+}
+
+export async function start(
+  initial: Extract<Command, { kind: "start" }>,
+  gl: WebGL2RenderingContext,
+  software: boolean,
+  post: (message: Result) => void,
+) {
+  let { size, state } = initial;
+  const auto = initial.quality === "auto" && !software;
+  let tier: Tier = software
+    ? "low"
+    : initial.quality === "auto"
+      ? navigator.hardwareConcurrency <= 4
+        ? "low"
+        : "balanced"
+      : initial.quality;
+  const renderer = new T.WebGLRenderer({
+    canvas: initial.canvas,
+    context: gl,
+    alpha: false,
+  });
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.07;
+  const image = await portrait(initial.photo);
+  const world = room(tier === "low", image, tier);
+  image?.close();
+  const scene = new T.Scene();
+  scene.add(world.s.root);
+  const camera = new T.PerspectiveCamera(44, 1, 0.045, 48);
+  const pins = projector(world.objects);
+  const sun = world.light.sun.shadow,
+    task = world.light.task.shadow;
+  sun.autoUpdate = task.autoUpdate = false;
+  function resize() {
+    const ratio = scale(size, tier);
+    renderer.setSize(
+      Math.max(1, Math.floor(size.width * ratio)),
+      Math.max(1, Math.floor(size.height * ratio)),
+      false,
+    );
+    const budget = budgets[tier];
+    for (const [shadow, res] of [
+      [sun, budget.sun],
+      [task, budget.task],
+    ] as const) {
+      if (shadow.mapSize.x === res && shadow.map) continue;
+      shadow.mapSize.setScalar(res);
+      shadow.map?.setSize(res, res);
+      shadow.needsUpdate = true;
+      renderer.shadowMap.needsUpdate = true;
+    }
+    post({ kind: "tier", tier });
+  }
+  resize();
+  let aspect = size.width / size.height;
+  const pose = shot(state.view, aspect);
+  let from = structuredClone(pose),
+    end = structuredClone(pose);
+  let opened = +(state.view === 1),
+    raised = +(state.view === 4),
+    startOpen = opened,
+    startRaised = raised;
+  let input: Input = { x: 0, y: 0, spin: 0, hover: -1 };
+  let spin = 0,
+    dx = 0,
+    dy = 0,
+    lift = 0,
+    t = 0;
+  let visible = true,
+    disposed = false,
+    ready = false;
+  let last = 0,
+    raf = 0,
+    timer = 0,
+    continuous = false,
+    deadline = 0,
+    flight = 0;
+  let lightUntil = 0,
+    shadowDue = 0,
+    sunMoving = false,
+    release = false;
+  let samples = 0,
+    sum = 0,
+    slow = 0,
+    stableUntil = 0;
+  let project = true;
+  function stop() {
+    cancelAnimationFrame(raf);
+    clearTimeout(timer);
+    raf = timer = last = 0;
+    continuous = false;
+  }
+  // Queue at most one frame. Settled content pages have no running timer.
+  function schedule() {
+    if (raf || timer || !visible || !state.active || disposed) return;
+    raf = requestAnimationFrame(draw);
+  }
+  function wake(duration: number) {
+    deadline = Math.max(deadline, performance.now() + duration);
+    clearTimeout(timer);
+    timer = 0;
+    schedule();
+  }
+  function measure(now: number, elapsed: number) {
+    if (!auto || !continuous || now < stableUntil || elapsed <= 0 || !last)
+      return;
+    slow = elapsed > 180 ? slow + 1 : 0;
+    if (slow >= 10 && !initial.manual) {
+      stop();
+      disposed = true;
+      post({ kind: "still" });
+      return;
+    }
+    if (elapsed > 180) return;
+    sum += elapsed;
+    if (++samples < 24) return;
+    const next = adapt(tier, sum / samples);
+    samples = sum = 0;
+    if (tier !== next) {
+      tier = next;
+      resize();
+      stableUntil = now + 1800;
+    }
+  }
+  function draw() {
+    raf = 0;
+    if (!visible || !state.active || disposed) return;
+    const now = performance.now(),
+      elapsed = last ? now - last : 0;
+    measure(now, elapsed);
+    if (disposed) return;
+    const dt = software ? 1 : Math.min(0.2, elapsed / 1000);
+    last = now;
+    t += dt;
+    const { view } = state;
+    if (flight) {
+      const f = software
+        ? 1
+        : Math.min(1, (now - flight) / (view >= 6 ? 1130 : 1040));
+      const u = f < 0.5 ? 4 * f * f * f : 1 - Math.pow(2 - 2 * f, 3) / 2;
+      mixPose(from, end, pose, u);
+      opened = T.MathUtils.lerp(startOpen, +(view === 1), u);
+      raised = T.MathUtils.lerp(startRaised, +(view === 4), u);
+      project = true;
+      if (f >= 1) flight = 0;
+    }
+    const x = view || software ? 0 : input.x * 0.19,
+      y = view || software ? 0 : input.y * 0.091;
+    if (Math.abs(x - dx) + Math.abs(y - dy) > 0.00002) {
+      dx = T.MathUtils.damp(dx, x, 5, dt);
+      dy = T.MathUtils.damp(dy, y, 5, dt);
+      project = true;
+    }
+    if (project) place(camera, aspect, pose, dx, dy);
+    const hit = view === 0 && input.hover >= 0;
+    const highlight = world.highlight;
+    if (hit) {
+      world.objects[input.hover].getWorldPosition(highlight.position);
+      highlight.position.y += 0.4;
+      highlight.position.z += 0.23;
+    }
+    highlight.intensity = T.MathUtils.damp(
+      highlight.intensity,
+      hit ? 0.64 : 0,
+      7,
+      dt,
+    );
+    lift = T.MathUtils.damp(
+      lift,
+      hit && (input.hover === 0 || input.hover === 8) ? 0.018 : 0,
+      9,
+      dt,
+    );
+    world.globe.rotation.y += spin * dt;
+    spin *= Math.exp(-1.85 * dt);
+    if (sunMoving && (now >= shadowDue || now >= lightUntil)) {
+      renderer.shadowMap.needsUpdate = sun.needsUpdate = true;
+      shadowDue =
+        now + (tier === "high" ? 50 : tier === "balanced" ? 145 : 260);
+      if (now >= lightUntil) sunMoving = false;
+    }
+    const lighting =
+      lightUntil > now && !software ? 1 - Math.exp(-4.7 * dt) : 1;
+    world.update(
+      t,
+      dt,
+      state.mode,
+      state.lamp,
+      lighting,
+      Math.max(opened, lift),
+      raised,
+      view === 6 ? state.selected : -1,
+    );
+    world.game.move(view === 8 && state.played, dt);
+    world.pendulum.step(dt, release);
+    release = false;
+    renderer.render(scene, camera);
+    if (project && (view === 0 || view === 6)) {
+      post({ kind: "pins", view, points: pins(camera, view === 6) });
+    }
+    project = false;
+    if (!ready) {
+      ready = true;
+      post({ kind: "ready" });
+      last = performance.now();
+      deadline = last + 1200;
+    }
+    continuous = !software && (!!flight || now < deadline || now < lightUntil);
+    if (continuous) schedule();
+    else if (view === 0 || view === 7) {
+      const fps =
+        view === 7
+          ? budgets[tier].ambient
+          : Math.min(budgets[tier].ambient, state.mode === 0 ? 14 : 8);
+      timer = self.setTimeout(
+        () => {
+          timer = 0;
+          schedule();
+        },
+        software
+          ? 60000
+          : Math.max(0, 1000 / fps - (performance.now() - now) - 8),
+      );
+    }
+  }
+  function handle(message: Command) {
+    const now = performance.now();
+    switch (message.kind) {
+      case "visible":
+        visible = message.show;
+        if (!visible) stop();
+        else wake(0);
+        break;
+      case "input":
+        input = message.input;
+        if (input.spin) spin = input.spin;
+        if (state.view === 0 || input.spin) wake(input.spin ? 3400 : 860);
+        break;
+      case "size":
+        if (
+          message.size.width === size.width &&
+          message.size.height === size.height &&
+          message.size.dpr === size.dpr
+        )
+          return;
+        size = message.size;
+        aspect = size.width / size.height;
+        resize();
+        end = shot(state.view, aspect);
+        if (!flight) mixPose(end, end, pose, 1);
+        project = true;
+        wake(150);
+        break;
+      case "state": {
+        const prev = state;
+        state = message.state;
+        if (state.view !== prev.view) {
+          end = shot(state.view, aspect);
+          from = structuredClone(pose);
+          startOpen = opened;
+          startRaised = raised;
+          flight = now;
+          project = true;
+          // Refresh once on the final pose instead of twice per frame during a page turn.
+          deadline = now + 1150;
+        }
+        if (prev.mode !== state.mode || prev.lamp !== state.lamp) {
+          lightUntil = software ? now : now + 1350;
+          if (prev.mode !== state.mode) {
+            sunMoving = true;
+            shadowDue = now;
+          }
+        }
+        if (prev.pulse !== state.pulse) release = true;
+        if (!state.active) {
+          stop();
+          return;
+        }
+        wake(
+          release
+            ? 11000
+            : prev.played !== state.played
+              ? 900
+              : prev.selected !== state.selected
+                ? 750
+                : 0,
+        );
+        break;
+      }
+    }
+  }
+  schedule();
+  return {
+    handle,
+    dispose() {
+      disposed = true;
+      stop();
+      world.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+    },
+  };
+}

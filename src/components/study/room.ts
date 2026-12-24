@@ -13,8 +13,12 @@ import { architecture, desk, chair, lantern } from "./furniture";
 import { garden } from "./outside";
 import { lighting, lamps } from "./lighting";
 import { clockTime, life } from "./life";
-export function room(low = false, portrait?: HTMLImageElement) {
-  const s = new Studio(low);
+export function room(
+  low = false,
+  portrait?: HTMLImageElement | ImageBitmap,
+  tier: "high" | "balanced" | "low" = "high",
+) {
+  const s = new Studio(low, tier);
   const highlight = new T.PointLight("#ffd188", 0, 1.23);
   highlight.name = "highlight";
   s.root.add(highlight);
@@ -71,6 +75,10 @@ export function room(low = false, portrait?: HTMLImageElement) {
     lamp.lamp,
   ]);
   const probe = reflections(s);
+  let previous = -1,
+    previousOn = false,
+    settled = false,
+    wet = 0;
   return {
     s,
     objects,
@@ -89,11 +97,16 @@ export function room(low = false, portrait?: HTMLImageElement) {
       raised = 0,
       selected = -1,
     ) {
-      const wet = light.update(mode, on, mix);
+      if (!settled || previous !== mode || previousOn !== on || mix < 1) {
+        wet = light.update(mode, on, mix);
+        previous = mode;
+        previousOn = on;
+        settled = mix === 1;
+        probe.adjust(
+          light.sun.intensity * 0.092 + (0.24 * lamp.corner.intensity) / 7,
+        );
+      }
       out.weather(t, dt, wet);
-      probe.adjust(
-        light.sun.intensity * 0.092 + (0.24 * lamp.corner.intensity) / 7,
-      );
       air(t, mode);
       glass(t, wet, mode, mix);
       const [h, m, sec] = clockTime();

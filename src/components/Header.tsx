@@ -13,24 +13,25 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { sections, site } from "@/config/site";
-let capable: boolean | undefined;
-export let softwareRenderer = false;
 let manual: string | undefined;
+let constrained = false;
 function supports3D() {
-  if (capable === undefined) {
-    const gl = document.createElement("canvas").getContext("webgl2");
-    capable = !!gl;
-    const info = gl?.getExtension("WEBGL_debug_renderer_info");
-    softwareRenderer = !!(
-      gl &&
-      info &&
-      /swiftshader|llvmpipe|software rasterizer/i.test(
-        gl.getParameter(info.UNMASKED_RENDERER_WEBGL),
-      )
-    );
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  return (
+    typeof Worker !== "undefined" &&
+    typeof OffscreenCanvas !== "undefined" &&
+    "transferControlToOffscreen" in HTMLCanvasElement.prototype
+  );
+}
+export function explicitMotion() {
+  try {
+    return (localStorage.getItem("effects") || manual) === "on";
+  } catch {
+    return manual === "on";
   }
-  return capable;
+}
+export function preferStill() {
+  constrained = true;
+  window.dispatchEvent(new Event("effects"));
 }
 export function useEffects() {
   const [active, setActive] = useState(false);
@@ -54,7 +55,7 @@ export function useEffects() {
             !net?.saveData &&
             !net?.effectiveType.includes("2g")) &&
           supports3D() &&
-          (choice === "on" || !softwareRenderer),
+          !constrained,
       );
     }
     sync();
@@ -182,6 +183,7 @@ export default function Header() {
                 : "Enable room effects"
           }
           onClick={() => {
+            constrained = false;
             manual = active ? "off" : "on";
             if (!active && !supports3D()) {
               setUnavailable(true);

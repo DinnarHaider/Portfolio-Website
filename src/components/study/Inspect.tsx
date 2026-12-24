@@ -11,6 +11,7 @@ import {
   Orbit,
 } from "lucide-react";
 import { useRef, useEffect } from "react";
+import { qualities, type Quality } from "./protocol";
 import { titles } from "./titles";
 
 const choices = [
@@ -21,7 +22,15 @@ const choices = [
   [13, "Newton’s cradle", Orbit],
   [7, "Local clock", Clock3],
 ] as const;
-export function Discover({ open }: { open: (index: number) => void }) {
+export function Discover({
+  open,
+  quality,
+  change,
+}: {
+  open: (index: number) => void;
+  quality: Quality;
+  change: (q: Quality) => void;
+}) {
   const menu = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const outside = (e: Event) => {
@@ -68,6 +77,19 @@ export function Discover({ open }: { open: (index: number) => void }) {
             {label}
           </button>
         ))}
+        <label className="graphics">
+          Graphics
+          <select
+            value={quality}
+            onChange={(event) => change(event.target.value as Quality)}
+          >
+            {qualities.map((q) => (
+              <option key={q} value={q}>
+                {q[0].toUpperCase() + q.slice(1)}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
     </details>
   );

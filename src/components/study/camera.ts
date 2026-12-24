@@ -109,9 +109,24 @@ const local: Point[] = [
   [0, 0.23, 0],
   ...Array.from({ length: 16 }, (): Point => [0, 0, 0.213]),
 ];
+// Keep a reusable set of projections for each camera. Only the visible
+// controls need coordinates, and only when a pose actually changed.
+export function projector(objects: T.Object3D[]) {
+  const point = new T.Vector3();
+  const home = local.slice(0, 14).map(() => [0, 0]);
+  const shelf = local.slice(14).map(() => [0, 0]);
+  return (camera: T.Camera, books = false) => {
+    const output = books ? shelf : home;
+    for (let i = 0; i < output.length; i++) {
+      const j = books ? 14 + i : i;
+      objects[j].localToWorld(point.fromArray(local[j])).project(camera);
+      output[i][0] = (1 + point.x) / 2;
+      output[i][1] = (1 - point.y) / 2;
+    }
+    return output;
+  };
+}
 export function project(objects: T.Object3D[], cam: T.Camera) {
-  return local.map((xyz, i) => {
-    const p = objects[i].localToWorld(new T.Vector3(...xyz)).project(cam);
-    return [(1 + p.x) / 2, (1 - p.y) / 2];
-  });
+  const calculate = projector(objects);
+  return calculate(cam).concat(calculate(cam, true));
 }

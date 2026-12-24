@@ -12,10 +12,13 @@ export function rng(start = 233) {
   };
 }
 export function texture(w: number, h: number, paint: (ctx: Context) => void) {
-  const c = document.createElement("canvas");
+  const c =
+    typeof document === "undefined"
+      ? new OffscreenCanvas(w, h)
+      : document.createElement("canvas");
   c.width = w;
   c.height = h;
-  paint(c.getContext("2d")!);
+  paint(c.getContext("2d") as Context);
   const t = new T.CanvasTexture(c);
   t.colorSpace = T.SRGBColorSpace;
   t.anisotropy = 8;
@@ -88,7 +91,10 @@ function grain(wood: boolean) {
   return map;
 }
 export class Studio {
-  constructor(private low = false) {}
+  constructor(
+    private low = false,
+    readonly tier: "high" | "balanced" | "low" = "high",
+  ) {}
   root = new T.Group();
   random = rng();
   private paints = new Map<string, T.Material>();

@@ -113,6 +113,7 @@ export function lighting(
   const shade = new T.Color();
   return {
     sun,
+    task: lamp.task,
     update(mode: number, lampOn: boolean, amount: number) {
       let ambient = 0,
         strength = 0,
