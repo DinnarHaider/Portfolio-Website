@@ -18,9 +18,6 @@ export function shot(view: number, aspect: number, full = false): Shot {
     [[1.925, 2.77, 2.82], [1.93, 1.993, 0.955], 44],
     [[0.46, 3.39, 3.68], [0, 1.58, 1], 53],
     [[-2.79, 3.15, 0.19], [-3.47, 2.99, -2.78], 42],
-    [[0.16, 2.92, -0.28], [0.42, 2.7, -6], 46],
-    [[-3.064, 2.89, 1.582], [-3.48, 1.155, 0.225], 43],
-    [[-0.75, 2.016, -1.35], [-0.718, 1.608, -3.1], 40],
     [[2.04, 2.5, 2.35], [1.91, 1.38, 1.78], 40],
   ];
   const [eye, look, fov] = focus[view];
@@ -36,17 +33,14 @@ export function shot(view: number, aspect: number, full = false): Shot {
     return {
       eye,
       look,
-      fov: Math.max(
-        39,
-        (2 * Math.atan(0.563 / aspect) * 180) / Math.PI,
-        aspect < 1.54 ? 44 : 44 - 8 * (aspect - 1.54),
-      ),
+      // Preserve headroom above the print beneath the fixed navigation.
+      fov: Math.max(fov, (2 * Math.atan(0.563 / aspect) * 180) / Math.PI),
       shift: 0,
       lift: 0,
     };
   }
   if (view >= 6) {
-    const span = [0.578, 0.48, 0.354, 0.34, 0.325][view - 6];
+    const span = [0.578, 0.325][view - 6];
     return {
       eye,
       look,
@@ -100,27 +94,23 @@ const local: Point[] = [
   [0, 0.403, 0.015],
   [0, 1.19, 0.2],
   [0, 0, 0],
-  [0, 0, 0.078],
-  [0, 0, 0.145],
+  [0, 0, 0.166],
+  [0, 0.038, 0.036],
   [0, 0.25, 0],
   [0, 0.28, 0],
   [0.51, 3.06, 0.33],
-  [0, 0, 0],
-  [0, 0.11, 0],
-  [0, 0.23, 0],
-  [0, 0.038, 0.036],
   ...Array.from({ length: 16 }, (): Point => [0, 0, 0.213]),
 ];
 // Keep a reusable set of projections for each camera. Only the visible
 // controls need coordinates, and only when a pose actually changed.
 export function projector(objects: T.Object3D[]) {
   const point = new T.Vector3();
-  const home = local.slice(0, 15).map(() => [0, 0]);
-  const shelf = local.slice(15).map(() => [0, 0]);
+  const home = local.slice(0, 11).map(() => [0, 0]);
+  const shelf = local.slice(11).map(() => [0, 0]);
   return (camera: T.Camera, books = false) => {
     const output = books ? shelf : home;
     for (let i = 0; i < output.length; i++) {
-      const j = books ? 15 + i : i;
+      const j = books ? 11 + i : i;
       objects[j].localToWorld(point.fromArray(local[j])).project(camera);
       output[i][0] = (1 + point.x) / 2;
       output[i][1] = (1 - point.y) / 2;

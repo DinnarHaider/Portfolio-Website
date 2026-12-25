@@ -4,7 +4,7 @@
 
 Open /admin for the owner workspace. See [the user guide](ADMIN_GUIDE.md), [Supabase setup](SUPABASE_SETUP.md) and [security model](SECURITY.md). Without configuration the workspace stays locked and the existing file library works. With Supabase configured, database publications are resolved on requests, including new detail slugs, search, RSS and sitemap. Open the sealed envelope or the header mail icon for the same calling card. The public site still has four destinations.
 
-Dinnar Haider’s personal website. The four destinations are About, Projects, Learn and Writing. The Digital Study opens on a rainy evening in a fictional, Pakistan-inspired study. All profile fields beyond the name and Substack link are optional.
+Dinnar Haider’s personal website. The four destinations are About, Projects, Learn and Writing. The Digital Study opens in the evening in a fictional, Pakistan-inspired study. All profile fields beyond the name and Substack link are optional.
 
 ## Run locally
 

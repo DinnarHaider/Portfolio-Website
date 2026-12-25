@@ -258,9 +258,10 @@ test("room objects at phone, tablet and desktop sizes", async ({ page }) => {
     [768, 1024],
     [1024, 768],
     [1920, 1080],
+    [2520, 1080],
   ]) {
     await page.setViewportSize({ width, height });
-    for (const i of [0, 1, 2, 3]) {
+    for (const i of [0, 1, 2, 3, 6]) {
       await page.locator(".pin" + i).click({ trial: true });
     }
   }
@@ -273,10 +274,19 @@ test("room objects at phone, tablet and desktop sizes", async ({ page }) => {
     await expect(page).toHaveURL("/");
   }
 });
-test("clock, period menu, dismissal and focus", async ({ page }) => {
+test("homepage has quiet decorative objects, a one-time hint and a keyboard accessible period menu", async ({
+  page,
+}) => {
   await page.goto("/");
-  await page.locator(".pin7").press("Enter");
-  await expect(page.getByRole("status")).toContainText(/Pakistan · \d\d:\d\d/);
+  await expect(page.locator(".guide")).toContainText("Explore the room.");
+  await page.reload();
+  await expect(page.locator(".guide")).toBeEmpty();
+  await expect(page.locator(".pins > *")).toHaveCount(11);
+  await expect(
+    page.getByRole("button", {
+      name: /fullscreen|Pakistan time|Chessboard|Look outside|Pendulums/i,
+    }),
+  ).toHaveCount(0);
   await page.locator(".period summary").click();
   await page.keyboard.press("Escape");
   await expect(page.locator(".period summary")).toBeFocused();
@@ -306,28 +316,22 @@ test("read the framed verse and browse the shelves with reduced motion", async (
   await page.getByRole("button", { name: "Meditations" }).click();
   await expect(page.locator(".catalog")).toContainText("Marcus Aurelius");
   await page.keyboard.press("Escape");
-  await expect(page.locator(".discover summary")).toBeFocused();
+  await expect(page.locator(".discover > summary")).toBeFocused();
 });
 test("phone compass reaches details beyond the portrait crop", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 710 });
   await page.goto("/");
-  for (const [index, name] of [
-    "Bookshelves",
-    "Window view",
-    "Chessboard",
-    "Newton’s cradle",
-  ].entries()) {
-    await page.locator(".discover summary").click();
-    await page.getByRole("button", { name, exact: true }).click();
-    await expect(page.locator(".stage img")).toHaveJSProperty(
-      "currentSrc",
-      new URL("/study/tall" + (index + 6) + "-0.webp", page.url()).href,
-    );
-    await page.locator(".leave").click();
-  }
-  await page.locator(".discover summary").click();
+  await page.locator(".discover > summary").click();
+  await expect(page.locator(".discover button")).toHaveCount(2);
+  await page.getByRole("button", { name: "Bookshelves" }).click();
+  await expect(page.locator(".stage img")).toHaveJSProperty(
+    "currentSrc",
+    new URL("/study/tall6-0.webp", page.url()).href,
+  );
+  await page.locator(".leave").click();
+  await page.locator(".discover > summary").click();
   await page.getByRole("button", { name: "Framed poem" }).click();
   await expect(page.locator(".poem")).toBeInViewport();
   expect(
@@ -336,7 +340,7 @@ test("phone compass reaches details beyond the portrait crop", async ({
       .evaluate((el) => el.scrollWidth <= el.clientWidth),
   ).toBe(true);
   await page.getByLabel("Close poem").click();
-  await expect(page.locator(".discover summary")).toBeFocused();
+  await expect(page.locator(".discover > summary")).toBeFocused();
   await expect(page.locator("canvas")).toHaveCount(0);
 });
 
@@ -344,13 +348,16 @@ test("graphics preferences survive reload without overriding reduced motion", as
   page,
 }) => {
   await page.goto("/");
-  await page.locator(".discover summary").click();
+  await page.locator(".discover > summary").click();
   const menu = page.getByRole("combobox", { name: "Graphics" });
+  await expect(menu).toBeHidden();
+  await page.locator(".advanced summary").click();
   await expect(menu).toHaveValue("auto");
   for (const value of ["high", "balanced", "low", "auto"]) {
     await menu.selectOption(value);
     await page.reload();
-    await page.locator(".discover summary").click();
+    await page.locator(".discover > summary").click();
+    await page.locator(".advanced summary").click();
     await expect(menu).toHaveValue(value);
     await expect(page.locator("canvas")).toHaveCount(0);
   }

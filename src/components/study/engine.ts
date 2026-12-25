@@ -107,8 +107,7 @@ export async function start(
     flight = 0;
   let lightUntil = 0,
     shadowDue = 0,
-    sunMoving = false,
-    release = false;
+    sunMoving = false;
   let samples = 0,
     sum = 0,
     slow = 0,
@@ -223,7 +222,7 @@ export async function start(
     }
     const lighting =
       lightUntil > now && !software ? 1 - Math.exp(-4.7 * dt) : 1;
-    if (view === 10)
+    if (view === 7)
       letter = T.MathUtils.clamp((now - letterStart - 490) / 920, 0, 1);
     else if (letter) letter = Math.max(0, letter - dt * 2.4);
     world.update(
@@ -237,9 +236,6 @@ export async function start(
       view === 6 ? state.selected : -1,
       letter,
     );
-    world.game.move(view === 8 && state.played, dt);
-    world.pendulum.step(dt, release);
-    release = false;
     renderer.render(scene, camera);
     if (
       (project && view === 0) ||
@@ -260,14 +256,11 @@ export async function start(
     }
     continuous = !software && (!!flight || now < deadline || now < lightUntil);
     if (continuous) schedule();
-    else if (view === 0 || view === 7) {
+    else if (view === 0) {
       // After a quiet interval retain the last presented frame. Refresh the
       // clock once per minute. High keeps the full ambient animation.
-      const resting = view === 0 && initial.quality !== "high" && now > restAt;
-      const fps =
-        view === 7
-          ? budgets[tier].ambient
-          : Math.min(budgets[tier].ambient, state.mode === 0 ? 12 : 6);
+      const resting = initial.quality !== "high" && now > restAt;
+      const fps = Math.min(budgets[tier].ambient, state.mode === 0 ? 12 : 6);
       timer = self.setTimeout(
         () => {
           timer = 0;
@@ -325,8 +318,8 @@ export async function start(
           flight = now;
           project = true;
           // Refresh once on the final pose instead of twice per frame during a page turn.
-          if (state.view === 10) letterStart = now;
-          deadline = now + (state.view === 10 ? 1650 : 1150);
+          if (state.view === 7) letterStart = now;
+          deadline = now + (state.view === 7 ? 1650 : 1150);
         }
         if (prev.mode !== state.mode || prev.lamp !== state.lamp) {
           lightUntil = software ? now : now + 1350;
@@ -335,20 +328,12 @@ export async function start(
             shadowDue = now;
           }
         }
-        if (prev.pulse !== state.pulse) release = true;
+
         if (!state.active) {
           stop();
           return;
         }
-        wake(
-          release
-            ? 11000
-            : prev.played !== state.played
-              ? 900
-              : prev.selected !== state.selected
-                ? 750
-                : 0,
-        );
+        wake(prev.selected !== state.selected ? 750 : 0);
         break;
       }
     }

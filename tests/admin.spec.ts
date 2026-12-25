@@ -32,7 +32,7 @@ test("the envelope and header share a keyboard accessible calling card", async (
   page,
 }) => {
   await page.goto("/");
-  await page.locator(".pin14").focus();
+  await page.locator(".pin7").focus();
   await page.keyboard.press("Enter");
   const card = page.getByRole("dialog", { name: "Dinnar Haider" });
   await expect(card).toBeVisible();
@@ -43,7 +43,7 @@ test("the envelope and header share a keyboard accessible calling card", async (
   );
   await page.keyboard.press("Escape");
   await expect(card).not.toBeVisible();
-  await expect(page.locator(".pin14")).toBeFocused();
+  await expect(page.locator(".pin7")).toBeFocused();
   await page.setViewportSize({ width: 320, height: 710 });
   await page.goto("/about");
   await page.getByLabel("Open calling card").click();

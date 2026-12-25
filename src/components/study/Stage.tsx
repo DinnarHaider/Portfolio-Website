@@ -17,13 +17,11 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import {
-  CloudRain,
+  CloudMoon,
   Sunrise,
   Sunset,
   MoonStar,
   ChevronUp,
-  Maximize,
-  Minimize,
   Check,
   Mouse,
   RotateCcw,
@@ -81,8 +79,8 @@ const Backdrop = memo(
     next.covered ||
     (previous.view === next.view && previous.mode === next.mode),
 );
-const skies = ["Rainy evening", "Morning", "Golden hour", "Midnight"];
-const icons = [CloudRain, Sunrise, Sunset, MoonStar];
+const skies = ["Evening", "Morning", "Golden hour", "Midnight"];
+const icons = [CloudMoon, Sunrise, Sunset, MoonStar];
 const objects = [
   "About me",
   "Projects",
@@ -91,14 +89,10 @@ const objects = [
   "Desk lamp",
   "Globe",
   "Read If—",
-  "Pakistan time",
+  "Connect",
   "About me",
   "Learn",
   "Browse books",
-  "Look outside",
-  "Study the board",
-  "Pendulums",
-  "Connect",
 ];
 // Position the links on the server too. Scale the baked projection just as
 // object-fit: cover scales each source, before the first browser effect.
@@ -202,7 +196,7 @@ export default function Stage({
       focusLetter(false);
       requestAnimationFrame(() =>
         document
-          .querySelector<HTMLElement>(".pin14")
+          .querySelector<HTMLElement>(".pin7")
           ?.focus({ preventScroll: true }),
       );
     };
@@ -234,8 +228,6 @@ export default function Stage({
   );
   const [detail, inspect] = useState(0);
   const [selected, select] = useState(0);
-  const [played, play] = useState(false);
-  const [pulse, strike] = useState(0);
   if (path !== "/" && detail) inspect(0);
   if (path !== "/" && approach) focusLetter(false);
   const view =
@@ -266,9 +258,27 @@ export default function Stage({
       Math.max(0, skies.indexOf(defaults.lighting || "")),
     ),
     [lamp, toggle] = useState(true);
-  const [notice, say] = useState(""),
-    [full, expand] = useState(false);
-  const [hint, dismiss] = useState(true);
+  const [hint, dismiss] = useState(false);
+  useEffect(() => {
+    if (!home) return;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      try {
+        if (localStorage.getItem("study-hint-seen")) {
+          dismiss(false);
+          return;
+        }
+        localStorage.setItem("study-hint-seen", "1");
+      } catch {}
+      dismiss(true);
+    });
+    const timer = setTimeout(() => dismiss(false), 6500);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [home]);
   const active = useEffects(
     defaults.effects === "Off" || defaults.quality === "still",
   );
@@ -301,8 +311,7 @@ export default function Stage({
         visit(true);
     });
     observer.observe(stage.current!);
-    function sync() {
-      expand(!!document.fullscreenElement);
+    queueMicrotask(() => {
       try {
         const savedQuality = localStorage.getItem("study-quality");
         const choice = qualities.find((q) => q === savedQuality);
@@ -311,21 +320,11 @@ export default function Stage({
         if (localStorage.getItem("study-time") !== null && skies[saved])
           setMode(saved);
       } catch {}
-    }
-    sync();
-    document.addEventListener("fullscreenchange", sync);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener("fullscreenchange", sync);
-    };
+    });
+    return () => observer.disconnect();
   }, []);
   useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => say(""), 3300);
-    return () => clearTimeout(timer);
-  }, [notice]);
-  useEffect(() => {
-    if (!home || (live && ready) || (detail && detail !== 6)) return;
+    if (!home || (live && ready)) return;
     const node = stage.current!;
     const sync = () => {
       const aspect = node.clientWidth / node.clientHeight;
@@ -355,7 +354,7 @@ export default function Stage({
     inspect(0);
     requestAnimationFrame(() =>
       stage.current
-        ?.querySelector<HTMLElement>(".discover summary")
+        ?.querySelector<HTMLElement>(".discover > summary")
         ?.focus({ preventScroll: true }),
     );
   }
@@ -374,14 +373,6 @@ export default function Stage({
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
   }, [detail]);
-  useEffect(() => {
-    if (!live || !ready || detail < 8) return;
-    const timer = setTimeout(() => {
-      if (detail === 9) strike((n) => n + 1);
-      else play(true);
-    }, 1100);
-    return () => clearTimeout(timer);
-  }, [detail, live, ready]);
   function highlight(i: number) {
     input.current.hover = i;
     window.dispatchEvent(new Event("study-input"));
@@ -389,7 +380,7 @@ export default function Stage({
   function interact(i: number) {
     highlight(-1);
     dismiss(false);
-    if (i === 14) {
+    if (i === 7) {
       if (
         live &&
         ready &&
@@ -399,25 +390,14 @@ export default function Stage({
       else window.dispatchEvent(new Event("study-contact"));
       return;
     }
-    if (i >= 10) {
-      inspect(i - 4);
-      play(false);
+    if (i === 10) {
+      inspect(6);
       select(0);
       return;
     }
     if (i === 4) toggle(!lamp);
     if (i === 5) input.current.spin = 8;
     if (i === 6) read(true);
-
-    if (i === 7)
-      say(
-        "Pakistan · " +
-          new Intl.DateTimeFormat("en-GB", {
-            timeZone: "Asia/Karachi",
-            hour: "2-digit",
-            minute: "2-digit",
-          }).format(new Date()),
-      );
   }
   // Preserve the last rendered camera pose while navigating among HTML pages.
   const [lastView, retain] = useState(view);
@@ -453,12 +433,10 @@ export default function Stage({
             quality={quality}
             input={input}
             selected={selected}
-            played={played}
-            pulse={pulse}
             mode={mode}
             lamp={lamp}
             active={shown && !reading}
-            view={approach && home ? 10 : shown ? view : lastView}
+            view={approach && home ? 7 : shown ? view : lastView}
             ready={markReady}
             failed={fail}
             align={align}
@@ -489,17 +467,11 @@ export default function Stage({
             </div>
           )}
           <Inspect
-            view={detail}
             book={selected}
             select={select}
             back={back}
             live={live}
-            played={played}
             spin={() => interact(5)}
-            action={() => {
-              if (detail === 8) play(!played);
-              else strike((n) => n + 1);
-            }}
           />
         </>
       )}
@@ -553,8 +525,7 @@ export default function Stage({
                   {...attrs}
                   hidden={
                     (!live && (i === 4 || i === 5)) ||
-                    (defaults.interactions === "Off" &&
-                      [4, 5, 7, 9, 12, 13].includes(i))
+                    (defaults.interactions === "Off" && [4, 5, 9].includes(i))
                   }
                   aria-pressed={i === 4 ? lamp : undefined}
                 >
@@ -575,13 +546,12 @@ export default function Stage({
               }}
             />
             <div role="status" className="guide">
-              {notice ||
-                (hint && (
-                  <>
-                    <Mouse />
-                    Explore the room.
-                  </>
-                ))}
+              {hint && (
+                <>
+                  <Mouse />
+                  Explore the room.
+                </>
+              )}
             </div>
             <div className="flex gap-3">
               <Discover
@@ -603,21 +573,6 @@ export default function Stage({
                   <RotateCcw />
                 </button>
               )}
-              <button
-                className="round"
-                aria-label={full ? "Exit fullscreen" : "Fullscreen"}
-                onClick={async () => {
-                  try {
-                    if (document.fullscreenElement)
-                      await document.exitFullscreen();
-                    else await document.documentElement.requestFullscreen();
-                  } catch {
-                    say("Fullscreen unavailable");
-                  }
-                }}
-              >
-                {full ? <Minimize /> : <Maximize />}
-              </button>
             </div>
           </div>
         </>

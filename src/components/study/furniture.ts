@@ -22,17 +22,8 @@ export function architecture(s: Studio) {
     }
   }
   s.plane(g, carpet(), 0.2, 0.011, 1.4, 8.5, 5.55, true);
-  // True opening between the two wall piers
-  for (const [x, w] of [
-    [-3.35, 3.7],
-    [3.75, 2.9],
-  ])
-    s.box(g, wall, x, 3, -3.6, w, 6, 0.22);
-  for (const [y, h] of [
-    [0.66, 1.32],
-    [5.22, 1.56],
-  ])
-    s.box(g, wall, 0.4, y, -3.6, 3.8, h, 0.22);
+  // A solid gallery wall. The rear directional light remains a studio fill.
+  s.box(g, wall, 0, 3, -3.6, 10.4, 6, 0.22).castShadow = false;
   for (const side of [-1, 1]) s.box(g, wall, side * 5.25, 3, 0.9, 0.24, 6, 9);
   for (const [x, z, yaw] of [
     [0, -3.44, 0],
@@ -58,18 +49,9 @@ export function architecture(s: Studio) {
   s.box(g, "w#76412e", 0, 5.35, 0, 10.5, 0.15, 12);
   for (let x = -5; x <= 5; x += 1.25)
     s.box(g, wood, x, 5.22, 0, 0.18, 0.25, 12);
-  // The window has a thick inner lining and thin mullions.
-  const win = group(g, 0.4, 2.88, -3.39);
-  for (const side of [-1, 1]) {
-    s.box(win, s.walnut, side * 1.91, 0, 0, 0.21, 3.43, 0.35, 0.025);
-    s.box(win, wood, side * 2.03, 0, 0.08, 0.08, 3.49, 0.21, 0.015);
-    s.box(win, wood, 0, side * 1.59, 0, 4.1, 0.2, 0.34, 0.018);
-    s.box(win, wood, side * 0.89, 0, 0, 0.065, 3.11, 0.12, 0.009);
-  }
-  s.box(win, wood, 0, 0, 0, 0.105, 3.16, 0.16, 0.012);
-  s.box(win, wood, 0, 0.71, 0.02, 3.77, 0.065, 0.14, 0.01);
-  s.box(win, s.walnut, 0, -1.61, 0.19, 4.42, 0.12, 0.75, 0.024);
-  s.box(win, s.ebony, 0, 1.67, 0.1, 4.48, 0.12, 0.5, 0.024);
+  // Retain the walnut ledge that supports the plant and Newton's cradle.
+  s.box(g, s.walnut, 0.4, 1.27, -3.2, 4.42, 0.12, 0.75, 0.024);
+  s.box(g, s.ebony, 0.4, 1.21, -3.25, 4.32, 0.08, 0.5, 0.015);
   s.batch(g);
   // Keep costly wall, rug and floor shading behind the opaque furnishings.
   g.traverse((obj) => {

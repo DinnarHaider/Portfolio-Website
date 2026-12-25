@@ -38,7 +38,7 @@ try {
   const pinsBySize = {};
   const shelf = {};
   const sizes = {
-    wide: [1792, 1120],
+    wide: [2520, 1080],
     square: [1152, 1440],
     phone: [828, 1792],
   };
@@ -48,7 +48,7 @@ try {
       for (let i = 0; i < 4; i++)
         jobs.push("public/study/" + name + i + ":" + w + ":" + h + ":" + i);
     for (let mode = 0; mode < 4; mode++)
-      for (let i = 1; i <= 9; i++) {
+      for (let i = 1; i <= 6; i++) {
         if (i === 5) continue;
         jobs.push(
           "public/study/desk" +
@@ -84,12 +84,12 @@ try {
     );
     for (const [name, [width, height]] of Object.entries(sizes))
       if (path === "public/study/" + name + "0") {
-        pinsBySize[name] = { aspect: width / height, pins: pins.slice(0, 15) };
+        pinsBySize[name] = { aspect: width / height, pins: pins.slice(0, 11) };
       }
     if (/^public\/study\/(desk|tall)6-0$/.test(path))
       shelf[path.includes("tall") ? "tall" : "desk"] = {
         aspect: w / h,
-        pins: pins.slice(15),
+        pins: pins.slice(11),
       };
     writeFileSync(path + ".webp", Buffer.from(url.split(",")[1], "base64"));
   }

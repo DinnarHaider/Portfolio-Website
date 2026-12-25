@@ -20,7 +20,7 @@ export function chess(s: Studio) {
   s.shade(board, 0, -1.108, 0, 1.6, 1.6);
   s.box(board, s.ebony, 0, -0.017, 0, 1.135, 0.095, 1.135, 0.022);
   const d = 0.127;
-  const pawn = group(board);
+
   const bodies = new Map<string, T.LatheGeometry>();
   position.forEach((line, j) =>
     [...line].forEach((piece, i) => {
@@ -48,7 +48,7 @@ export function chess(s: Studio) {
             : type === "q"
               ? 0.15
               : 0.122;
-      const g = group(j === 1 && i === 3 ? pawn : board, x, 0.036, z);
+      const g = group(board, x, 0.036, z);
       if (!bodies.has(type)) {
         const r = type === "r" ? 0.044 : 0.03;
         const profile = [
@@ -117,23 +117,7 @@ export function chess(s: Studio) {
       }
     }),
   );
-  board.remove(pawn);
   s.batch(board);
-  board.add(pawn);
-  let progress = 0;
-  return {
-    board,
-    pawn,
-    move(forward: boolean, dt: number) {
-      progress = T.MathUtils.clamp(
-        progress + (forward ? 1 : -1) * (dt >= 0.24 ? 1 : dt * 1.35),
-        0,
-        1,
-      );
-      const u = progress * progress * (3 - 2 * progress);
-      pawn.position.set(0, Math.sin(u * pi) * 0.062, -u * d);
-    },
-  };
 }
 export function cradle(s: Studio) {
   const stand = group(s.root, -0.718, 1.345, -3.102, 0.06);
@@ -156,20 +140,16 @@ export function cradle(s: Studio) {
     s.ball(hinge, metal, 0, -0.427, 0, 0.049);
     return hinge;
   });
-  let elapsed = 100;
   return {
-    stand,
     swings,
-    step(dt: number, release: boolean) {
-      if (release) elapsed = 0;
-      elapsed += dt;
-      // Each zero crossing transfers tangential speed to the opposite end.
+    step(t: number) {
+      // A gentle transfer between the two outer bobs, damped between impulses.
+      const elapsed = t % 14;
       const angle =
-        elapsed < 0.32
-          ? -0.854 * (1 - Math.cos((pi * elapsed) / 0.32)) * 0.5
-          : -0.854 *
-            Math.cos((elapsed - 0.32) * 5.14) *
-            Math.exp(-0.39 * (elapsed - 0.32));
+        0.32 *
+        Math.sin(4.79 * elapsed) *
+        Math.exp(-0.48 * elapsed) *
+        Math.min(1, (14 - elapsed) * 2);
       swings[0].rotation.z = Math.min(0, angle);
       swings[4].rotation.z = Math.max(0, angle);
     },

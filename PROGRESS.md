@@ -156,3 +156,11 @@ Found that restoring a revision changed the saved draft while leaving Tiptap on 
 Lint, TypeScript, 35 unit tests, production dependency audit and the production build passed locally. A disposable HTTPS origin and disabled Supabase credentials were used for release checks. Chrome 159, Firefox 162 and WebKit 27.2 passed production navigation and layout smoke checks. Sample URLs returned 404 and the empty index stayed clean. The CI workflow itself has not run on GitHub.
 
 Deployment still requires the actual origin, hosting variables, uptime alerts and verification of production redirects. Use disposable hosted data to check owner access, recovery email, optional MFA, uploads, scheduling and restore. Confirm the public content before launch. No push or deployment was performed.
+
+## Phase 5 — Homepage refinement
+
+Replaced the window, exterior and rain with a solid gallery wall, a brass-lit blue edition of Kipling’s *If—* and engraved hills. The print opens the complete reading view. The side frame holds a botanical sketch. The drapery, walnut ledge, desk props, lamps and all four lighting palettes remain. The clock keeps time, the chessboard stays in place and the cradle swings gently without requiring interaction.
+
+The room has eleven projected targets. The compass offers the poem and shelves, with graphics quality under Advanced settings. Removed fullscreen and limited the exploration hint to the first visit when local storage is available. Widened the desktop fallback framing to keep the title clear of navigation. Regenerated all 58 current images and removed the 24 unused close-ups. No interior page or dashboard was edited.
+
+Lint, type checking, 35 unit tests, 17 Playwright tests and the production build passed. Checked both themes at 320, 768, 1440, 1920 and 2520 CSS pixels. Checked all four fallback palettes and exercised the live poem, envelope and shelves in Chrome with no browser errors. Screenshots are local in reviews/phase5. Mobile sizes were emulated.

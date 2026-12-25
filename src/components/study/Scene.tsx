@@ -26,8 +26,6 @@ export default function Scene({
   lamp,
   active,
   selected,
-  played,
-  pulse,
 }: Props) {
   const parent = useRef<HTMLDivElement>(null);
   const send = useRef<(message: Command) => void>(() => {});
@@ -37,13 +35,11 @@ export default function Scene({
     lamp,
     active,
     selected,
-    played,
-    pulse,
   });
   useEffect(() => {
-    state.current = { view, mode, lamp, active, selected, played, pulse };
+    state.current = { view, mode, lamp, active, selected };
     send.current({ kind: "state", state: state.current });
-  }, [view, mode, lamp, active, selected, played, pulse]);
+  }, [view, mode, lamp, active, selected]);
   useEffect(() => {
     const host = parent.current!;
     let worker: Worker | undefined,

@@ -2,6 +2,7 @@ import { poem } from "./verse";
 import * as T from "three";
 import {
   Studio,
+  glow,
   group,
   pi,
   texture,
@@ -50,6 +51,136 @@ export function illustration(
   s.box(g, s.brass, x, y, z + 0.04, w + 0.048, h + 0.048, 0.021);
   s.plane(g, surface(texture(512, 512, paint)), x, y, z + 0.055, w, h);
 }
+// A gilt letterpress print. Leave the margins under the folds of the drapes.
+function broadside(c: Context) {
+  const blue = c.createRadialGradient(760, 380, 20, 768, 580, 1020);
+  blue.addColorStop(0, "#365972");
+  blue.addColorStop(1, "#0c1c2a");
+  c.fillStyle = blue;
+  c.fillRect(0, 0, 1536, 1440);
+  const random = rng(18);
+  for (let i = 0; i < 46000; i++) {
+    c.fillStyle = i % 2 ? "#efd49317" : "#07111826";
+    c.fillRect(random() * 1536, random() * 1440, 1 + random() * 2, 1);
+  }
+  // Fine engraved mountain bands below the last lines.
+  for (let band = 0; band < 5; band++) {
+    c.beginPath();
+    for (let x = 0; x <= 1536; x += 4) {
+      const y =
+        1190 +
+        band * 44 +
+        118 * Math.sin((x * pi) / 1536) +
+        35 * Math.sin(x * 0.015 + band * 1.6) +
+        11 * Math.cos(x * 0.047 + band) +
+        6 * random();
+      c.lineTo(x, y);
+    }
+    c.lineTo(1536, 1440);
+    c.lineTo(0, 1440);
+    c.fillStyle = ["#304958", "#233947", "#192e40", "#112539", "#0b2030"][band];
+    c.fill();
+    c.strokeStyle = "#dcae6999";
+    c.lineWidth = 2;
+    c.stroke();
+  }
+  c.strokeStyle = "#d9ac65";
+  for (const d of [32, 46, 58]) {
+    c.lineWidth = d === 46 ? 6 : 2;
+    c.strokeRect(d, d, 1536 - 2 * d, 1440 - 2 * d);
+  }
+  for (const x of [1, -1])
+    for (const y of [1, -1]) {
+      c.save();
+      c.translate(x === 1 ? 58 : 1478, y === 1 ? 58 : 1382);
+      c.scale(x, y);
+      for (const radius of [58, 68, 110]) {
+        c.beginPath();
+        c.arc(0, 0, radius, 0, pi / 2);
+        c.stroke();
+      }
+      c.fillStyle = "#ebc981";
+      for (let i = 0; i <= 8; i++) {
+        c.rotate(pi / 16);
+        c.fillRect(78, 0, 20, 3);
+      }
+      c.restore();
+    }
+  c.fillStyle = "#ffe1a2";
+  c.textAlign = "center";
+  c.font = "italic 226px Georgia, serif";
+  c.fillText("If—", 768, 290);
+  c.font = "34px Georgia, serif";
+  c.fillText("R U D Y A R D     K I P L I N G", 768, 376);
+  for (const x of [350, 1186]) {
+    c.fillRect(x - 148, 225, 296, 3);
+    c.save();
+    c.translate(x, 226);
+    c.rotate(pi / 4);
+    c.fillRect(-13, -13, 26, 26);
+    c.restore();
+  }
+  c.fillRect(767, 458, 2, 704);
+  c.fillStyle = "#fff2cf";
+  c.font = "30px Georgia, serif";
+  poem.split("\n\n").forEach((stanza, i) => {
+    const x = i < 2 ? 427 : 1109,
+      y = 480 + (i % 2) * 388;
+    stanza
+      .split("\n")
+      .forEach((line, j) => c.fillText(line.trim(), x, y + j * 42, 600));
+  });
+}
+function framedPoem(s: Studio, g: T.Group) {
+  const print = group(g, 0.4, 3.12, -3.413);
+  for (const [i, material] of [
+    s.ebony,
+    s.brass,
+    s.walnut,
+    "w#542f1c",
+    s.brass,
+    s.ebony,
+    s.brass,
+  ].entries()) {
+    const inset = [0, 0.07, 0.106, 0.18, 0.218, 0.25, 0.316][i];
+    s.box(
+      print,
+      material,
+      0,
+      0,
+      i * 0.022,
+      2.8 - inset,
+      2.64 - inset,
+      0.055,
+      0.012,
+    );
+  }
+  const ink = surface(texture(1536, 1440, broadside), 0.93);
+  ink.emissiveMap = ink.map;
+  ink.emissive.set("#7e827e");
+  s.plane(print, ink, 0, 0, 0.166, 2.44, 2.28);
+  // Hooded brass picture light above the frame.
+  for (const side of [-1, 1]) {
+    s.rod(
+      print,
+      s.brass,
+      [side * 0.43, 1.4, 0],
+      [side * 0.43, 1.4, 0.35],
+      0.019,
+    );
+    s.ball(print, s.brass, side * 0.43, 1.4, 0.03, 0.055);
+  }
+  s.rod(print, s.brass, [-0.76, 1.4, 0.35], [0.76, 1.4, 0.35], 0.061);
+  s.rod(
+    print,
+    glow("#ffe1a2"),
+    [-0.69, 1.36, 0.374],
+    [0.69, 1.36, 0.374],
+    0.022,
+  );
+  print.traverse((o) => (o.castShadow = false));
+  return print;
+}
 export function walls(s: Studio) {
   const g = group(s.root);
   illustration(s, g, 3.22, 2.65, -3.39, 1.09, 1.24, starChart);
@@ -65,43 +196,32 @@ export function walls(s: Studio) {
     }
   });
   const side = group(g, -5.09, 2.84, -0.85, pi / 2);
-  const print = group(side, 0.026, 0.17, 0);
-  print.rotation.z = -0.027;
-  s.box(print, s.ebony, 0, 0, 0, 1.35, 1.67, 0.092, 0.023);
-  s.box(print, s.brass, 0, 0, 0.052, 1.263, 1.586, 0.022, 0.01);
-  s.box(print, "w#4b2b1c", 0, 0, 0.065, 1.231, 1.55, 0.019);
-  s.plane(
-    print,
-    surface(
-      texture(1024, 1408, (c) => {
-        const aging = c.createRadialGradient(500, 670, 240, 510, 680, 920);
-        aging.addColorStop(0, "#ffefd3");
-        aging.addColorStop(1, "#d1ac74");
-        c.fillStyle = aging;
-        c.fillRect(0, 0, 1024, 1408);
-        c.strokeStyle = "#8f6031";
-        c.lineWidth = 2;
-        for (const d of [44, 54])
-          c.strokeRect(d, d, 1024 - 2 * d, 1408 - 2 * d);
-        c.fillStyle = "#372820";
-        c.textAlign = "center";
-        c.font = "italic 83px Georgia";
-        c.fillText("If—", 512, 147);
-        c.font = "24px Georgia";
-        c.fillText("R U D Y A R D    K I P L I N G", 512, 198);
-        c.textAlign = "left";
-        c.font = "27px Georgia";
-        poem
-          .split("\n")
-          .forEach((line, i) => c.fillText(line, 213, 259 + i * 30.5, 628));
-      }),
-    ),
-    0,
-    0,
-    0.078,
-    1.172,
-    1.49,
-  );
+  const print = framedPoem(s, g);
+  // The print's old frame now holds a botanical study.
+  illustration(s, side, 0.026, 0.17, 0, 1.21, 1.51, (c) => {
+    c.fillStyle = "#e4cea0";
+    c.fillRect(0, 0, 512, 512);
+    c.strokeStyle = "#9f7847";
+    c.strokeRect(28, 28, 456, 456);
+    c.translate(225, 459);
+    c.rotate(0.16);
+    for (let i = 0; i < 15; i++) {
+      c.fillStyle = i % 2 ? "#3b563f" : "#6d784d";
+      c.fillRect(0, -25, 4, 26);
+      c.translate(0, -24);
+      for (const side of [-1, 1]) {
+        c.save();
+        c.scale(side, 1);
+        const w = 40 + 98 * Math.sin((i * pi) / 15);
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.quadraticCurveTo(w * 0.3, -48, w, -60);
+        c.quadraticCurveTo(w * 0.7, -17, 0, 0);
+        c.fill();
+        c.restore();
+      }
+    }
+  });
   illustration(s, side, 1.72, 0, 0, 1.26, 1.31, (c) => {
     c.fillStyle = "#e4c79a";
     c.fillRect(0, 0, 512, 512);

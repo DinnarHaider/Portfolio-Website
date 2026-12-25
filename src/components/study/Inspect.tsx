@@ -5,10 +5,6 @@ import {
   Compass,
   Globe2,
   BookOpen,
-  Cloud,
-  Castle,
-  Clock3,
-  Orbit,
 } from "lucide-react";
 import { useRef, useEffect } from "react";
 import { qualities, type Quality } from "./protocol";
@@ -17,10 +13,6 @@ import { titles } from "./titles";
 const choices = [
   [6, "Framed poem", BookOpen],
   [10, "Bookshelves", Globe2],
-  [11, "Window view", Cloud],
-  [12, "Chessboard", Castle],
-  [13, "Newton’s cradle", Orbit],
-  [7, "Local clock", Clock3],
 ] as const;
 export function Discover({
   open,
@@ -77,40 +69,39 @@ export function Discover({
             {label}
           </button>
         ))}
-        <label className="graphics">
-          Graphics
-          <select
-            value={quality}
-            onChange={(event) => change(event.target.value as Quality)}
-          >
-            {qualities.map((q) => (
-              <option key={q} value={q}>
-                {q[0].toUpperCase() + q.slice(1)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <details className="advanced">
+          <summary>Advanced settings</summary>
+          <label className="graphics">
+            Graphics
+            <select
+              value={quality}
+              onChange={(event) => change(event.target.value as Quality)}
+            >
+              {qualities.map((q) => (
+                <option key={q} value={q}>
+                  {q[0].toUpperCase() + q.slice(1)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </details>
       </div>
     </details>
   );
 }
 type Props = {
-  view: number;
   back: () => void;
   book: number;
   select: (i: number) => void;
-  action: () => void;
-  played: boolean;
+
   live: boolean;
   spin: () => void;
 };
 export function Inspect({
-  view,
   back,
   book,
   select,
-  action,
-  played,
+
   live,
   spin,
 }: Props) {
@@ -124,50 +115,31 @@ export function Inspect({
         <ArrowLeft />
         Room
       </button>
-      {view === 6 && (
-        <>
-          <div className="catalog">
-            <button
-              aria-label="Previous book"
-              onClick={() => select((book + titles.length - 1) % titles.length)}
-            >
-              <ChevronLeft />
-            </button>
-            <div aria-live="polite">
-              <strong>{titles[book][0]}</strong>
-              <small>{titles[book][1]}</small>
-            </div>
-            <button
-              aria-label="Next book"
-              onClick={() => select((book + 1) % titles.length)}
-            >
-              <ChevronRight />
-            </button>
-          </div>
-          {live && (
-            <button className="spin" onClick={spin}>
-              <Globe2 />
-              Spin globe
-            </button>
-          )}
-        </>
+
+      <div className="catalog">
+        <button
+          aria-label="Previous book"
+          onClick={() => select((book + titles.length - 1) % titles.length)}
+        >
+          <ChevronLeft />
+        </button>
+        <div aria-live="polite">
+          <strong>{titles[book][0]}</strong>
+          <small>{titles[book][1]}</small>
+        </div>
+        <button
+          aria-label="Next book"
+          onClick={() => select((book + 1) % titles.length)}
+        >
+          <ChevronRight />
+        </button>
+      </div>
+      {live && (
+        <button className="spin" onClick={spin}>
+          <Globe2 />
+          Spin globe
+        </button>
       )}
-      {view === 8 &&
-        (live ? (
-          <button className="experiment" onClick={action}>
-            {played ? "Reset position" : "Play 5. d3"}
-          </button>
-        ) : (
-          <span className="experiment">Spanish Opening · after 4…Nf6</span>
-        ))}
-      {view === 9 &&
-        (live ? (
-          <button className="experiment" onClick={action}>
-            Release pendulum
-          </button>
-        ) : (
-          <span className="experiment">Newton’s cradle</span>
-        ))}
     </div>
   );
 }

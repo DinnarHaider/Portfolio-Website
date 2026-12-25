@@ -1,7 +1,6 @@
 import { chess, cradle } from "./mechanisms";
 import { occlusion, reflections } from "./reflections";
 import * as T from "three";
-import { weather } from "./weather";
 import { combine } from "./batch";
 import { details } from "./details";
 import { machines } from "./machines";
@@ -10,7 +9,6 @@ import { library, plant, stack } from "./library";
 import { curtains, walls } from "./walls";
 import { Studio, pi } from "./studio";
 import { architecture, desk, chair, lantern } from "./furniture";
-import { garden } from "./outside";
 import { lighting, lamps } from "./lighting";
 import { clockTime, life } from "./life";
 export function room(
@@ -27,10 +25,9 @@ export function room(
   chair(s);
   lantern(s);
   const top = desk(s),
-    out = garden(s),
     lamp = lamps(s, top);
   const { bookcase, globe, browse, volumes } = library(s),
-    { clock, hands, print } = walls(s),
+    { hands, print } = walls(s),
     drapes = curtains(s);
   const plantPot = plant(s, s.root, 1.87, 1.34, -3.02, 0.67);
   plant(s, s.root, -3.87, 0.03, -1.52, 1.44);
@@ -48,12 +45,11 @@ export function room(
     reveal,
   } = machines(s, top);
   const { book, journal, spine, leaf, model, turn } = papers(s, top);
-  const light = lighting(s, out, lamp, low),
-    air = life(s),
-    glass = weather(s);
+  const light = lighting(s, lamp, low),
+    air = life(s);
   occlusion(s, top);
-  const game = chess(s),
-    pendulum = cradle(s);
+  chess(s);
+  const pendulum = cradle(s);
   const objects = [
     journal,
     laptop,
@@ -62,20 +58,15 @@ export function room(
     lamp.lamp,
     globe,
     print,
-    clock,
+    letters,
     frame,
     model,
     bookcase,
-    out.pane,
-    game.board,
-    pendulum.stand,
-    letters,
     ...volumes,
   ];
   for (const group of [plantPot, model, lamp.lamp]) combine(group, []);
   combine(carriage, [paper]);
   combine(s.root, [
-    game.pawn,
     flap,
     card,
     ...pendulum.swings,
@@ -93,16 +84,13 @@ export function room(
   const probe = reflections(s, radiance);
   let previous = -1,
     previousOn = false,
-    settled = false,
-    wet = 0;
+    settled = false;
   return {
     s,
     objects,
     light,
     globe,
     highlight,
-    game,
-    pendulum,
     update(
       t: number,
       dt: number,
@@ -115,7 +103,7 @@ export function room(
       letter = 0,
     ) {
       if (!settled || previous !== mode || previousOn !== on || mix < 1) {
-        wet = light.update(mode, on, mix);
+        light.update(mode, on, mix);
         previous = mode;
         previousOn = on;
         settled = mix === 1;
@@ -123,9 +111,10 @@ export function room(
           light.sun.intensity * 0.092 + (0.24 * lamp.corner.intensity) / 7,
         );
       }
-      out.weather(t, dt, wet);
+
       air(t, mode);
-      glass(t, wet, mode, mix);
+      pendulum.step(t);
+
       const seconds = clockTime(),
         h = Math.floor(seconds / 3600),
         m = Math.floor(seconds / 60) % 60,

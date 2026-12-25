@@ -1,18 +1,18 @@
 # The Digital Study
 
-The visitor stands on the working side of the desk. The camera looks just past the laptop toward a window above the foothills. The angle lets the paper, mechanical keys and writing tools read as objects a visitor could reach for. A lamp and bookcase balance the armchair and reading light. The study is an imagined setting inspired by Pakistan. The objects and location belong to that fictional setting.
+The visitor stands on the working side of the desk. The camera looks just past the laptop toward a brass-framed edition of *If—* above the desk. The angle lets the paper, mechanical keys and writing tools read as objects a visitor could reach for. A lamp and bookcase balance the armchair and reading light. The study is an imagined setting inspired by Pakistan. The objects and location belong to that fictional setting.
 
 ## Visual hierarchy
 
-The amber pool on walnut should be the brightest warm area. Rain and distant buildings give the eye a second, cool focal point. Between those two colors are Oxford green walls, wine-red textiles and brass linework. Use the same green and ivory for the published pages. Newsreader sets the name, text and headings. Manrope sets the controls and IBM Plex Mono handles code and small metadata.
+The amber pool on walnut should be the brightest warm area. The midnight-blue print and its engraved foothills give the eye a second, cool focal point. Between those two colors are Oxford green walls, wine-red textiles and brass linework. Use the same green and ivory for the published pages. Newsreader sets the name, text and headings. Manrope sets the controls and IBM Plex Mono handles code and small metadata.
 
 Four restrained points of light sit over the journal, computer, textbook and typewriter. A visible link to each section accompanies the spatial navigation. Let the room recede when reading begins. Keep the four time settings separate from the reader’s paper preference.
 
 ## Details to keep
 
-The journal leaf carries a small study of the same hills visible outside. A ribbon on About echoes the red bookmark. The laptop screen and project index share a teal accent and workspace label. The brass icosahedron beside the textbook slowly turns. The typewritten lines describe rain coming across the hills. These are small pieces of original set dressing. The public archive remains under the owner’s control.
+The journal leaf carries a small study of the same hills engraved on the print. A ribbon on About echoes the red bookmark. The laptop screen and project index share a teal accent and workspace label. The brass icosahedron beside the textbook slowly turns. The typewritten lines describe rain coming across the hills. These are small pieces of original set dressing. The public archive remains under the owner’s control.
 
-The portrait frame uses a star chart until a local image is configured. The framed print is a typesetting of Rudyard Kipling’s public-domain poem *If—*, published in *Rewards and Fairies* (1910). Book spines use original title treatments. The home view always starts on the rainy evening setting for a new visitor.
+The portrait frame uses a star chart until a local image is configured. The framed print is a typesetting of Rudyard Kipling’s public-domain poem *If—*, published in *Rewards and Fairies* (1910). Book spines use original title treatments. The home view always starts on the evening setting for a new visitor.
 
 ## Art and licensing
 

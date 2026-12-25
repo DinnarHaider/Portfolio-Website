@@ -8,8 +8,6 @@ export type State = {
   lamp: boolean;
   active: boolean;
   selected: number;
-  played: boolean;
-  pulse: number;
 };
 export type Size = { width: number; height: number; dpr: number };
 export type Command =
