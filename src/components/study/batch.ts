@@ -57,6 +57,8 @@ export function combine(root: T.Group, movable: T.Object3D[]) {
     material.color.set(0xffffff);
     material.vertexColors = true;
     const mesh = new T.Mesh(mergeGeometries(geometries), material);
+    // Vertices already use pivot-local coordinates. Parent transforms still propagate.
+    mesh.matrixAutoUpdate = false;
     mesh.castShadow = meshes[0].castShadow;
     mesh.renderOrder = meshes[0].renderOrder;
     mesh.receiveShadow = meshes[0].receiveShadow;

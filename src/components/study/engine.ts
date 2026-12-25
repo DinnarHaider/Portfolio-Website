@@ -6,13 +6,6 @@ import { shot, place, projector, type Shot } from "./camera";
 import { adapt, scale, budgets } from "./quality";
 import type { Command, Input, Result, Tier } from "./protocol";
 
-async function portrait(url: string) {
-  if (!url) return;
-  try {
-    const response = await fetch(new URL(url, self.location.origin));
-    if (response.ok) return await createImageBitmap(await response.blob());
-  } catch {} // Missing portraits use the original star chart.
-}
 function mixPose(from: Shot, to: Shot, out: Shot, u: number) {
   for (let i = 0; i < 3; i++) {
     out.eye[i] = T.MathUtils.lerp(from.eye[i], to.eye[i], u);
@@ -28,6 +21,7 @@ export async function start(
   gl: WebGL2RenderingContext,
   software: boolean,
   post: (message: Result) => void,
+  pending: Promise<ImageBitmap | undefined>,
 ) {
   let { size, state } = initial;
   const auto = initial.quality === "auto" && !software;
@@ -48,7 +42,7 @@ export async function start(
   renderer.shadowMap.autoUpdate = false;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.07;
-  const pending = portrait(initial.photo);
+
   const probe = radiance();
   const camera = new T.PerspectiveCamera(44, 1, 0.045, 48);
   const parallel = !software && gl.getExtension("KHR_parallel_shader_compile");
@@ -67,17 +61,17 @@ export async function start(
   sun.autoUpdate = task.autoUpdate = false;
   function resize() {
     const ratio = scale(size, tier);
-    renderer.setSize(
-      Math.max(1, Math.floor(size.width * ratio)),
-      Math.max(1, Math.floor(size.height * ratio)),
-      false,
-    );
+    const width = Math.max(1, Math.floor(size.width * ratio));
+    const height = Math.max(1, Math.floor(size.height * ratio));
+    if (initial.canvas.width !== width || initial.canvas.height !== height)
+      renderer.setSize(width, height, false);
     const budget = budgets[tier];
     for (const [shadow, res] of [
       [sun, budget.sun],
       [task, budget.task],
     ] as const) {
-      if (shadow.mapSize.x === res && shadow.map) continue;
+      if (shadow.mapSize.x === res && (shadow.map || shadow.needsUpdate))
+        continue;
       shadow.mapSize.setScalar(res);
       shadow.map?.setSize(res, res);
       shadow.needsUpdate = true;
@@ -294,6 +288,13 @@ export async function start(
         else wake(0);
         break;
       case "input":
+        if (
+          !message.input.spin &&
+          input.x === message.input.x &&
+          input.y === message.input.y &&
+          input.hover === message.input.hover
+        )
+          return;
         input = message.input;
         if (input.spin) spin = input.spin;
         if (state.view === 0 || input.spin) wake(input.spin ? 3400 : 860);

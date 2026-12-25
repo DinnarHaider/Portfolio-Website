@@ -1,3 +1,4 @@
+import { portrait } from "./portrait";
 import type { Command, Result } from "./protocol";
 import type { start } from "./engine";
 const post = (data: Result) => self.postMessage(data);
@@ -29,9 +30,13 @@ async function boot(data: Extract<Command, { kind: "start" }>) {
   canvas.addEventListener("webglcontextlost", () => {
     if (!closed) post({ kind: "fail" });
   });
+  const image = portrait(data.photo);
   const { start } = await import("./engine");
-  if (closed) return;
-  runtime = await start(data, gl, software, post);
+  if (closed) {
+    (await image)?.close();
+    return;
+  }
+  runtime = await start(data, gl, software, post, image);
   if (closed) {
     runtime.dispose();
     return;

@@ -166,7 +166,11 @@ async function run(port) {
   });
   try {
     const p = await b.newPage({
-      viewport: { width: 1440, height: 900 },
+      viewport: process.env.STUDY_PHONE
+        ? { width: 390, height: 844 }
+        : { width: 1440, height: 900 },
+      deviceScaleFactor: process.env.STUDY_PHONE ? 2 : 1,
+      hasTouch: !!process.env.STUDY_PHONE,
       reducedMotion: "no-preference",
     });
     p.on("pageerror", (e) => console.error(e.stack?.slice(0, 700)));
@@ -250,8 +254,8 @@ async function run(port) {
               stage.dispatchEvent(
                 new PointerEvent("pointermove", {
                   bubbles: true,
-                  clientX: 720 + 595 * Math.sin(3 * t),
-                  clientY: 450 + 380 * Math.cos(4 * t),
+                  clientX: innerWidth * (0.5 + (595 / 1440) * Math.sin(3 * t)),
+                  clientY: innerHeight * (0.5 + (380 / 900) * Math.cos(4 * t)),
                 }),
               );
               if (t < 8) requestAnimationFrame(move);
@@ -264,7 +268,10 @@ async function run(port) {
         ...globalThis.audit,
         gpuTimes: globalThis.finishGpu(),
       }));
-      const ready = await p.evaluate(() => globalThis.audit.ready);
+      const { ready, lcp } = await p.evaluate(() => ({
+        ready: globalThis.audit.ready,
+        lcp: globalThis.audit.lcp,
+      }));
       const { frames, gpu, width, memory } = data;
       if (frames.length < 2) throw new Error("No continuous frames captured");
       const intervals = frames
@@ -277,6 +284,7 @@ async function run(port) {
         width,
         memory,
         ready,
+        lcp,
         fps: (1000 * (frames.length - 1)) / (frames.at(-1)[0] - frames[0][0]),
         p95: intervals[Math.floor(intervals.length * 0.95)],
       };

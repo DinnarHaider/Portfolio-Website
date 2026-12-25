@@ -2,10 +2,17 @@ import * as T from "three";
 
 // The study uses standard opaque or glass finishes without transmission.
 // Skip the direct BRDF where its visibility or cosine factor is zero.
-const lighting = T.ShaderChunk.lights_fragment_begin.replaceAll(
-  "RE_Direct( directLight,",
-  "if (directLight.visible && dot(geometryNormal, directLight.direction)>0.0) RE_Direct( directLight,",
-);
+// A back-facing direct light contributes zero, including its shadow.
+// Test before the PCF taps as well as before the BRDF.
+const lighting = T.ShaderChunk.lights_fragment_begin
+  .replaceAll(
+    "directLight.visible && receiveShadow",
+    "directLight.visible && receiveShadow && dot(geometryNormal, directLight.direction)>0.0",
+  )
+  .replaceAll(
+    "RE_Direct( directLight,",
+    "if (directLight.visible && dot(geometryNormal, directLight.direction)>0.0) RE_Direct( directLight,",
+  );
 export function prepareSurfaces(root: T.Object3D) {
   // A neutral texel and default color let plain and painted meshes use one
   // program. Reuse the color sample only when the roughness map is identical.
