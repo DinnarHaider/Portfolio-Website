@@ -134,8 +134,8 @@ export function Orbit() {
     </div>
   );
 }
-export function Parabola() {
-  const [a, set] = useState(1);
+export function Parabola({initial=1}:{initial?:number}={}) {
+  const [a, set] = useState(initial);
   return (
     <div className="note">
       <svg
