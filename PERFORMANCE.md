@@ -166,3 +166,28 @@ Readiness is the page's live flag after the first render submission. FPS uses ac
 The worker overlaps shader linking with procedural painting, reuses texture samples on matching maps and uploads textures while programs link. Indexed merges in local coordinates reduce submissions while retaining moving parts and the original geometry. The rainy study still reaches 170,502 triangles. Texture sizes, camera settings, shadow budgets, lights and adaptive thresholds are unchanged. A 3.2 MB optional texture sheet showed no repeatable startup improvement and was discarded.
 
 See [the renderer guide](3D_GUIDE.md) for the short profiling command. For future comparisons keep graphics settings fixed and record power state, frame intervals, drawing buffer size and several trials on each target device.
+
+## Four-phase release review
+
+Compared local Turbopack production builds of decee95 and the revised study in Chrome 159 on Intel ADL GT2 via ANGLE. Each pair uses fresh browser sessions in alternating order. Auto quality, no network throttling, local files, no hosted data. These are two samples per condition on a shared laptop. Other tests ran during parts of the measurements. The phone profile uses touch, a 390 × 844 viewport and device scale factor 2 on the same GPU.
+
+| View and build | Live ready, seconds | Active FPS | LCP, ms | Frame interval p95, ms | Final buffer width, px |
+| --- | --- | --- | --- | --- | --- |
+| Desktop 1440 × 900 before | 5.66 / 5.55 | 30.0 / 29.5 | 648 / 592 | 71.5 / 77.6 | 967 / 967 |
+| Desktop after | 5.87 / 5.85 | 33.0 / 34.2 | 552 / 504 | 71.8 / 72.1 | 967 / 967 |
+| Phone before | 4.37 / 5.64 | 39.2 / 35.7 | 448 / 564 | 66.1 / 70.0 | 436 / 436 |
+| Phone after | 4.56 / 6.77 | 43.5 / 30.7 | 424 / 636 | 51.6 / 69.2 | 643 / 319 |
+
+The desktop mean rose from 29.7 to 33.6 submitted frames per second. Mean sampled GPU time fell from 23.7 to 21.9 ms across the desktop trials, using 40 timer queries per trial. Live readiness took about 0.25 seconds longer on desktop. The phone samples varied in resolution and timing, so no consistent phone improvement is established. The desktop targets of 60 FPS and startup below five seconds remain open. The fallback remains interactive while WebGL initializes.
+
+The shader skips shadow sampling for direct light falling behind the surface. Batches retain their local transform, duplicate input and resize events avoid redundant work, and portrait requests overlap the engine import. The original quality thresholds, cameras, effects and geometry remain. Desktop runs reported 86 geometries, 70 textures, 32 programs and approximately 68.5 MiB of tracked texture storage in both builds. All 82 fallback views were regenerated and compared at 160 pixels wide. Mean absolute RGB difference was 0.41 on a 0–255 scale, with the largest per-image mean at 0.72. Projection files stayed identical.
+
+Direct Projects loads requested zero room assets. Encoded scripts changed from 179,502 to 178,646 bytes. First contentful paint was 204 ms before and 284 ms after. Across three navigation cycles the revised page kept 351 event listeners and 197 DOM nodes. Sampled JS heap rose from 3.96 MB to 4.24 MB. Longer sessions and field data are still needed to assess leaks and real-user interaction latency.
+
+Run `STUDY_PROFILE=auto node scripts/audit.mjs desktop 3131` and repeat with `STUDY_PHONE=1 STUDY_PROFILE=auto node scripts/audit.mjs phone 3131`. Screenshots and profiles are stored in reviews/perf by label. The two release runs use desktop-a, desktop-b, phone-a and phone-b. Port 3132 was the baseline and 3131 the revised build.
+
+### Lighthouse and release checks
+
+Final local production homepage scores were 95 mobile and 100 desktop for performance. Both profiles scored 100 for accessibility, best practices and SEO. Mobile LCP was 0.9 s, blocking time 260 ms and layout shift 0. Desktop LCP was 0.3 s, blocking time 0 ms and layout shift 0. An earlier mobile run alongside other tests scored 77 with 1,100 ms of blocking time. Scores vary with load. These lab checks used an empty file library. They do not measure hosted latency, field INP or physical handset rendering.
+
+The final reports are reviews/launch/mobile-final.json and desktop-final.json. The study comparison is reviews/launch/before-after.png, with the earlier version on the left. The reviews directory is local and excluded from Git.
