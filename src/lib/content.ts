@@ -1,3 +1,4 @@
+import {catalog,entryFor,enabled} from "./cms/public";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { site } from "@/config/site";
@@ -26,7 +27,7 @@ async function loadEntries(section: Collection) {
   if (new Set(all.map((e) => e.slug)).size !== all.length)
     throw Error("Duplicate slug in " + section);
   let merged = all;
-  if (section === "writing" && site.feed) {
+  if (section === "writing" && site.feed && !enabled) {
     const res = await fetch(site.feed, {
       cache: "force-cache",
       signal: AbortSignal.timeout(10000),
@@ -34,11 +35,16 @@ async function loadEntries(section: Collection) {
     if (!res.ok) throw Error("Feed returned " + res.status);
     merged = mergeFeed(all, await res.text());
   }
-  return published(merged, site.preview).sort((a, b) =>
+  const library=await catalog()
+  const db=library.flatMap(item=>{const e=entryFor(item,library);return e?.section===section?[e]:[]})
+  const available=published(merged,site.preview).filter(v=>!db.some(r=>r.slug===v.slug))
+  return [...available,...db].sort((a, b) =>
     section === "learn"
-      ? a.order - b.order
+      ? compareOrder(a.ordering||[a.order],b.ordering||[b.order])
       : (b.date || b.year || "").localeCompare(a.date || a.year || ""),
   );
 }
 
 export const entries = cache(loadEntries);
+
+function compareOrder(a:number[],b:number[]){for(let i=0;i<Math.min(a.length,b.length);i++)if(a[i]!==b[i])return a[i]-b[i];return a.length-b.length}

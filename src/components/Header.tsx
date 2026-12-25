@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Sun,
+  Mail,Sun,
   Moon,
   Search,
   Menu,
@@ -33,7 +33,7 @@ export function preferStill() {
   constrained = true;
   window.dispatchEvent(new Event("effects"));
 }
-export function useEffects() {
+export function useEffects(still=false) {
   const [active, setActive] = useState(false);
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
@@ -51,7 +51,7 @@ export function useEffects() {
         (choice
           ? choice === "on"
           : !media.matches &&
-            site.quality !== "still" &&
+            !still&&site.quality !== "still" &&
             !net?.saveData &&
             !net?.effectiveType.includes("2g")) &&
           supports3D() &&
@@ -65,14 +65,14 @@ export function useEffects() {
       media.removeEventListener("change", sync);
       window.removeEventListener("effects", sync);
     };
-  }, []);
+  }, [still]);
   return active;
 }
-export default function Header() {
+export default function Header({name,still}:{name:string;still:boolean}) {
   const path = usePathname(),
     current = path.split("/")[1] || "";
   const [open, setOpen] = useState(false);
-  const active = useEffects();
+  const active = useEffects(still);
   const [unavailable, setUnavailable] = useState(false);
   useEffect(() => {
     if (open) document.querySelector<HTMLAnchorElement>("#primary a")?.focus();
@@ -106,7 +106,7 @@ export default function Header() {
         if ((e.target as Element).closest("a")) setOpen(false);
       }}
     >
-      <Link href="/" aria-label={site.name + " home"} className="brand">
+      <Link href="/" aria-label={name + " home"} className="brand">
         <svg
           viewBox="0 0 48 48"
           aria-hidden="true"
@@ -122,7 +122,7 @@ export default function Header() {
             d="m24 1 2 6 5 2-5 2-2 6-2-6-5-2 5-2z"
           />
         </svg>
-        {site.name}
+        {name}
       </Link>
       <nav id="primary" aria-label="Main" className={open ? "open" : ""}>
         {sections.map((s) => (
@@ -142,6 +142,7 @@ export default function Header() {
             <span>Room</span>
           </Link>
         )}
+        <button className="contact" aria-label="Open calling card" onClick={()=>{setOpen(false);window.dispatchEvent(new Event("study-contact"))}}><Mail/></button>
         <Link
           href="/search"
           aria-label="Search"

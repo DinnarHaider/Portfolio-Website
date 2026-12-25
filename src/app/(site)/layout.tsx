@@ -1,20 +1,22 @@
 import { meta, jsonLd } from "@/lib/metadata";
 import { SearchDialog } from "@/components/Search";
 import "./globals.css";
-import { site } from "@/config/site";
+import {publicSite} from "@/lib/cms/public";import CallingCard from "@/components/CallingCard";
 import Header from "@/components/Header";
 import Stage from "@/components/study/Stage";
-export const metadata = {
-  ...meta("/", site.name),
-  title: { default: site.name, template: "%s — " + site.name },
-  description: site.description,
-};
-export default function Layout({ children }: { children: React.ReactNode }) {
+export async function generateMetadata(){
+ const p=await publicSite(),s=p.settings
+ const title=s.seoTitle||s.websiteTitle||p.name
+ return {...meta("/",title,s.seoDescription||p.description,false,p),title:{default:title,template:"%s — "+(s.websiteTitle||p.name)},icons:s.favicon?{icon:s.favicon}:undefined}
+}
+export default async function Layout({ children }: { children: React.ReactNode }) {
+ const site=await publicSite(),{settings:s,links,name,email,photo}=site
+ const theme=["dark","sepia"].includes(s.theme||"")?s.theme:"light"
   return (
     <>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}`,
+            __html: `try{const t=localStorage.getItem('theme')||'${theme}';if(t)document.documentElement.dataset.theme=t}catch{}`,
           }}
         />
         <a href="#main" className="skip">
@@ -26,15 +28,17 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             __html: jsonLd({
               "@type": "Person",
               name: site.name,
-              sameAs: [site.substack],
+              sameAs: links.map(l=>l.url),
               url: site.url || undefined,
             }),
           }}
         />
-        <Header />
+        <Header name={s.displayName||name} still={s.effects==="Off"||s.quality==="still"}/>
+ <CallingCard data={{name,links,email,contact:site.about?.fields.contact}}/>
         <SearchDialog />
         <main id="main">{children}</main>
-        <Stage />
+        <Stage photo={photo} defaults={{quality:s.quality,lighting:s.lighting,effects:s.effects,interactions:s.interactions}}/>
+ {s.copyright&&<small className="site-credit">{s.copyright}</small>}
       </>
   );
 }

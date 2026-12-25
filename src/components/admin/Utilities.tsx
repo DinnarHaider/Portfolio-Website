@@ -1,4 +1,7 @@
 "use client"
+// Full document navigation rechecks the session and honors the editor's
+// beforeunload guard. Do not prefetch protected documents.
+/* eslint-disable @next/next/no-html-link-for-pages */
 import {useState} from "react"
 import {send} from "./client"
 import type {Tools} from "./Dashboard"
@@ -35,7 +38,8 @@ function Asset({m,run,notify,replace}:{m:Media;run:Tools["run"];notify:Tools["no
  return <form className="panel" onSubmit={e=>{e.preventDefault();const data=new FormData(e.currentTarget);const visible=data.has("visible")
  if(visible&&!m.visible&&!confirm("Make this file accessible to anyone with its URL?"))return
  void run({action:"asset",id:m.id,data:{...Object.fromEntries(data),visible}})}}>
- {m.mime!=="application/pdf"&&<div className="gallery">{/* eslint-disable-next-line @next/next/no-img-element */}<img loading="lazy" src={url} alt={m.alt}/></div>}
+ {m.mime!=="application/pdf"&&<div className="gallery">{/* eslint-disable-next-line @next/next/no-img-element */}
+<img loading="lazy" src={url} alt={m.alt}/></div>}
  <small>{m.mime} · {Math.ceil(m.bytes/1000)} KB · {m.visible?"Public":"Private"}</small>
  {(["name","folder","alt","caption"] as const).map(k=><label key={k}>{k==="alt"?"Alternative text":k[0].toUpperCase()+k.slice(1)}<input name={k} defaultValue={m[k]}/></label>)}
  <label><input type="checkbox" name="visible" defaultChecked={m.visible}/> Public access</label>

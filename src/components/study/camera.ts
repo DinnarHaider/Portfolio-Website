@@ -21,6 +21,7 @@ export function shot(view: number, aspect: number, full = false): Shot {
     [[0.16, 2.92, -0.28], [0.42, 2.7, -6], 46],
     [[-3.064, 2.89, 1.582], [-3.48, 1.155, 0.225], 43],
     [[-0.75, 2.016, -1.35], [-0.718, 1.608, -3.1], 40],
+  [[2.04,2.5,2.35],[1.91,1.38,1.78],40],
   ];
   const [eye, look, fov] = focus[view];
   if (view === 0) {
@@ -45,7 +46,7 @@ export function shot(view: number, aspect: number, full = false): Shot {
     };
   }
   if (view >= 6) {
-    const span = [0.578, 0.48, 0.354, 0.34][view - 6];
+    const span = [0.578, 0.48, 0.354, 0.34,0.325][view - 6];
     return {
       eye,
       look,
@@ -107,18 +108,19 @@ const local: Point[] = [
   [0, 0, 0],
   [0, 0.11, 0],
   [0, 0.23, 0],
+  [0,0.038,0.036],
   ...Array.from({ length: 16 }, (): Point => [0, 0, 0.213]),
 ];
 // Keep a reusable set of projections for each camera. Only the visible
 // controls need coordinates, and only when a pose actually changed.
 export function projector(objects: T.Object3D[]) {
   const point = new T.Vector3();
-  const home = local.slice(0, 14).map(() => [0, 0]);
-  const shelf = local.slice(14).map(() => [0, 0]);
+  const home = local.slice(0, 15).map(() => [0, 0]);
+  const shelf = local.slice(15).map(() => [0, 0]);
   return (camera: T.Camera, books = false) => {
     const output = books ? shelf : home;
     for (let i = 0; i < output.length; i++) {
-      const j = books ? 14 + i : i;
+      const j = books ? 15 + i : i;
       objects[j].localToWorld(point.fromArray(local[j])).project(camera);
       output[i][0] = (1 + point.x) / 2;
       output[i][1] = (1 - point.y) / 2;

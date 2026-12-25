@@ -213,15 +213,30 @@ export function machines(s: Studio, top: T.Group) {
   for (let i = 0; i < 4; i++)
     s.box(letters, "#edd09a", 0, i * 0.008, 0, 0.702, 0.007, 0.408).rotation.y =
       0.07 * i - 0.21;
-  for (const side of [-1, 1])
-    s.rod(
-      letters,
-      "#b19262",
-      [0, 0.029, 0.036],
-      [side * 0.343, 0.029, -0.2],
-      0.004,
-    );
-  s.cyl(letters, "#8f2c24", 0, 0.038, 0.036, 0.063, 0.015);
+  // Hinge the triangular flap on the back fold. Carry the wax and the two
+  // existing seams with it, then slide a separate card out of the pocket.
+  const flap=group(letters,0,.029,-.2)
+  const triangle=new T.BufferGeometry()
+  triangle.setAttribute("position",new T.Float32BufferAttribute([-.343,0,0,0,0,.236,.343,0,0],3))
+  triangle.setAttribute("uv",new T.Float32BufferAttribute([0,0,.5,1,1,0],2))
+  triangle.computeVertexNormals()
+  s.mesh(flap,triangle,new T.MeshStandardMaterial({color:"#edd09a",side:T.DoubleSide}),0,0,0)
+  for(const side of [-1,1])s.rod(flap,"#b19262",[0,0,.236],[side*.343,0,0],.004)
+  s.cyl(flap,"#8f2c24",0,.009,.236,.063,.015)
+  const card=group(letters,0,.031,0)
+  s.box(card,"#fff1cd",0,0,0,.59,.004,.318)
+  const monogram=texture(512,256,c=>{
+   c.fillStyle="#fff1cd";c.fillRect(0,0,512,256)
+   c.strokeStyle="#be9155";c.lineWidth=2;c.strokeRect(12,12,488,232)
+   c.fillStyle="#6d2433";c.font="italic 76px Georgia";c.textAlign="center";c.fillText("DH",256,154)
+  })
+  s.plane(card,surface(monogram),0,.003,0,.59,.318,true)
+  const reveal=(amount:number)=>{
+   flap.rotation.x=-Math.PI*.85*T.MathUtils.smoothstep(amount,.08,.63)
+   const lift=T.MathUtils.smoothstep(amount,.53,1)
+   card.visible=lift>0;card.position.z=-lift*.16;card.position.y=.031+.23*lift;card.rotation.x=.22*lift
+  }
+  reveal(0)
   pen(s, letters, 0.39, 0.031, 0.013, 0.36);
-  return { laptop, writer, carriage, paper, cursor };
+  return { laptop, writer, carriage, paper, cursor,letters,flap,card,reveal };
 }

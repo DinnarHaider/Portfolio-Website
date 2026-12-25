@@ -121,3 +121,5 @@ Phase two separates public and administration layouts, adds server-only identity
 Phase three adds a responsive workspace with data-backed counts, recent activity, quick actions and content lists. Saves use database versions and separate scheduled and live snapshots.
 Phases four through six add editable journal sections, ordered profiles, project resources and a subject/course/chapter/lesson hierarchy. Shared editing includes draft autosave, publishing and restore controls.
 Phases seven and eight add rich writing, Markdown, KaTeX, validated interactive lesson blocks, private file uploads, Substack metadata import and JSON restore planning. The integration still needs a configured Supabase project.
+
+Phases nine through eleven connect published snapshots to the public interiors, metadata, feeds and search. The seal, flap and paper now move in the original desk group. Regenerated 82 fallback frames separately and updated the 15-object projection data. The card shares its content with the header and authenticated preview. Disposable PostgreSQL tests cover the migrations, role isolation, scheduled release, revision conflicts and restore rollback.

@@ -95,6 +95,7 @@ export async function start(
     startOpen = opened,
     startRaised = raised;
   let input: Input = { x: 0, y: 0, spin: 0, hover: -1 };
+  let letter=0,letterStart=0;
   let spin = 0,
     dx = 0,
     dy = 0,
@@ -227,6 +228,8 @@ export async function start(
     }
     const lighting =
       lightUntil > now && !software ? 1 - Math.exp(-4.7 * dt) : 1;
+    if(view===10)letter=T.MathUtils.clamp((now-letterStart-490)/920,0,1)
+    else if(letter)letter=Math.max(0,letter-dt*2.4)
     world.update(
       t,
       dt,
@@ -235,7 +238,7 @@ export async function start(
       lighting,
       Math.max(opened, lift),
       raised,
-      view === 6 ? state.selected : -1,
+      view === 6 ? state.selected : -1,letter,
     );
     world.game.move(view === 8 && state.played, dt);
     world.pendulum.step(dt, release);
@@ -318,7 +321,7 @@ export async function start(
           flight = now;
           project = true;
           // Refresh once on the final pose instead of twice per frame during a page turn.
-          deadline = now + 1150;
+          if(state.view===10)letterStart=now;deadline=now+(state.view===10?1650:1150);
         }
         if (prev.mode !== state.mode || prev.lamp !== state.lamp) {
           lightUntil = software ? now : now + 1350;

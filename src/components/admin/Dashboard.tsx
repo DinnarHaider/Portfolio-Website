@@ -1,4 +1,7 @@
 "use client"
+// Full document navigation rechecks the session and honors the editor's
+// beforeunload guard. Do not prefetch protected documents.
+/* eslint-disable @next/next/no-html-link-for-pages */
 import {useState,useEffect,useCallback} from "react"
 import {BookOpen,LayoutGrid,Contact,Layers,GraduationCap,Feather,Images,Link2,Settings,Archive,Trash2,LogOut,PanelLeft,SunMoon,ArrowUpRight,Plus,Clock,GripVertical,ChevronRight} from "lucide-react"
 import {blank,kinds,names,paths,single,states,type Kind,type Row,type Media} from "@/lib/cms/model"
@@ -13,7 +16,7 @@ export default function Dashboard({path,mfa}:{path:string[];mfa:boolean}){
  const [tiny,collapse]=useState(false),[dark,theme]=useState(false),[msg,say]=useState(""),[error,fail]=useState("")
  const [data,set]=useState<{items:Row[];assets:Media[]}>()
  const reload=useCallback(async()=>{const d=await send({action:"list"});set({items:d.items as Row[],assets:d.assets as Media[]})},[])
- useEffect(()=>{reload().catch(e=>fail(e.message));queueMicrotask(()=>theme(localStorage.getItem("admin-theme")==="dark"))},[reload])
+ useEffect(()=>{queueMicrotask(()=>{void reload().catch(e=>fail(e.message));theme(localStorage.getItem("admin-theme")==="dark")})},[reload])
  useEffect(()=>{const t=setTimeout(()=>say(""),5500);return()=>clearTimeout(t)},[msg])
  const run=async(a:object)=>{try{await send(a);await reload();say("Changes saved.")}catch(e){say((e as Error).message)}}
  const route=path.join("/"),active=path[0]||""

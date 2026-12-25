@@ -84,12 +84,12 @@ try {
     );
     for (const [name, [width, height]] of Object.entries(sizes))
       if (path === "public/study/" + name + "0") {
-        pinsBySize[name] = { aspect: width / height, pins: pins.slice(0, 14) };
+        pinsBySize[name] = { aspect: width / height, pins: pins.slice(0, 15) };
       }
     if (/^public\/study\/(desk|tall)6-0$/.test(path))
       shelf[path.includes("tall") ? "tall" : "desk"] = {
         aspect: w / h,
-        pins: pins.slice(14),
+        pins: pins.slice(15),
       };
     writeFileSync(path + ".webp", Buffer.from(url.split(",")[1], "base64"));
   }

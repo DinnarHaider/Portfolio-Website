@@ -21,7 +21,7 @@ function date(e: Result) {
 function Artwork({ entry: e, number }: { entry: Result; number: number }) {
   const src = e.thumbnail || e.cover;
   return src ? (
-    <Image
+    <Image unoptimized={src.startsWith("/media/")||src.startsWith("http")}
       width={800}
       height={450}
       sizes="(max-width:760px) 90vw, 45vw"
@@ -161,7 +161,7 @@ function Project({
               .filter(Boolean)
               .join(" · ")}
           </div>
-          <h2>{e.title}</h2>
+          <h2>{e.icon} {e.title}</h2>
           <p>{e.description}</p>
           <div className="stack">
             {[e.status, ...e.technologies].filter(Boolean).join("  /  ")}
@@ -264,7 +264,7 @@ export default function Archive({
       <Link key={e.href} className="row" href={e.href}>
         <small>{date(e) || e.subject}</small>
         <div className="grow">
-          <h2>{e.title}</h2>
+          <h2>{e.icon} {e.title}</h2>
           <small>
             {[
               e.fixture && "Sample",
@@ -330,22 +330,22 @@ export default function Archive({
               <Link className="subject" href={e.href} key={e.href}>
                 <Artwork entry={e} number={rows.indexOf(e)} />
                 <div className="label">
-                  Subject · {rows.filter((v) => v.subject === e.title).length}{" "}
-                  {rows.filter((v) => v.subject === e.title).length === 1
+                  Subject · {rows.filter((v) => v.subject === e.title && (!v.level||v.level==="lesson")).length}{" "}
+                  {rows.filter((v) => v.subject === e.title && (!v.level||v.level==="lesson")).length === 1
                     ? "lesson"
                     : "lessons"}
                   {e.fixture && " · Sample"}
                 </div>
-                <h2>{e.title}</h2>
+                <h2>{e.icon} {e.title}</h2>
                 <p>{e.description}</p>
               </Link>
             ))}
           </div>
           {lessons.length > 0 && (
             <div className="chronicle">
-              <h2 className="label">Recent lessons</h2>
+              <h2 className="label">Lessons</h2>
               {lessons
-                .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
+                .sort((a,b)=> a.level||b.level?0:(b.date||"").localeCompare(a.date||""))
                 .map(line)}
             </div>
           )}

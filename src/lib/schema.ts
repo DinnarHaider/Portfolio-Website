@@ -67,6 +67,7 @@ export type Entry = z.infer<typeof schema> & {
   body: string;
   fixture: boolean;
   href: string;
+  stored?:boolean; author?:string; seoTitle?:string; seoDescription?:string; resources?:string[]; icon?:string; start?:string; completion?:string; level?:string; ordering?:number[];
 };
 export function parseEntry(
   file: string,

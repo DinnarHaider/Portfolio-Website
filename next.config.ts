@@ -3,6 +3,7 @@ const config: NextConfig = {
   outputFileTracingExcludes:
     process.env.PREVIEW_CONTENT === "true" ? {} : { "/*": ["./fixtures/**/*"] },
   serverExternalPackages: [
+    "shiki",
     "@shikijs/rehype",
     "@mdx-js/mdx",
     "remark-math",

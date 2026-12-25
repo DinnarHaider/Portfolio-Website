@@ -1,7 +1,7 @@
 import { meta } from "@/lib/metadata";
 import { notFound } from "next/navigation";
 import "./archive.css";
-import { site } from "@/config/site";
+import {site as defaults} from "@/config/site";import {publicSite} from "@/lib/cms/public";
 import { collections, type Collection } from "@/lib/schema";
 import { entries } from "@/lib/content";
 import { toResult } from "@/lib/search";
@@ -13,21 +13,21 @@ export function generateStaticParams() {
 export const dynamicParams = false;
 type Props = { params: Promise<{ section: Collection }> };
 export async function generateMetadata({ params }: Props) {
-  const { section } = await params;
+  const {section}=await params; const profile=await publicSite();const site={...defaults,...profile,projectsIntro:profile.settings.projectIntro||defaults.projectsIntro};
   return meta(
     "/" + section,
     section[0].toUpperCase() + section.slice(1),
-    {
+    profile.settings[section==="learn"?"learnDescription":section==="writing"?"writingDescription":"projectsDescription"]||{
       projects: "Project archive",
       writing: "Writing and publications",
       learn: "Lessons and collections",
     }[section] +
       " by " +
-      site.name,
+      site.name,false,profile,
   );
 }
 export default async function Index({ params }: Props) {
-  const { section } = await params;
+  const {section}=await params; const profile=await publicSite();const site={...defaults,...profile,projectsIntro:profile.settings.projectIntro||defaults.projectsIntro};
   if (!collections.includes(section)) notFound();
   const rows = (await entries(section)).map((e) =>
     toResult({
@@ -53,7 +53,7 @@ export default async function Index({ params }: Props) {
         {section === "projects" && site.projectsIntro && (
           <p>{site.projectsIntro}</p>
         )}
-        {section === "writing" && (
+        {section === "writing" && site.substack && (
           <a href={site.subscription || site.substack} className="subscribe">
             Subscribe on Substack <ArrowUpRight />
           </a>

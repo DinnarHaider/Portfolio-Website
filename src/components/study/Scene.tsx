@@ -1,10 +1,10 @@
 import { useEffect, useRef, type RefObject } from "react";
-import { site } from "@/config/site";
+
 import { explicitMotion, preferStill } from "../Header";
 import type { Command, Result, Input, State, Quality } from "./protocol";
 
 type Props = State & {
-  quality: Quality;
+  photo:string; quality: Quality;
   input: RefObject<Input>;
   ready: (ready: boolean) => void;
   failed: () => void;
@@ -14,7 +14,7 @@ type Props = State & {
 // Mount a single transferred canvas for a live session. Only explicit quality
 // changes replace the context. Route and lighting changes are small messages.
 export default function Scene({
-  input,
+  input,photo,
   quality,
   ready,
   failed,
@@ -104,7 +104,7 @@ export default function Scene({
           canvas: surface,
           quality,
           manual: explicitMotion(),
-          photo: site.photo,
+          photo,
           size: size(),
           state: state.current,
         };
@@ -148,6 +148,6 @@ export default function Scene({
       }
       ready(false);
     };
-  }, [input, quality, ready, failed, align]);
+  }, [input, photo, quality, ready, failed, align]);
   return <div className="live" ref={parent} aria-hidden="true" />;
 }

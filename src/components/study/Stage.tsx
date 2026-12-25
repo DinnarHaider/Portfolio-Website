@@ -97,7 +97,7 @@ const objects = [
   "Browse books",
   "Look outside",
   "Study the board",
-  "Pendulums",
+  "Pendulums","Connect",
 ];
 // Position the links on the server too. Scale the baked projection just as
 // object-fit: cover scales each source, before the first browser effect.
@@ -182,10 +182,21 @@ function Time({ mode, set }: { mode: number; set: (m: number) => void }) {
     </details>
   );
 }
-export default function Stage() {
+export default function Stage({photo,defaults}:{photo:string;defaults:{quality?:Quality|"still";lighting?:string;effects?:string;interactions?:string}}) {
+ const [approach,focusLetter]=useState(false)
+ useEffect(()=>{
+ if(!approach)return
+ const end=()=>focusLetter(false)
+ const timer=setTimeout(()=>window.dispatchEvent(new Event("study-contact")),1550)
+ const escape=(e:KeyboardEvent)=>{if(e.key==="Escape")end()}
+ window.addEventListener("study-return",end)
+ window.addEventListener("keydown",escape)
+ return()=>{clearTimeout(timer);window.removeEventListener("study-return",end);window.removeEventListener("keydown",escape)}
+ },[approach])
+
   const path = usePathname();
   const [quality, setQuality] = useState<Quality>(
-    site.quality === "still"
+    defaults.quality && defaults.quality!=="still"?defaults.quality:site.quality === "still"
       ? "auto"
       : site.quality === "medium"
         ? "balanced"
@@ -220,12 +231,12 @@ export default function Stage() {
   const [visited, visit] = useState(false);
   const [ready, markReady] = useState(false),
     [failed, setFailed] = useState(false);
-  const [mode, setMode] = useState(0),
+  const [mode, setMode] = useState(Math.max(0,skies.indexOf(defaults.lighting||""))),
     [lamp, toggle] = useState(true);
   const [notice, say] = useState(""),
     [full, expand] = useState(false);
   const [hint, dismiss] = useState(true);
-  const active = useEffects();
+  const active = useEffects(defaults.effects==="Off"||defaults.quality==="still");
   const live = active && !failed;
   const stage = useRef<HTMLDivElement>(null),
     pins = useRef<HTMLDivElement>(null);
@@ -262,7 +273,7 @@ export default function Stage() {
         const choice = qualities.find((q) => q === savedQuality);
         if (choice) setQuality(choice);
         const saved = Number(localStorage.getItem("study-time"));
-        if (skies[saved]) setMode(saved);
+        if (localStorage.getItem("study-time")!==null&&skies[saved]) setMode(saved);
       } catch {}
     }
     sync();
@@ -342,6 +353,11 @@ export default function Stage() {
   function interact(i: number) {
     highlight(-1);
     dismiss(false);
+    if(i===14){
+ if(live&&ready&&!matchMedia("(prefers-reduced-motion: reduce)").matches)focusLetter(true)
+ else window.dispatchEvent(new Event("study-contact"))
+ return
+ }
     if (i >= 10) {
       inspect(i - 4);
       play(false);
@@ -391,7 +407,7 @@ export default function Stage() {
       {shown && <Backdrop mode={mode} view={view} covered={live && ready} />}
       {awake && (
         <Guard fail={fail}>
-          <Scene
+          <Scene photo={photo}
             quality={quality}
             input={input}
             selected={selected}
@@ -400,7 +416,7 @@ export default function Stage() {
             mode={mode}
             lamp={lamp}
             active={shown && !reading}
-            view={shown ? view : lastView}
+            view={approach&&home?10:shown ? view : lastView}
             ready={markReady}
             failed={fail}
             align={align}
@@ -448,7 +464,7 @@ export default function Stage() {
       {home && detail === 0 && (
         <>
           <div
-            className="pins"
+            className="pins" inert={approach}
             ref={pins}
             aria-label="Objects in the study"
             role="group"
@@ -492,7 +508,7 @@ export default function Stage() {
                 <button
                   key={i}
                   {...attrs}
-                  hidden={!live && (i === 4 || i === 5)}
+                  hidden={(!live && (i === 4 || i === 5)) || (defaults.interactions==="Off"&&[4,5,7,9,12,13].includes(i))}
                   aria-pressed={i === 4 ? lamp : undefined}
                 >
                   {tag}

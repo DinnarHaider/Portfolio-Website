@@ -10,12 +10,12 @@ import {Quiz,Orbit,BinarySearch,Visualization,Parabola} from "./Demo"
 import {CopyCode} from "./Reading"
 import {isValidElement,type ReactNode} from "react"
 function Component({raw}:{raw:string}){
- try{
- const b=blockSchema.parse(JSON.parse(raw))
+ let b;try{b=blockSchema.parse(JSON.parse(raw))}catch{return <p>Invalid study block</p>}
  switch(b.type){
  case "Quiz":return <Quiz question={b.text} options={b.options!} answer={b.answer!}/>
  case "Equation":return <div dangerouslySetInnerHTML={{__html:katex.renderToString(b.text,{displayMode:true,trust:false,throwOnError:false,maxSize:20,maxExpand:500})}}/>
- case "Image":return <figure>{/* eslint-disable-next-line @next/next/no-img-element */}<img loading="lazy" src={b.src} alt={b.text}/><figcaption>{b.caption}</figcaption></figure>
+ case "Image":return <figure>{/* eslint-disable-next-line @next/next/no-img-element */}
+<img loading="lazy" src={b.src} alt={b.text}/><figcaption>{b.caption}</figcaption></figure>
  case "Orbit":return <Orbit/>
  case "Parabola":return <Parabola initial={b.value}/>
  case "BinarySearch":return <BinarySearch/>
@@ -25,7 +25,6 @@ function Component({raw}:{raw:string}){
  case "Footnote":return <small>{b.text}</small>
  default:return <aside className="note"><strong>{b.type}</strong><p>{b.text}</p></aside>
  }
- }catch{return <p>Invalid study block</p>}
 }
 async function Code({lang,source}:{lang:string;source:string}){
  const html=await codeToHtml(source,{theme:"github-dark",lang:["js","ts","python","html","css","bash","json"].includes(lang)?lang:"text"})

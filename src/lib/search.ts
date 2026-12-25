@@ -1,7 +1,7 @@
 import type { Entry } from "./schema";
 export function toResult(e: Entry) {
   const {
-    title,
+    icon,level,title,
     href,
     section,
     description,
@@ -27,7 +27,7 @@ export function toResult(e: Entry) {
     external,
   } = e;
   const text = [
-    title,
+    icon,level,title,
     description,
     e.subtitle,
     subject,
@@ -42,7 +42,7 @@ export function toResult(e: Entry) {
     .join(" ")
     .replace(/\s+/g, " ");
   return {
-    title,
+    icon,level,title,
     href,
     section,
     description,

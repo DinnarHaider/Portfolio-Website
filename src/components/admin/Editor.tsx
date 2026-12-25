@@ -78,7 +78,7 @@ export default function Editor({initial,items,assets,zone,notify,mfa}:Tools&{ini
  {allowed&&k!=="settings"&&<button onClick={()=>{show(!preview);if(!r.version||dirty)void save()}}><Eye/>Preview</button>}
  <button className="primary" disabled={busy} onClick={()=>save("publish")}>Publish</button></div>
  {error&&<p role="alert" className="danger">{error} <button onClick={()=>save()}>Retry</button></p>}
- {preview&&r.version>0&&<iframe title="Saved draft preview" key={r.version} className="preview" src={"/admin/preview/"+r.id}/>}
+ {preview&&r.version>0&&<iframe title="Saved draft preview" key={r.version} className="preview" src={"/preview/"+r.id}/>}
  {r.live&&<p>The public version stays live until you publish a replacement or unpublish it.</p>}
  <div className="panel">{mediaList}
  {single(k)&&k!=="about"?<h1>{d.title}</h1>:<label>{k==="about"?"Full name":"Title"}<input className="title" value={d.title} onChange={e=>edit({work:{...d,title:e.target.value},slug:single(k)||manual.current||r.live||r.queued?r.slug:slugify(e.target.value)})}/></label>}

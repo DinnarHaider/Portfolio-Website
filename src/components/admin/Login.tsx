@@ -1,4 +1,7 @@
 "use client"
+// Full document navigation rechecks the session and honors the editor's
+// beforeunload guard. Do not prefetch protected documents.
+/* eslint-disable @next/next/no-html-link-for-pages */
 import {useState,useEffect} from "react"
 import {BookOpen,ArrowRight} from "lucide-react"
 import {send} from "./client"
