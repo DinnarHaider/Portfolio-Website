@@ -14,7 +14,7 @@ import {
   type CSSProperties,
 } from "react";
 import Link from "next/link";
-import dynamic from "next/dynamic";
+import Scene from "./Scene";
 import { usePathname } from "next/navigation";
 import {
   CloudMoon,
@@ -30,7 +30,7 @@ import { sections, site } from "@/config/site";
 import { useEffects } from "../Header";
 import frames from "./pins.json";
 import { qualities, type Quality, type Input } from "./protocol";
-const Scene = dynamic(() => import("./Scene"), { ssr: false });
+
 // Retain the last loaded image for the crossfade without downloading
 // invisible variants on every route or time-of-day change.
 const Backdrop = memo(
@@ -246,7 +246,7 @@ export default function Stage({
   }
   useEffect(() => {
     if (!entering) return;
-    const id = setTimeout(() => transition(false), 1100);
+    const id = setTimeout(() => transition(false), 720);
     return () => clearTimeout(id);
   }, [entering]);
   const shown = home || entering;
@@ -306,11 +306,10 @@ export default function Stage({
   }, []);
   const fail = useCallback(() => setFailed(true), []);
   useEffect(() => {
-    const observer = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && stage.current?.dataset.home === "true")
-        visit(true);
-    });
-    observer.observe(stage.current!);
+    // The stage is fixed to the viewport and only shown on the home route.
+    if (home) queueMicrotask(() => visit(true));
+  }, [home]);
+  useEffect(() => {
     queueMicrotask(() => {
       try {
         const savedQuality = localStorage.getItem("study-quality");
@@ -321,7 +320,6 @@ export default function Stage({
           setMode(saved);
       } catch {}
     });
-    return () => observer.disconnect();
   }, []);
   useEffect(() => {
     if (!home || (live && ready)) return;

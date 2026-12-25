@@ -22,14 +22,20 @@ export function shot(view: number, aspect: number, full = false): Shot {
   ];
   const [eye, look, fov] = focus[view];
   if (view === 0) {
-    if (narrow)
+    if (narrow) {
+      // A higher sightline separates the two rows of objects in portrait.
+      const phone = T.MathUtils.smoothstep(0.8 - aspect, 0, 0.22);
       return {
-        eye: [0.63, 4.69, 7.15],
-        look: [0, 1.92, 0.58],
-        fov: Math.max(49, (2 * Math.atan(0.386 / aspect) * 180) / Math.PI),
+        eye: [0.63, 4.69 + phone * 0.14, 7.15 - phone * 0.3],
+        look: [phone * 0.15, 1.92 + phone * 0.05, 0.58],
+        fov: Math.max(
+          49,
+          (2 * Math.atan((0.386 - phone * 0.036) / aspect) * 180) / Math.PI,
+        ),
         shift: 0,
         lift: 0,
       };
+    }
     return {
       eye,
       look,

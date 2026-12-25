@@ -63,7 +63,7 @@ function grain(wood: boolean) {
           2 * Math.sin(x * 0.012 + y * 0.043);
         const noise = wood
           ? 183 +
-            16 * Math.sin(a * 0.45 + 2 * Math.sin(a * 0.075)) +
+            20 * Math.sin(a * 0.45 + 2 * Math.sin(a * 0.075)) +
             7 * Math.sin(2.3 * a) +
             8 * Math.sin(a * 0.096) +
             29 * rand() +
@@ -79,7 +79,7 @@ function grain(wood: boolean) {
         const x = rand() * n,
           y = rand() * n;
         c.strokeStyle = rand() > 0.5 ? "#180d0935" : "#fff2cb31";
-        c.lineWidth = 0.35 + rand() * 0.6;
+        c.lineWidth = 0.38 + rand() * 0.84;
         c.beginPath();
         c.moveTo(x, y);
         c.lineTo(x + rand() * 65, y + rand() * 2 - 1);
@@ -113,7 +113,17 @@ export class Studio {
     const r = rng();
     c.fillStyle = "#dedede";
     c.fillRect(0, 0, 512, 512);
-    for (let j = 0; j < 42000; j++) {
+    // Mottled wear under the fine pebble grain.
+    for (let j = 0; j < 56; j++) {
+      const x = r() * 512,
+        y = r() * 512;
+      const patch = c.createRadialGradient(x, y, 0, x, y, 8 + r() * 58);
+      patch.addColorStop(0, j % 2 ? "#62391944" : "#fff4df88");
+      patch.addColorStop(1, "#eeddbb00");
+      c.fillStyle = patch;
+      c.fillRect(x - 66, y - 66, 132, 132);
+    }
+    for (let j = 0; j < 24000; j++) {
       c.fillStyle = r() < 0.5 ? "#fff4" : "#280f062a";
       c.fillRect(r() * 512, r() * 512, 1 + r() * 4, 2);
     }
@@ -128,11 +138,11 @@ export class Studio {
     }
   });
   brass = new T.MeshStandardMaterial({
-    color: "#d9b571",
-    map: this.wood,
+    color: "#dcb271",
+    map: this.leather,
     roughnessMap: this.cloth,
     metalness: 0.68,
-    roughness: 0.425,
+    roughness: 0.47,
   });
   walnut = this.paint("w#9e5a34");
   ebony = this.paint("w#542919");

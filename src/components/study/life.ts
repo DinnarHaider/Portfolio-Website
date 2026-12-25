@@ -14,6 +14,7 @@ export function life(s: Studio) {
   }
   const motes = new T.BufferGeometry();
   motes.setAttribute("position", new T.BufferAttribute(data, 3));
+  const rest = data.slice();
   const points = new T.Points(
     motes,
     new T.PointsMaterial({
@@ -28,8 +29,13 @@ export function life(s: Studio) {
   const leaf = s.ball(s.root, glow("#a18442"), 0, 0, 0, 0.053, 0.019, 0.022);
   return (t: number, mode: number) => {
     points.material.opacity = mode === 2 ? 0.86 : 0.23;
-    dust.position.y = 0.162 * Math.sin(0.34 * t);
-    dust.position.x = 0.18 * Math.sin(0.18 * t);
+    for (let i = 0; i < data.length; i += 3) {
+      const phase = t * (0.16 + 0.045 * rest[i + 2]) + i;
+      data[i] =
+        rest[i] + 0.14 * Math.sin(phase) + 0.025 * Math.cos(phase * 2.7);
+      data[i + 1] = rest[i + 1] + 0.12 * Math.sin(phase * 1.47);
+    }
+    motes.attributes.position.needsUpdate = true;
     const fall = (t + 17) % 49;
     leaf.visible = fall < 5;
     leaf.position.set(

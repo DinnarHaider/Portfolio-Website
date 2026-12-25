@@ -1,18 +1,3 @@
-body:has(.journal) {
-  background: #301f20;
-  --bg: #f7edd7;
-  --paper: #3b2922;
-  --accent: #842b40;
-  --muted: #675045;
-  --line: #85522f44;
-}
-[data-theme="dark"] body:has(.journal) {
-  --bg: #282221;
-  --paper: #f8ebcf;
-  --muted: #dfccb1;
-  --accent: #efa296;
-  --line: #eed4a83d;
-}
 .journal {
   position: relative;
   width: min(90%, 1190px);
@@ -33,14 +18,8 @@ body:has(.journal) {
   min-width: 0;
   padding: clamp(32px, 4.8vw, 82px);
   padding-bottom: 84px;
-  background:
-    linear-gradient(90deg, transparent 92%, #6a46121c 98%, #25160f47), var(--bg);
   outline: 1px solid var(--line);
   outline-offset: -16px;
-}
-.entries {
-  background:
-    linear-gradient(90deg, #25160f55, #6a461214 3%, transparent 8%), var(--bg);
 }
 .entries:before {
   content: "";
@@ -66,9 +45,12 @@ body:has(.journal) {
   justify-content: center;
   text-align: center;
 }
-.orrery,
 .portrait {
-  width: min(80%, 265px);
+  max-width: 265px;
+}
+.landscape,
+.portrait {
+  width: min(92%, 320px);
   margin: 2.5em auto 1em;
   color: var(--accent);
 }
@@ -90,7 +72,7 @@ body:has(.journal) {
   .leaf {
     background: var(--bg);
   }
-  .orrery {
+  .landscape {
     margin-top: 24px;
   }
   .entries:before {
@@ -100,29 +82,10 @@ body:has(.journal) {
     font-size: 42px;
   }
 }
-.leaf {
-  background-image:
-    repeating-linear-gradient(7deg, transparent 0 3px, #b9864208 3px 4px),
-    linear-gradient(90deg, transparent 92%, #6a46121c 98%, #25160f47);
-}
-.entries {
-  background-image:
-    repeating-linear-gradient(7deg, transparent 0 3px, #b9864208 3px 4px),
-    linear-gradient(90deg, #25160f55, #6a461214 3%, transparent 8%);
-}
 .leaf .info + .info {
   margin-top: 1.35em;
   padding-top: 1.25em;
   border-top: 1px solid var(--line);
-}
-@media (max-width: 760px) {
-  .leaf {
-    background-image: repeating-linear-gradient(
-      7deg,
-      transparent 0 3px,
-      #b9864208 3px 4px
-    );
-  }
 }
 .identity .action {
   border-radius: 0;
@@ -161,5 +124,78 @@ body:has(.journal) {
   }
   .entries:before {
     right: 11%;
+  }
+}
+@media screen {
+  body:has(header[data-home="false"]):has(.journal) {
+    background:
+      radial-gradient(ellipse at center, #643f32, transparent 80%),
+      var(--stock) 0 0/340px #301c18;
+    background-blend-mode: normal, color-burn;
+  }
+  .leaf {
+    --fold: linear-gradient(90deg, transparent 88%, #57381912 95%, #311c0a55);
+    background:
+      var(--fold),
+      var(--wash),
+      var(--stock) 0 0/420px var(--bg);
+    background-blend-mode: normal, normal, var(--blend);
+    outline: 3px double var(--line);
+  }
+  .entries {
+    --fold: linear-gradient(90deg, #2013076b, #57381917 5%, transparent 12%);
+    background-position:
+      0 0,
+      0 0,
+      100px 160px;
+  }
+  .leaf small {
+    transform: translateX(-50%);
+  }
+  .leaf .action {
+    border-radius: 0;
+    border-width: 0 0 1px;
+    padding: 0.5em 0;
+    margin-top: 1em;
+  }
+  .leaf .action:hover {
+    color: var(--accent);
+    background: none;
+  }
+  .entries:has(.directory) {
+    align-content: center;
+  }
+  .directory {
+    margin-top: 2em;
+  }
+  .directory a {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    text-transform: capitalize;
+    padding: 0.65em 0;
+    font: 400 clamp(20px, 1.6vw, 26px)/1.2 var(--serif);
+  }
+  .directory a::before {
+    content: "";
+    border-top: 2px dotted var(--line);
+    flex: 1;
+    order: 1;
+  }
+  .directory svg {
+    order: 2;
+    width: 0.86em;
+    color: var(--accent);
+  }
+  @media (max-width: 760px) {
+    .leaf {
+      --fold: linear-gradient(0deg, #30170c20, transparent 5%);
+    }
+    .entries {
+      --fold: linear-gradient(#30170c26, transparent 5%);
+    }
+  }
+  .site-credit {
+    color: #f3e2c4;
   }
 }

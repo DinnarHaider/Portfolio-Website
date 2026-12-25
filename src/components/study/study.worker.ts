@@ -5,6 +5,19 @@ const post = (data: Result) => self.postMessage(data);
 let runtime: Awaited<ReturnType<typeof start>> | undefined;
 let closed = false;
 const queue = new Map<Command["kind"], Command>();
+async function reflections() {
+  try {
+    const response = await fetch("/study/reflection.bin", {
+      signal: AbortSignal.timeout(1200),
+    });
+    if (response.ok && response.body) {
+      const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+  } catch {
+    /* The renderer can build the probe locally. */
+  }
+}
 async function boot(data: Extract<Command, { kind: "start" }>) {
   const { canvas, quality, manual } = data;
   const gl = canvas.getContext("webgl2", {
@@ -31,12 +44,15 @@ async function boot(data: Extract<Command, { kind: "start" }>) {
     if (!closed) post({ kind: "fail" });
   });
   const image = portrait(data.photo);
-  const { start } = await import("./engine");
+  const [{ start }, atlas] = await Promise.all([
+    import("./engine"),
+    reflections(),
+  ]);
   if (closed) {
     (await image)?.close();
     return;
   }
-  runtime = await start(data, gl, software, post, image);
+  runtime = await start(data, gl, software, post, atlas, image);
   if (closed) {
     runtime.dispose();
     return;

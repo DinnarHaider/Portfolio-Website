@@ -28,7 +28,7 @@ export function room(
     lamp = lamps(s, top);
   const { bookcase, globe, browse, volumes } = library(s),
     { hands, print } = walls(s),
-    drapes = curtains(s);
+    { drapes, billow } = curtains(s);
   const plantPot = plant(s, s.root, 1.87, 1.34, -3.02, 0.67);
   plant(s, s.root, -3.87, 0.03, -1.52, 1.44);
   stack(s, s.root, 2, 0.94, -1.48, 3);
@@ -122,7 +122,7 @@ export function room(
       hands[0].rotation.z = (-(h + m / 60) * pi) / 6;
       hands[1].rotation.z = (-m * pi) / 30;
       hands[2].rotation.z = (-sec * pi) / 30;
-      drapes.rotation.y = 0.009 * Math.sin(t * 0.72);
+      billow(t);
       plantPot.rotation.z = 0.017 * Math.sin(t * 0.52);
       cursor.visible = t % 1.34 < 0.85;
       model.rotation.y = t * 0.11;

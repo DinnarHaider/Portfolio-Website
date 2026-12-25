@@ -100,3 +100,31 @@ export function occlusion(s: Studio, top: T.Group) {
   leather.map = crop;
   s.plane(top, leather, -0.01, 0.029, 0.14, 2.9, 1.73, true);
 }
+
+// Six faces, largest mip first. Three uses 8px for the roughest PMREM level.
+export function bakedProbe(bytes?: Uint8Array) {
+  if (!bytes || bytes[0] !== 8) return radiance();
+  const width = 2 ** bytes[0];
+  let offset = 1;
+  const faces = Array.from({ length: 6 }, () => {
+    const mipmaps = [];
+    for (let side = width; side >= 8; side >>= 1) {
+      const end = offset + 4 * side * side;
+      mipmaps.push({
+        data: bytes.subarray(offset, end),
+        width: side,
+        height: side,
+      });
+      offset = end;
+    }
+    return { width, height: width, mipmaps };
+  });
+  if (offset !== bytes.length) return radiance();
+  // Swap the X faces to match the horizontal flip in capture.ts.
+  [faces[0], faces[1]] = [faces[1], faces[0]];
+  const map = new T.CompressedCubeTexture(faces);
+  map.colorSpace = T.SRGBColorSpace;
+  map.isPMREMTexture = true;
+  map.needsUpdate = true;
+  return map;
+}

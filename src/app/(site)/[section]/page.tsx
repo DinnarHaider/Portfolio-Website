@@ -1,3 +1,4 @@
+import { Engraving } from "@/components/Engraving";
 import { meta } from "@/lib/metadata";
 import { notFound } from "next/navigation";
 import "./archive.css";
@@ -85,43 +86,7 @@ export default async function Index({ params }: Props) {
         <Archive rows={rows} section={section} />
       ) : (
         <div className="empty">
-          {section === "writing" ? (
-            <span aria-hidden="true">❦</span>
-          ) : (
-            <svg
-              className="bookplate"
-              viewBox="-180 -98 360 196"
-              stroke="currentColor"
-              strokeWidth=".9"
-              fill="none"
-              aria-hidden="true"
-            >
-              {section === "projects" ? (
-                Array.from({ length: 25 }, (_, i) => (
-                  <path
-                    key={i}
-                    d={
-                      "M-170 " +
-                      (35 - i * 3) +
-                      " C-65 " +
-                      (165 - i * 6) +
-                      " 65 " +
-                      (-165 + i * 6) +
-                      " 170 " +
-                      (i * 3 - 35)
-                    }
-                  />
-                ))
-              ) : (
-                <>
-                  <circle r="80" />
-                  <circle r="50" />
-                  <path d="M0 -80L69 40H-69ZM0 80L69 -40H-69Z" />
-                  <path strokeDasharray="3 3" d="M-130 0H130M0 -95V95" />
-                </>
-              )}
-            </svg>
-          )}
+          <Engraving section={section} />
           <p>
             {
               {

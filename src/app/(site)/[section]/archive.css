@@ -1,26 +1,7 @@
-body:has([data-section="projects"]) {
-  --bg: #101c2b;
-  --paper: #faf1df;
-  --accent: #83ddd1;
-  --muted: #b3c7cf;
-  --line: #88aec145;
-  background: var(--bg);
-  color: var(--paper);
-  color-scheme: dark;
-}
-[data-theme="dark"] body:has([data-section="projects"]) {
-  --bg: #070e19;
-  --paper: #fff;
-  --accent: #93e8dc;
-}
 .index[data-section] {
   width: min(88%, 1240px);
   margin: clamp(30px, 5vw, 82px) auto 12vh;
   overflow-wrap: anywhere;
-}
-.mast h1 {
-  font-size: clamp(52px, 6vw, 98px);
-  margin: 0.22em 0 0.45em;
 }
 .index .filters {
   flex-wrap: wrap;
@@ -68,22 +49,23 @@ body:has([data-section="projects"]) {
   height: auto;
   aspect-ratio: 400/214;
   object-fit: cover;
-  background-color: #142a3c;
-  background-image:
-    linear-gradient(#89cddb0c 1px, transparent 1px),
-    linear-gradient(90deg, #89cddb0c 1px, transparent 1px);
-  background-size: 24px 24px;
+  border: 1px solid var(--line);
 }
 .index .plate {
-  transition: background-color 0.3s;
+  background-color: color-mix(in srgb, var(--accent) 4%, transparent);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  --grid: color-mix(in srgb, var(--accent) 8%, transparent);
+  outline: 1px solid var(--line);
+  outline-offset: -7px;
+  transition: background-color 0.2s;
 }
 .index a:hover .plate {
-  background-color: #1a394b;
+  background-color: color-mix(in srgb, var(--accent) 9%, transparent);
 }
-[data-section="projects"] :is(h1, h2) {
-  font-family: inherit;
-  font-weight: 600;
-}
+
 [data-section="projects"] .row {
   display: block;
   border: none;
@@ -100,7 +82,7 @@ body:has([data-section="projects"]) {
 }
 .spotlight .row .label {
   margin: 0;
-  color: #efc386;
+  color: var(--accent);
 }
 .index .row h2,
 .subject h2 {
@@ -111,25 +93,15 @@ body:has([data-section="projects"]) {
   font-size: clamp(36px, 3.6vw, 62px);
 }
 .stack {
-  font: 14px/1.6 var(--mono);
+  font: italic 18px/1.4 var(--serif);
   margin-top: 1.2em;
   color: var(--muted);
 }
 .index .row p,
 .subject p {
   color: var(--muted);
-  font-size: 1.08em;
+  font: 400 clamp(18px, 1.4vw, 24px)/1.4 var(--serif);
   max-width: 44ch;
-}
-.empty {
-  border-block: 1px solid var(--line);
-  text-align: center;
-  padding: 10vh 0;
-  font: italic 26px var(--serif);
-}
-.empty span {
-  font-size: 70px;
-  color: var(--accent);
 }
 @media (max-width: 760px) {
   .index .spotlight .row {
@@ -152,23 +124,6 @@ body:has([data-section="projects"]) {
     max-width: 100%;
     flex: auto;
   }
-}
-body:has([data-section="learn"]) {
-  --accent: #16523f;
-  --bg: #faf7ec;
-  --paper: #1a3129;
-  --muted: #4b5a50;
-}
-[data-theme="dark"] body:has([data-section="learn"]) {
-  --accent: #b3e9c8;
-  --paper: #fff4da;
-  --muted: #cdcfc4;
-  --bg: #112a26;
-}
-.subject .plate,
-.subject:hover .plate {
-  background-color: #133e34;
-  background-image: none;
 }
 .subject h2,
 [data-section="learn"] h1 {
@@ -212,7 +167,7 @@ body:has([data-section="learn"]) {
 [data-section="writing"] .label {
   justify-content: center;
 }
-[data-section="writing"] h1 {
+[data-section="writing"] .mast h1 {
   font: italic 500 clamp(72px, 8vw, 130px)/1 var(--serif);
   margin: 0.18em 0 0.06em;
 }
@@ -252,7 +207,7 @@ body:has([data-section="learn"]) {
   border: 1px solid var(--line);
 }
 [data-section="projects"] .stack {
-  color: #bacbd3;
+  color: var(--muted);
   letter-spacing: 0.04em;
 }
 [data-section="projects"] .project .jump {
@@ -266,15 +221,9 @@ body:has([data-section="learn"]) {
   background: currentColor;
 }
 .bookplate {
-  width: min(90%, 395px);
+  width: min(95%, 330px);
   margin: 0 auto 26px;
   color: var(--accent);
-}
-[data-section="projects"] .empty {
-  font:
-    500 clamp(18px, 2vw, 29px) "Manrope Variable",
-    sans-serif;
-  background: radial-gradient(ellipse, #153046, transparent 72%);
 }
 [data-section="projects"] .jump {
   padding-bottom: 0.28em;
@@ -315,5 +264,51 @@ body:has([data-section="learn"]) {
   }
   .index .filters input {
     flex-basis: 82%;
+  }
+}
+.mast {
+  border-top: 4px double var(--accent);
+  padding-top: 1.25em;
+}
+.mast h1 {
+  color: var(--accent);
+  font-size: clamp(54px, 6.7vw, 106px);
+  margin: 0.2em 0 0.25em;
+}
+.mast p {
+  font: 400 clamp(18px, 1.4vw, 24px)/1.4 var(--serif);
+}
+.index .filters {
+  border-top: 3px double var(--line);
+}
+.index:has(.empty) {
+  max-width: 920px;
+  text-align: center;
+}
+.index:has(.empty) .mast {
+  border-bottom: 4px double var(--accent);
+  padding-bottom: 1.2em;
+}
+.index:has(.empty) .mast .label {
+  justify-content: center;
+}
+.index:has(.empty) .mast h1 {
+  margin-bottom: 0;
+}
+.empty {
+  padding: clamp(32px, 6vh, 90px) 0;
+  font: italic clamp(21px, 2vw, 30px)/1.35 var(--serif);
+  text-wrap: balance;
+  color: var(--muted);
+}
+@media (max-width: 600px) {
+  .index[data-section] {
+    margin-top: 2em;
+  }
+  .index .filters {
+    margin-top: 1.4em;
+  }
+  .index .filters select {
+    font-size: 16px;
   }
 }

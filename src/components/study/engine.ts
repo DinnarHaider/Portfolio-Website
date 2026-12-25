@@ -1,4 +1,4 @@
-import { radiance } from "./reflections";
+import { bakedProbe } from "./reflections";
 import { warm, prepareSurfaces } from "./programs";
 import * as T from "three";
 import { room } from "./room";
@@ -21,6 +21,7 @@ export async function start(
   gl: WebGL2RenderingContext,
   software: boolean,
   post: (message: Result) => void,
+  atlas: Uint8Array | undefined,
   pending: Promise<ImageBitmap | undefined>,
 ) {
   let { size, state } = initial;
@@ -43,7 +44,7 @@ export async function start(
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.07;
 
-  const probe = radiance();
+  const probe = bakedProbe(atlas);
   const camera = new T.PerspectiveCamera(44, 1, 0.045, 48);
   const parallel = !software && gl.getExtension("KHR_parallel_shader_compile");
   const releaseWarm = parallel
@@ -127,7 +128,7 @@ export async function start(
     raf = requestAnimationFrame(draw);
   }
   function wake(duration: number) {
-    restAt = performance.now() + 15000;
+    restAt = performance.now() + 9000;
     deadline = Math.max(deadline, performance.now() + duration);
     clearTimeout(timer);
     timer = 0;
@@ -145,7 +146,9 @@ export async function start(
     }
     if (elapsed > 180) return;
     sum += elapsed;
-    if (++samples < 24) return;
+    samples++;
+    const overloaded = tier === "balanced" && sum / samples > 48;
+    if (samples < (overloaded ? 12 : 24)) return;
     const next = adapt(tier, sum / samples);
     samples = sum = 0;
     if (tier !== next) {
@@ -170,7 +173,7 @@ export async function start(
     if (flight) {
       const f = software
         ? 1
-        : Math.min(1, (now - flight) / (view >= 6 ? 1130 : 790));
+        : Math.min(1, (now - flight) / (view >= 6 ? 1130 : 520));
       const u = f < 0.5 ? 4 * f * f * f : 1 - Math.pow(2 - 2 * f, 3) / 2;
       mixPose(from, end, pose, u);
       opened = T.MathUtils.lerp(startOpen, +(view === 1), u);
@@ -251,8 +254,8 @@ export async function start(
       ready = true;
       post({ kind: "ready" });
       last = performance.now();
-      deadline = last + 1200;
-      restAt = last + 15000;
+      deadline = last + 380;
+      restAt = last + 9000;
     }
     continuous = !software && (!!flight || now < deadline || now < lightUntil);
     if (continuous) schedule();
@@ -260,7 +263,7 @@ export async function start(
       // After a quiet interval retain the last presented frame. Refresh the
       // clock once per minute. High keeps the full ambient animation.
       const resting = initial.quality !== "high" && now > restAt;
-      const fps = Math.min(budgets[tier].ambient, state.mode === 0 ? 12 : 6);
+      const fps = Math.min(budgets[tier].ambient, state.mode === 0 ? 10 : 6);
       timer = self.setTimeout(
         () => {
           timer = 0;

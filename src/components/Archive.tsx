@@ -35,7 +35,9 @@ function Artwork({ entry: e, number }: { entry: Result; number: number }) {
       viewBox="0 0 400 214"
       aria-hidden="true"
       style={{
-        color: e.accent || ["#68dfcf", "#efbd7c", "#92b4ff"][number % 3],
+        color: e.accent
+          ? "color-mix(in srgb, " + e.accent + " 46%, var(--paper))"
+          : "var(--accent)",
       }}
       fill="none"
       stroke="currentColor"
@@ -78,7 +80,7 @@ function Artwork({ entry: e, number }: { entry: Result; number: number }) {
                             }
                           />
                         )}
-                        <circle cx={x} cy={y} r="7" fill="#133e34" />
+                        <circle cx={x} cy={y} r="7" fill="var(--bg)" />
                       </g>
                     );
                   }),

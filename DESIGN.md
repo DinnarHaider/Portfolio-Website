@@ -4,13 +4,17 @@ The visitor stands on the working side of the desk. The camera looks just past t
 
 ## Visual hierarchy
 
-The amber pool on walnut should be the brightest warm area. The midnight-blue print and its engraved foothills give the eye a second, cool focal point. Between those two colors are Oxford green walls, wine-red textiles and brass linework. Use the same green and ivory for the published pages. Newsreader sets the name, text and headings. Manrope sets the controls and IBM Plex Mono handles code and small metadata.
+The amber pool on walnut should be the brightest warm area. The midnight-blue print and its engraved foothills give the eye a second, cool focal point. Between those two colors are Oxford green walls, wine-red textiles and brass linework. Carry the paper and ink into the published pages. Newsreader sets the name, text and headings. Manrope sets the controls and IBM Plex Mono handles code and small metadata.
 
 Four restrained points of light sit over the journal, computer, textbook and typewriter. A visible link to each section accompanies the spatial navigation. Let the room recede when reading begins. Keep the four time settings separate from the reader’s paper preference.
 
+## Paper and ink
+
+Run `node scripts/paper.mjs` to regenerate the seamless paper stock. The same grain sits under the pages, the binding shadows and the running header. Keep the center clear enough for long essays in light, sepia and dark modes. The public pages use the same stock with oxblood for the journal and essays, blue for engineering plates and green for lessons. The line drawings in `Engraving.tsx` use the section ink. A configured portrait takes the place of the landscape.
+
 ## Details to keep
 
-The journal leaf carries a small study of the same hills engraved on the print. A ribbon on About echoes the red bookmark. The laptop screen and project index share a teal accent and workspace label. The brass icosahedron beside the textbook slowly turns. The typewritten lines describe rain coming across the hills. These are small pieces of original set dressing. The public archive remains under the owner’s control.
+The journal leaf carries a small study of the same hills engraved on the print. A ribbon on About echoes the red bookmark. The blue ink and drafting grid in Projects pick up the laptop screen. The brass icosahedron beside the textbook slowly turns. The typewritten lines describe rain coming across the hills. These are small pieces of original set dressing. The public archive remains under the owner’s control.
 
 The portrait frame uses a star chart until a local image is configured. The framed print is a typesetting of Rudyard Kipling’s public-domain poem *If—*, published in *Rewards and Fairies* (1910). Book spines use original title treatments. The home view always starts on the evening setting for a new visitor.
 

@@ -49,7 +49,7 @@ export function lamps(s: Studio, desk: T.Group) {
     color: "#005231",
     roughness: 0.19,
     metalness: 0.14,
-    emissive: "#079953",
+    emissive: "#0b8f54",
   });
   s.box(lamp, glass, 0, 1.21, 0.2, 0.95, 0.345, 0.52, 0.154);
   s.box(lamp, glass, 0, 1.107, 0.2, 0.98, 0.069, 0.545, 0.034);
@@ -58,9 +58,9 @@ export function lamps(s: Studio, desk: T.Group) {
   s.rod(lamp, brass, [0.29, 1.05, 0.17], [0.29, 0.63, 0.17], 0.006);
   s.ball(lamp, brass, 0.29, 0.61, 0.17, 0.026);
   const flare = s.halo(lamp, 0, 1.024, 0.48, 1.6, "#ffae42", 0.36);
-  const task = new T.SpotLight("#ffd397", 6, 4, 1.08, 0.83, 1.96);
+  const task = new T.SpotLight("#ffc481", 6, 4, 0.98, 0.94, 1.96);
   task.position.set(0, 0.946, 0.28);
-  task.target.position.set(0.48, 0, 0.73);
+  task.target.position.set(0.42, 0, 0.84);
   task.castShadow = true;
   task.shadow.mapSize.setScalar(1024);
   task.shadow.normalBias = 0.006;
@@ -74,10 +74,10 @@ export function lamps(s: Studio, desk: T.Group) {
   return { lamp, glass, bulb, task, corner, flare, silk, halo };
 }
 const palettes = [
-  ["#e4eaff", "#a8cfff", 0.59, 1.91, 1],
-  ["#f4ffff", "#ffeace", 1.37, 3.8, 0.055],
-  ["#ffe2c0", "#ffb668", 0.81, 6.55, 0.32],
-  ["#9eacdc", "#739dff", 0.37, 0.94, 0.77],
+  ["#d3ddfa", "#a0bded", 0.53, 1.68, 1],
+  ["#e5f7ff", "#fff0cf", 1.52, 3.95, 0.12],
+  ["#ffdec0", "#ffa459", 0.84, 6.15, 0.41],
+  ["#919ddc", "#659aff", 0.31, 1.13, 0.62],
 ] as const;
 export function lighting(
   s: Studio,
@@ -143,10 +143,10 @@ export function lighting(
 
       cool.color.copy(sun.color);
       cool.intensity = 3.2 * strength;
-      bounce.intensity = ambient * 3.45;
+      bounce.intensity = ambient * (3.45 - weights[3]);
       library.intensity = 1.34 + practical * 1.65 - weights[3] * 1.68;
       power = T.MathUtils.lerp(power, +lampOn, amount);
-      lamp.task.intensity = power * (8.35 * practical + 1.25 * weights[3]);
+      lamp.task.intensity = power * (10.75 * practical + 1.25 * weights[3]);
       lamp.corner.intensity = 1.05 + 5.55 * practical - weights[3] * 2.5;
       lamp.silk.color
         .set("#ffe2b5")
@@ -154,7 +154,7 @@ export function lighting(
       lamp.halo.material.opacity = 0.25 * practical;
       lamp.glass.emissiveIntensity = power * 0.21 * practical;
       lamp.bulb.color.set("#ffedb0").multiplyScalar(0.08 + power * practical);
-      lamp.flare.material.opacity = 0.28 * power * practical;
+      lamp.flare.material.opacity = 0.34 * power * practical;
     },
   };
 }

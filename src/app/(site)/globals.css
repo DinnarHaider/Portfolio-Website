@@ -209,10 +209,17 @@ dialog::backdrop {
   background: #000a;
 }
 .lookup {
-  width: min(680px, 92vw);
+  width: min(680px, 92vw, 100%);
   margin: auto;
   padding: clamp(18px, 4vw, 48px);
   overflow-wrap: anywhere;
+}
+main .lookup {
+  margin-block: 4vh;
+}
+main .lookup .filters {
+  border-block: 3px double var(--line);
+  padding-block: 0.5em;
 }
 .lookup h1 {
   font-size: 3em;
@@ -587,12 +594,14 @@ body:has(.stage[data-home="true"]:not([hidden])) {
     object-position: center 27.7%;
   }
   .pin {
-    width: max(50px, 16vw);
+    width: max(54px, 18vw);
+    z-index: 1;
     height: max(44px, 6vh);
   }
   .pin:nth-child(n + 5) {
-    width: 34px;
-    height: 34px;
+    width: 42px;
+    height: 42px;
+    z-index: auto;
   }
   .pin3 span {
     left: 16%;
@@ -969,8 +978,8 @@ nav a {
 }
 @media (max-aspect-ratio: 105/100) {
   .stage .pin6 {
-    width: 22vw;
-    height: 13vh;
+    width: 29vw;
+    height: min(27vw, 14vh);
   }
   .stage .pin10 {
     width: 15vw;
@@ -1043,11 +1052,11 @@ nav a {
 .stage[data-enter] {
   z-index: 14;
   pointer-events: none;
-  animation: enter-room 1.1s both;
+  animation: enter-room 0.72s both;
 }
 .stage[data-enter] .shade {
   background: radial-gradient(ellipse, transparent 22%, #0e0b09cc);
-  animation: dim 0.8s both;
+  animation: dim 0.54s both;
 }
 .stage[data-enter="1"] {
   transform-origin: 42% 50%;
@@ -1074,7 +1083,7 @@ nav a {
   }
   100% {
     opacity: 0;
-    transform: scale(1.45);
+    transform: scale(1.22);
   }
 }
 .stage[data-home="false"] .still img {
@@ -1086,25 +1095,6 @@ nav a {
     transform: translateY(22%) scale(2);
   }
 }
-body:is(:has(.writing-layout), :has([data-section="writing"])) {
-  --bg: #fbf7ee;
-  --paper: #2b1f1e;
-  --accent: #862a37;
-  --muted: #66504b;
-}
-[data-theme="dark"]
-  body:is(:has(.writing-layout), :has([data-section="writing"])) {
-  --bg: #211c1d;
-  --paper: #f9eedc;
-  --accent: #f5aa9e;
-  --muted: #dac7ba;
-}
-[data-theme="sepia"]
-  body:is(:has(.writing-layout), :has([data-section="writing"])) {
-  --bg: #f2dfb9;
-  --paper: #3f271a;
-  --accent: #762235;
-}
 .stage[data-enter="2"] .shade:after {
   content: "";
   position: absolute;
@@ -1114,7 +1104,7 @@ body:is(:has(.writing-layout), :has([data-section="writing"])) {
     #76e4e64a,
     transparent
   );
-  animation: dim 0.32s 0.48s both;
+  animation: dim 0.21s 0.29s both;
 }
 .tracing {
   position: absolute;
@@ -1126,7 +1116,7 @@ body:is(:has(.writing-layout), :has([data-section="writing"])) {
   stroke-width: 1.2;
   fill: none;
   stroke-dasharray: 300;
-  animation: trace 0.51s 0.43s both;
+  animation: trace 0.35s 0.26s both;
 }
 @keyframes trace {
   from {
@@ -1139,11 +1129,11 @@ body:is(:has(.writing-layout), :has([data-section="writing"])) {
   }
 }
 body:has(.stage[data-enter]) .index {
-  animation: arrive 0.36s 0.74s both;
+  animation: arrive 0.24s 0.48s both;
 }
 @keyframes arrive {
   from {
-    transform: scale(0.92);
+    transform: scale(0.98);
     opacity: 0.4;
   }
 }
@@ -1366,4 +1356,114 @@ body:has(header[data-home="true"]) .site-credit {
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }
+}
+
+/* The book stock belongs only to the interior routes. */
+@media screen {
+  body:has(header[data-home="false"]) {
+    --bg: #fff7df;
+    --paper: #302217;
+    --accent: #812e2a;
+    --muted: #594333;
+    --line: #70411955;
+    --stock: url(/paper.webp);
+    --wash: linear-gradient(
+      90deg,
+      #86471024,
+      transparent 7%,
+      transparent 93%,
+      #86471024
+    );
+    --blend: multiply;
+    --blue: #204967;
+    --green: #245038;
+    min-height: 100svh;
+    background:
+      var(--wash),
+      var(--stock) 0 0/420px var(--bg);
+    background-blend-mode: normal, var(--blend);
+    color: var(--paper);
+  }
+  [data-theme="sepia"] body:has(header[data-home="false"]) {
+    --bg: #f6dfb2;
+    --paper: #301e11;
+    --accent: #72201f;
+    --muted: #533923;
+  }
+  [data-theme="dark"] body:has(header[data-home="false"]) {
+    --bg: #332d27;
+    --paper: #f6e5c3;
+    --accent: #f1aa8e;
+    --muted: #d8c3a5;
+    --line: #f6d49e47;
+    --blue: #a3ccda;
+    --green: #b1d3ac;
+    --wash: linear-gradient(
+      90deg,
+      #13080078,
+      transparent 8%,
+      transparent 92%,
+      #13080078
+    );
+    --blend: color-burn;
+  }
+  body:has(header[data-home="false"])
+    :is(.index[data-section="projects"], .projects-layout) {
+    --accent: var(--blue);
+  }
+  body:has(header[data-home="false"])
+    :is(.index[data-section="learn"], .learn-layout) {
+    --accent: var(--green);
+  }
+  header[data-home="false"],
+  body:has(header[data-home="false"]) dialog {
+    background:
+      var(--wash),
+      var(--stock) 0 0/420px var(--bg);
+    background-blend-mode: normal, var(--blend);
+  }
+  header[data-home="false"] {
+    border-bottom: 4px double var(--line);
+  }
+  body:has(header[data-home="false"]) .filters :is(input, select) {
+    background: transparent;
+  }
+  .filters option {
+    background: var(--bg);
+    color: var(--paper);
+  }
+  body:has(header[data-home="false"]) main :where(.label) {
+    font: 600 clamp(12px, 1vw, 16px)/1.45 var(--serif);
+    letter-spacing: 0.145em;
+  }
+  .reader .reader-tools {
+    border-top: 3px double var(--line);
+  }
+  .reader .dek,
+  .lookup .row p {
+    font: italic 1.38em/1.38 var(--serif);
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .page-turn {
+    animation: ink-in 0.18s ease-out;
+  }
+  @keyframes ink-in {
+    from {
+      opacity: 0.84;
+    }
+  }
+}
+
+.empty:after,
+.reader .prose:after {
+  content: "";
+  display: block;
+  margin: clamp(35px, 6vh, 80px) auto 0;
+  width: 96px;
+  height: 10px;
+  background:
+    linear-gradient(var(--accent), var(--accent)) left center/39% 1px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) right center/39% 1px no-repeat,
+    radial-gradient(ellipse 4px 5px, var(--accent) 75%, transparent 90%);
 }

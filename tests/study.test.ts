@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+import { bakedProbe } from "../src/components/study/reflections";
 import { adapt, budgets, scale } from "../src/components/study/quality";
 import { titles } from "../src/components/study/titles";
 import { poem } from "../src/components/study/verse";
@@ -84,4 +87,40 @@ describe("adaptive graphics", () => {
     expect(adapt("balanced", 16.7)).toBe("high");
     expect(adapt("balanced", 31)).toBe("balanced");
   });
+});
+
+describe("study assets", () => {
+  it("ships all six prefiltered reflection faces with their roughness levels", () => {
+    const bytes = gunzipSync(readFileSync("public/study/reflection.bin"));
+    const probe = bakedProbe(bytes);
+    expect(probe.isPMREMTexture).toBe(true);
+    const levels = [256, 128, 64, 32, 16, 8].map((width) =>
+      expect.objectContaining({ width, height: width }),
+    );
+    expect(probe.image).toEqual(
+      Array.from({ length: 6 }, () =>
+        expect.objectContaining({ mipmaps: levels }),
+      ),
+    );
+    probe.dispose();
+  });
+  it.each([
+    [320, 844],
+    [390, 844],
+    [430, 800],
+    [412, 640],
+  ])(
+    "keeps the portrait links and poem clear of the screen edges at %i × %i",
+    (w, h) => {
+      const { pins, aspect } = frames.phone;
+      for (const i of [0, 1, 2, 3, 6, 7, 10]) {
+        const [x, y] = pins[i];
+        const left = w / 2 + (x - 0.5) * Math.max(w, h * aspect);
+        const top = h / 2 + (y - 0.5) * Math.max(h, w / aspect);
+        expect(Math.min(left, w - left)).toBeGreaterThan(21);
+        expect(top).toBeGreaterThan(90);
+        expect(top).toBeLessThan(h - 90);
+      }
+    },
+  );
 });

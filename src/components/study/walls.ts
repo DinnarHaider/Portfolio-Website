@@ -100,7 +100,21 @@ function broadside(c: Context) {
         c.stroke();
       }
       c.fillStyle = "#ebc981";
-      for (let i = 0; i <= 8; i++) {
+      // Gilt palmettes and a beaded inner rule.
+      for (let i = 0; i < 8; i++) {
+        c.save();
+        c.rotate(((i + 0.5) * pi) / 16);
+        c.beginPath();
+        c.ellipse(38, 0, 17, 3.6, 0, 0, 2 * pi);
+        c.fill();
+        c.restore();
+      }
+      for (let i = 0; i < 30; i++) {
+        c.beginPath();
+        c.arc(130 + i * 19, 15, 2 + random() * 1.4, 0, 2 * pi);
+        c.fill();
+      }
+      for (let i = 0; i < 8; i++) {
         c.rotate(pi / 16);
         c.fillRect(78, 0, 20, 3);
       }
@@ -317,6 +331,7 @@ export function walls(s: Studio) {
 }
 export function curtains(s: Studio) {
   const g = group(s.root, 0.4, 0, -3.02);
+  const panels: ((t: number) => void)[] = [];
   s.rod(g, s.brass, [-2.49, 4.65, 0], [2.49, 4.65, 0], 0.026);
   const fabric = s.paint("f#895142").clone() as T.MeshStandardMaterial;
   fabric.side = T.DoubleSide;
@@ -347,6 +362,19 @@ export function curtains(s: Studio) {
     }
     geo.computeVertexNormals();
     s.mesh(g, geo, fabric, 0, 0, 0);
+    // Move each pleated row together. The rod and tie stay fixed.
+    const rest = p.array.slice();
+    panels.push((t) => {
+      for (let row = 1; row <= 40; row++) {
+        const v = row / 40;
+        const sway = v * (v - 0.65) * Math.sin(0.83 * t - 5 * v + side);
+        for (let i = row * 81; i < (row + 1) * 81; i++) {
+          p.setX(i, rest[3 * i] + 0.13 * sway);
+          p.setZ(i, rest[3 * i + 2] + 0.21 * sway);
+        }
+      }
+      p.needsUpdate = true;
+    });
     for (let i = 0; i < 7; i++)
       s.ring(
         g,
@@ -369,5 +397,10 @@ export function curtains(s: Studio) {
       0.027,
     );
   }
-  return g;
+  return {
+    drapes: g,
+    billow(t: number) {
+      for (const move of panels) move(t);
+    },
+  };
 }

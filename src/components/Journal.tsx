@@ -1,5 +1,6 @@
+import { Engraving } from "@/components/Engraving";
 import Link from "next/link";
-import { site } from "@/config/site";
+import { sections, site } from "@/config/site";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import type { profile } from "@/lib/cms/public";
@@ -44,44 +45,7 @@ export default async function Journal({
             className="portrait"
           />
         ) : (
-          <svg
-            className="orrery"
-            aria-hidden="true"
-            viewBox="-130 -100 260 200"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth=".8"
-          >
-            {Array.from({ length: 5 }, (_, i) => (
-              <ellipse
-                key={i}
-                rx={49 + 17 * i}
-                ry={18 + i * 12}
-                transform="rotate(-25)"
-              />
-            ))}
-            <circle r="83" strokeDasharray="1 3" />
-            <circle r="88" />
-            <path d="M0 -99V99M-126 0H126" strokeDasharray="3 4" />
-            {Array.from({ length: 48 }, (_, i) => (
-              <path
-                key={i}
-                d="M0 -88v5"
-                transform={"rotate(" + i * 7.5 + ")"}
-              />
-            ))}
-            <circle r="33" fill="var(--bg)" />
-            <path
-              d="M0 -33A33 33 0 1 0 27 19A36 36 0 0 1 0 -33"
-              fill="currentColor"
-            />
-            <path
-              d="M14 -21l2 10 9 2-9 2-2 10-2-10-9-2 9-2Z"
-              fill="currentColor"
-            />
-            <circle cx="-63" cy="37" r="6" fill="currentColor" />
-            <circle cx="91" cy="-59" r="4" fill="currentColor" />
-          </svg>
+          <Engraving section="about" />
         )}
         <h1>{name}</h1>
         {about?.fields.subtitle && <h2>{about.fields.subtitle}</h2>}
@@ -136,10 +100,16 @@ export default async function Journal({
         {!info.some(([, v]) => v) && !site.preview && (
           <div className="info">
             <h2>From the study</h2>
-            <p>Explore the projects, lessons and writing collected here.</p>
-            <Link className="action" href="/writing">
-              Browse writing →
-            </Link>
+            <ol className="directory">
+              {sections.slice(1).map((section) => (
+                <li key={section}>
+                  <Link href={"/" + section}>
+                    {section}
+                    <ArrowUpRight aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ol>
           </div>
         )}
         <small>02</small>

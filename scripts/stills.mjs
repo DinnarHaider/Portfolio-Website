@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import { chromium } from "playwright";
 import { build } from "esbuild";
 import { tsImport } from "tsx/esm/api";
@@ -40,9 +41,16 @@ try {
   const sizes = {
     wide: [2520, 1080],
     square: [1152, 1440],
-    phone: [828, 1792],
+    phone: [828, 2184],
   };
   const jobs = process.argv.slice(2);
+  if (!jobs.length || jobs[0] === "probe") {
+    const atlas = await page.evaluate(() => window.study.bakeProbe());
+    writeFileSync(
+      "public/study/reflection.bin",
+      gzipSync(Buffer.from(atlas), { level: 9 }),
+    );
+  }
   if (!jobs.length) {
     for (const [name, [w, h]] of Object.entries(sizes))
       for (let i = 0; i < 4; i++)
@@ -76,7 +84,7 @@ try {
     for (let i = 1; i <= 6; i++)
       jobs.push("public/study/focus" + i + ":1250:880:0:" + i);
   }
-  for (const job of jobs) {
+  for (const job of jobs.filter((job) => job !== "probe")) {
     const [path, w, h, mode = 0, view = 0, layout = 0] = job.split(":");
     const { url, pins } = await page.evaluate(
       (args) => window.capture(...args),

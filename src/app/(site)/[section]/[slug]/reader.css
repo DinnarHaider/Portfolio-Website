@@ -198,29 +198,11 @@ body:has([data-focus="true"]) .reader-tools {
 }
 .reader {
   min-width: 0;
-  width: min(88vw, 720px);
+  width: min(88vw, 720px, 100%);
 }
 .reader .prose {
   margin: auto;
   max-width: 70ch;
-}
-body:has(.learn-layout),
-body:has([data-section="learn"]) {
-  --accent: #175744;
-  --bg: #faf7ec;
-  --paper: #1a3129;
-  --muted: #4b5a50;
-}
-[data-theme="dark"] body:is(:has(.learn-layout), :has([data-section="learn"])) {
-  --accent: #b3e9c8;
-  --paper: #fff4da;
-  --muted: #cdcfc4;
-  --bg: #112a26;
-}
-.projects h1,
-.projects .prose h2 {
-  font-family: "Manrope Variable", sans-serif;
-  font-weight: 650;
 }
 .projects .prose {
   counter-reset: section;
@@ -236,16 +218,6 @@ body:has([data-section="learn"]) {
 }
 .projects .byline {
   color: var(--accent);
-}
-body:has(.projects-layout) {
-  --bg: #101c2b;
-  --paper: #faf1df;
-  --accent: #83ddd1;
-  --muted: #bdcdd4;
-  --line: #88aec145;
-}
-[data-theme="dark"] body:has(.projects-layout) {
-  --bg: #070e19;
 }
 .rail,
 .section-links {
