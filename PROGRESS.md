@@ -112,3 +112,7 @@ On perf/study-shaders, shader preparation overlaps scene construction. Compatibl
 Auto reached the live room in 9.95 seconds and averaged 33.59 FPS in the local production test. The earlier baseline was 20.40 seconds and 24.85 FPS. Fixed Balanced took 9.26 seconds and averaged 28.02 FPS. Sub-five-second startup and sustained 60 FPS remain open. See [performance measurements](PERFORMANCE.md) for conditions and limitations.
 
 Lint, typecheck, formatting, 24 unit tests, 14 Playwright tests and the production build passed. Compared seven deterministic Balanced views against bd4239c, covering four lighting modes and the journal, typewriter and shelves. Average absolute channel differences were 0.06–0.13 on a 255-point scale. Checked light and dark layouts at 320, 768 and 1440 pixels. Regenerated 82 fallback images under reviews/speed/bake and verified that all hotspot coordinates matched. Retained the existing public encodings. Local comparison images are in reviews/speed/retained.png.
+
+## Administration and social card
+
+Started from 28ae237 on feature/admin-and-socials. The public library contains no published source files yet. Preserve trusted MDX separately from stored Markdown. Phase one adds private versioned work, live and timed snapshots, media metadata and rate limits. No hosted Supabase configuration is present.
