@@ -11,7 +11,7 @@ export const metadata = meta(
 );
 export default async function About() {
   const sample: Record<string, string> = site.preview
-    ? (await import("../../../fixtures/journal.json")).default
+    ? (await import("../../../../fixtures/journal.json")).default
     : {};
   const info = [
     ["Biography", site.biography],

@@ -116,3 +116,4 @@ Lint, typecheck, formatting, 24 unit tests, 14 Playwright tests and the producti
 ## Administration and social card
 
 Started from 28ae237 on feature/admin-and-socials. The public library contains no published source files yet. Preserve trusted MDX separately from stored Markdown. Phase one adds private versioned work, live and timed snapshots, media metadata and rate limits. No hosted Supabase configuration is present.
+Phase two separates public and administration layouts, adds server-only identity checks, TOTP challenges, recovery and database rate limits. Hosted authentication still needs verification.
