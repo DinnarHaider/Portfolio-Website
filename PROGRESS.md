@@ -104,3 +104,11 @@ Captured the four archives, case study, lesson, graph and essay at 1440 and 390 
 The final screenshot run captured eight routes at 320, 390, 768, 1440 and 1920 px in light and dark modes with no reported horizontal overflow. Open reviews/interiors/final/index.html for the local gallery. Screenshots are ignored by Git. The draft and preview workflows are documented in CONTENT_GUIDE.md.
 
 The production build, lint, typecheck, formatting checks on changed source files and 22 unit tests passed. All 11 original browser tests and three additional browser scenarios passed in separate runs. Rechecked context loss and inactive drawing with a worker-side counter. A temporary 5,000+ word browser stress case verified the progress meter. The shorter sample essay lives in fixtures. Production search returned an empty array and direct requests for three preview entries returned 404. See PERFORMANCE.md for measured timing and memory limits. No push or public deployment.
+
+## Study startup and active frame rate
+
+On perf/study-shaders, shader preparation overlaps scene construction. Compatible surfaces share programs and static parts within moving assemblies use indexed batches. The live room keeps its existing lighting, meshes, material detail and graphics tiers. An experimental pre-rendered texture sheet was removed after testing.
+
+Auto reached the live room in 9.95 seconds and averaged 33.59 FPS in the local production test. The earlier baseline was 20.40 seconds and 24.85 FPS. Fixed Balanced took 9.26 seconds and averaged 28.02 FPS. Sub-five-second startup and sustained 60 FPS remain open. See [performance measurements](PERFORMANCE.md) for conditions and limitations.
+
+Lint, typecheck, formatting, 24 unit tests, 14 Playwright tests and the production build passed. Compared seven deterministic Balanced views against bd4239c, covering four lighting modes and the journal, typewriter and shelves. Average absolute channel differences were 0.06–0.13 on a 255-point scale. Checked light and dark layouts at 320, 768 and 1440 pixels. Regenerated 82 fallback images under reviews/speed/bake and verified that all hotspot coordinates matched. Retained the existing public encodings. Local comparison images are in reviews/speed/retained.png.

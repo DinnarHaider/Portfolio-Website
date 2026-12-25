@@ -150,3 +150,19 @@ Local Chrome, production builds, default content, no public entries, 1280 × 720
 JS increased by 2,230 bytes (1.3%). The extra DOM nodes include the empty gallery illustration. The heap grew by 258,200 bytes across the final samples. Stable node and listener counts are encouraging, although a short run cannot rule out slow leaks. Paint varies with local load. These measurements exclude the 1.1 second room handoff, large archives and network latency.
 
 A separate development browser test used a live worker with WebGL enabled. It counted indexed draws in the worker, verified a nonzero count, then recorded zero additional drawElements calls for 800 ms after Projects settled. The same canvas survived the case study and return trip. Context loss and retry passed. Direct Projects navigation without reduced motion created zero workers and requested no study assets. This check measures draw submissions and canvas reuse. GPU memory and React commit counts were not separately profiled in this phase. The room still has its existing startup cost.
+
+## Follow-up on the Digital Study renderer
+
+Local production Chrome, 1440 × 900, Intel ADL GT2 via ANGLE. Each row represents one fresh browser session. The baseline was recorded earlier on the same machine at bd4239c. The final runs were on battery. Timing can vary with power, background activity and driver caches. These samples are indicative.
+
+| Run | Navigation to live ready | Active FPS | 95th percentile frame interval | Final buffer width | Draws per frame | Programs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original Auto | 20.40 s | 24.85 | 59.7 ms | 967 px | 340–341 | 46 |
+| Optimized Auto | 9.95 s | 33.59 | 43.3 ms | 967 px | 258–259 | 32 |
+| Optimized Balanced | 9.26 s | 28.02 | 61.3 ms | 1296 px | 258–259 | 32 |
+
+Readiness is the page's live flag after the first render submission. FPS uses actual intervals between worker render calls during eight seconds of pointer movement. Browser presentation may be slower. The startup target is under 5 seconds and the 60 FPS frame budget is 16.7 ms. Both targets remain open. GPU timer samples averaged 15.1 ms in Balanced. This leaves little GPU headroom even before considering frame scheduling and other browser work. Idle and hidden-page limits remain intentional.
+
+The worker overlaps shader linking with procedural painting, reuses texture samples on matching maps and uploads textures while programs link. Indexed merges in local coordinates reduce submissions while retaining moving parts and the original geometry. The rainy study still reaches 170,502 triangles. Texture sizes, camera settings, shadow budgets, lights and adaptive thresholds are unchanged. A 3.2 MB optional texture sheet showed no repeatable startup improvement and was discarded.
+
+See [the renderer guide](3D_GUIDE.md) for the short profiling command. For future comparisons keep graphics settings fixed and record power state, frame intervals, drawing buffer size and several trials on each target device.

@@ -2,7 +2,9 @@ import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 // One static draw per surface family. Movable and transparent pieces keep their own pivots.
 export function combine(root: T.Group, movable: T.Object3D[]) {
-  root.updateMatrixWorld(true);
+  root.updateWorldMatrix(true, true);
+  const inverse = root.matrixWorld.clone().invert();
+  const local = new T.Matrix4();
   const batches = new Map<string, T.Mesh[]>();
   function visit(obj: T.Object3D) {
     if (movable.includes(obj)) return;
@@ -17,6 +19,9 @@ export function combine(root: T.Group, movable: T.Object3D[]) {
         const k = [
           m.map?.uuid,
           m.bumpMap?.uuid,
+          m.roughnessMap?.uuid,
+          m.bumpScale,
+          obj.receiveShadow,
           m.roughness,
           m.metalness,
           m.side,
@@ -31,12 +36,17 @@ export function combine(root: T.Group, movable: T.Object3D[]) {
   }
   visit(root);
   for (const meshes of batches.values()) {
-    if (meshes.length < 3) continue;
+    if (meshes.length < 2) continue;
     const geometries = meshes.map((m) => {
-      const g = m.geometry.index
-        ? m.geometry.toNonIndexed()
-        : m.geometry.clone();
-      g.applyMatrix4(m.matrixWorld);
+      const g = m.geometry.clone();
+      if (!g.index) {
+        const count = g.attributes.position.count;
+        const index =
+          count > 65535 ? new Uint32Array(count) : new Uint16Array(count);
+        for (let i = 0; i < count; i++) index[i] = i;
+        g.setIndex(new T.BufferAttribute(index, 1));
+      }
+      g.applyMatrix4(local.multiplyMatrices(inverse, m.matrixWorld));
       const colors = new Float32Array(3 * g.attributes.position.count);
       for (let i = 0; i < colors.length; i += 3)
         (m.material as T.MeshStandardMaterial).color.toArray(colors, i);
@@ -49,7 +59,7 @@ export function combine(root: T.Group, movable: T.Object3D[]) {
     const mesh = new T.Mesh(mergeGeometries(geometries), material);
     mesh.castShadow = meshes[0].castShadow;
     mesh.renderOrder = meshes[0].renderOrder;
-    mesh.receiveShadow = true;
+    mesh.receiveShadow = meshes[0].receiveShadow;
     meshes.forEach((m) => m.removeFromParent());
     root.add(mesh);
   }

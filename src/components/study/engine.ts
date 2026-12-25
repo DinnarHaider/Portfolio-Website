@@ -1,3 +1,5 @@
+import { radiance } from "./reflections";
+import { warm, prepareSurfaces } from "./programs";
 import * as T from "three";
 import { room } from "./room";
 import { shot, place, projector, type Shot } from "./camera";
@@ -46,12 +48,19 @@ export async function start(
   renderer.shadowMap.autoUpdate = false;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.07;
-  const image = await portrait(initial.photo);
-  const world = room(tier !== "high", image, tier);
+  const pending = portrait(initial.photo);
+  const probe = radiance();
+  const camera = new T.PerspectiveCamera(44, 1, 0.045, 48);
+  const parallel = !software && gl.getExtension("KHR_parallel_shader_compile");
+  const releaseWarm = parallel
+    ? warm(renderer, camera, probe, tier === "high")
+    : undefined;
+  const image = await pending;
+  const world = room(tier !== "high", image, tier, probe);
   image?.close();
   const scene = new T.Scene();
   scene.add(world.s.root);
-  const camera = new T.PerspectiveCamera(44, 1, 0.045, 48);
+  prepareSurfaces(scene);
   const pins = projector(world.objects);
   const sun = world.light.sun.shadow,
     task = world.light.task.shadow;
@@ -338,8 +347,19 @@ export async function start(
   }
   // Submit the lighting and material variants together. The worker can receive
   // new route and visibility messages while the driver links them.
-  if (!software && gl.getExtension("KHR_parallel_shader_compile")) {
-    await renderer.compileAsync(scene, camera);
+  if (parallel) {
+    const compiled = renderer.compileAsync(scene, camera);
+    const maps = new Set<T.Texture>();
+    scene.traverse((o) => {
+      if (o instanceof T.Mesh || o instanceof T.Sprite) {
+        const m = o.material;
+        for (const tex of [m.map, m.roughnessMap, m.bumpMap])
+          if (tex) maps.add(tex);
+      }
+    });
+    for (const map of maps) renderer.initTexture(map);
+    await compiled;
+    releaseWarm?.();
   }
   schedule();
   return {

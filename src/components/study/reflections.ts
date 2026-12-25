@@ -2,7 +2,7 @@ import * as T from "three";
 import { texture, Studio } from "./studio";
 
 // A small indoor radiance probe. The north window is split at the panorama seam.
-export function reflections(s: Studio) {
+export function radiance() {
   const probe = texture(512, 256, (c) => {
     const bg = c.createLinearGradient(0, 0, 0, 256);
     ["#34271d", "#746053", "#2e2521", "#4f3729", "#171512"].forEach((v, i) =>
@@ -18,6 +18,9 @@ export function reflections(s: Studio) {
     }
   });
   probe.mapping = T.EquirectangularReflectionMapping;
+  return probe;
+}
+export function reflections(s: Studio, probe: T.Texture = radiance()) {
   const finishes = new Set<T.MeshStandardMaterial>();
   s.root.traverse((o) => {
     if (

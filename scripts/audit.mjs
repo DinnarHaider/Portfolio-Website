@@ -225,6 +225,65 @@ async function run(port) {
       );
     const origin = "http://127.0.0.1:" + port;
     await p.addInitScript(probes);
+    if (process.env.STUDY_PROFILE) {
+      const quality = process.env.STUDY_PROFILE;
+      await p.addInitScript(
+        (tier) => localStorage.setItem("study-quality", tier),
+        quality,
+      );
+      await p.goto(origin);
+      await p.waitForSelector(".stage[data-ready=true]", { timeout: 90000 });
+      await sleep(1600);
+      await p.screenshot({ path: dir + "/" + port + ".png" });
+      await worker.evaluate(() => {
+        globalThis.audit.frames = [];
+        globalThis.measureGpu = true;
+      });
+      // Exercise the same pointer path for eight seconds, even at low FPS.
+      await p.evaluate(
+        () =>
+          new Promise((resolve) => {
+            const start = performance.now();
+            const stage = document.querySelector(".stage");
+            function move() {
+              const t = (performance.now() - start) / 1000;
+              stage.dispatchEvent(
+                new PointerEvent("pointermove", {
+                  bubbles: true,
+                  clientX: 720 + 595 * Math.sin(3 * t),
+                  clientY: 450 + 380 * Math.cos(4 * t),
+                }),
+              );
+              if (t < 8) requestAnimationFrame(move);
+              else resolve();
+            }
+            move();
+          }),
+      );
+      const data = await worker.evaluate(() => ({
+        ...globalThis.audit,
+        gpuTimes: globalThis.finishGpu(),
+      }));
+      const ready = await p.evaluate(() => globalThis.audit.ready);
+      const { frames, gpu, width, memory } = data;
+      if (frames.length < 2) throw new Error("No continuous frames captured");
+      const intervals = frames
+        .slice(1)
+        .map(([t], i) => t - frames[i][0])
+        .sort((a, b) => a - b);
+      const summary = {
+        quality,
+        gpu,
+        width,
+        memory,
+        ready,
+        fps: (1000 * (frames.length - 1)) / (frames.at(-1)[0] - frames[0][0]),
+        p95: intervals[Math.floor(intervals.length * 0.95)],
+      };
+      console.log(summary);
+      save("profile", { ...data, ...summary });
+      return;
+    }
     await session.send("Performance.enable");
     await session.send("Profiler.enable");
     await session.send("Profiler.setSamplingInterval", { interval: 2000 });

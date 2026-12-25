@@ -17,6 +17,7 @@ export function room(
   low = false,
   portrait?: HTMLImageElement | ImageBitmap,
   tier: "high" | "balanced" | "low" = "high",
+  radiance?: T.Texture,
 ) {
   const s = new Studio(low, tier);
   const highlight = new T.PointLight("#ffd188", 0, 1.23);
@@ -60,6 +61,8 @@ export function room(
     pendulum.stand,
     ...volumes,
   ];
+  for (const group of [plantPot, model, lamp.lamp]) combine(group, []);
+  combine(carriage, [paper]);
   combine(s.root, [
     game.pawn,
     ...pendulum.swings,
@@ -74,7 +77,7 @@ export function room(
     drapes,
     lamp.lamp,
   ]);
-  const probe = reflections(s);
+  const probe = reflections(s, radiance);
   let previous = -1,
     previousOn = false,
     settled = false,

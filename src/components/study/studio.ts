@@ -18,7 +18,7 @@ export function texture(w: number, h: number, paint: (ctx: Context) => void) {
       : document.createElement("canvas");
   c.width = w;
   c.height = h;
-  paint(c.getContext("2d") as Context);
+  paint(c.getContext("2d", { willReadFrequently: true }) as Context);
   const t = new T.CanvasTexture(c);
   t.colorSpace = T.SRGBColorSpace;
   t.anisotropy = 8;
@@ -392,11 +392,12 @@ export class Studio {
       buckets.get(key)!.push(m);
     });
     for (const parts of buckets.values()) {
-      // Leave small box sets for the cross-material static merge.
+      // Leave small sets of simple meshes for the cross-material static merge.
       if (
         parts.length < 2 ||
-        (parts.length < 8 &&
-          parts[0].geometry.type === "BoxGeometry" &&
+        (parts.length < 9 &&
+          (parts[0].geometry.index?.count ??
+            parts[0].geometry.attributes.position.count) <= 340 &&
           parts[0].material instanceof T.MeshStandardMaterial)
       )
         continue;
