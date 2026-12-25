@@ -1,8 +1,6 @@
-import { entries } from "@/lib/content";
-import { collections } from "@/lib/schema";
+import { publicIndex } from "@/lib/content";
 import { toResult } from "@/lib/search";
 export async function GET() {
-  return Response.json(
-    (await Promise.all(collections.map(entries))).flat().map(toResult),
-  );
+  const { rows } = await publicIndex();
+  return Response.json(rows.map(toResult));
 }

@@ -81,9 +81,15 @@ function csv(value?: string) {
       .filter(Boolean) || []
   );
 }
+export function indexLibrary(list: Published[]) {
+  return {
+    byId: new Map(list.map((row) => [row.id, row])),
+    settings: profile(list).settings,
+  };
+}
 export function entryFor(
   item: Published,
-  list: Published[],
+  { byId, settings }: ReturnType<typeof indexLibrary>,
   preview = false,
 ): Entry | undefined {
   const { kind, data: d } = item;
@@ -94,7 +100,7 @@ export function entryFor(
   let parent = d.parent;
   const ordering = [d.position];
   for (let i = 0; parent && i < 3; i++) {
-    const p = list.find((r) => r.id === parent);
+    const p = byId.get(parent);
     if (!p) {
       if (!preview) return;
       break;
@@ -104,7 +110,7 @@ export function entryFor(
     ordering.unshift(p.data.position);
   }
   if (parent && !preview) return;
-  const { settings } = profile(list);
+
   const external = kind === "article" && !!f.source && f.source !== "Local";
   const meta = schema.parse({
     title: d.title || "Untitled",

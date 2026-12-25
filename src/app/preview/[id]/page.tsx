@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { authorized } from "@/lib/cms/server";
 import { rows } from "@/lib/cms/data";
-import { entryFor, profile } from "@/lib/cms/public";
+import { indexLibrary, entryFor, profile } from "@/lib/cms/public";
 import { visible } from "@/lib/cms/model";
 import Journal from "@/components/Journal";
 import Reader from "@/components/content/Reader";
@@ -46,7 +46,7 @@ export default async function Preview({
         }}
       />
     );
-  const e = entryFor(item, library, true);
+  const e = entryFor(item, indexLibrary(library), true);
   if (!e) notFound();
   return <Reader e={e} list={[e]} name={p.name} />;
 }
