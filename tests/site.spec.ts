@@ -139,13 +139,14 @@ test("responsive layouts and touch menu", async ({ browser }) => {
 });
 test("WebGL disabled still provides art and controls", async ({
   playwright,
+  baseURL,
 }) => {
   const browser = await playwright.chromium.launch({
     channel: process.env.PW_CHANNEL || "chrome",
     args: ["--disable-webgl"],
   });
   const page = await browser.newPage({ reducedMotion: "no-preference" });
-  await page.goto("http://127.0.0.1:3100/");
+  await page.goto(baseURL!);
   await page.locator(".period summary").click();
   await page.getByRole("button", { name: "Morning" }).click();
   await expect(page.locator(".stage img")).toHaveAttribute(
@@ -353,4 +354,21 @@ test("graphics preferences survive reload without overriding reduced motion", as
     await expect(menu).toHaveValue(value);
     await expect(page.locator("canvas")).toHaveCount(0);
   }
+});
+test("search can retry after an unavailable index without losing the query", async ({
+  page,
+}) => {
+  await page.route("**/search.json", (route) =>
+    route.fulfill({ status: 503, json: {} }),
+  );
+  await page.goto("/search");
+  const search = page.getByRole("searchbox");
+  await search.fill("grid");
+  const retry = page.getByRole("button", { name: "Try again" });
+  await expect(retry).toBeVisible();
+  await page.unroute("**/search.json");
+  await retry.click();
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("grid");
+  await expect(page.locator(".lookup .row").first()).toBeVisible();
 });

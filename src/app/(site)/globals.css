@@ -1362,3 +1362,32 @@ body:has(header[data-home="true"]) .site-credit {
   opacity: 0;
   pointer-events: none;
 }
+
+.lookup .row[aria-current="true"] h2,
+.lookup .label button {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.lookup .label button {
+  min-height: 44px;
+}
+@media (max-width: 440px) {
+  .lookup .filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .lookup .filters select,
+  .lookup .filters input {
+    width: 100%;
+    max-width: none;
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .lookup .row[aria-current="true"],
+  .pin:focus-visible,
+  .volume:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

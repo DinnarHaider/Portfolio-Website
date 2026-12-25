@@ -36,7 +36,7 @@ npm run build
 npm start -- -H 127.0.0.1 -p 3101
 ```
 
-Playwright expects local Chrome and development fixtures. It starts the development server if needed. Alternatively install Playwright Chromium with `npx playwright install chromium` and set `PW_CHANNEL=chromium`. The tests check sample slugs, so keep fixtures available in development. Use a fresh browser profile to check motion defaults.
+Playwright expects local Chrome and development fixtures. It starts a dedicated fixture server on port 3197 with managed credentials disabled. Run it from a checkout without another active Next development server. Alternatively install Playwright Chromium with `npx playwright install chromium` and set `PW_CHANNEL=chromium`. The tests check sample slugs, so keep fixtures available in development. Use a fresh browser profile to check motion defaults.
 
 Run `npx lighthouse http://127.0.0.1:3101/ --chrome-flags="--headless=new"` against the production server. Record the browser, hardware, motion setting and throttling with any scores. Lighthouse is a lab measurement. Field data is needed for real visitor Core Web Vitals.
 

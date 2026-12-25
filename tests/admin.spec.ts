@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 test("admin routes are private and independent of study assets", async ({
   page,
   request,
+  baseURL,
 }) => {
   const assets: string[] = [];
   page.on("request", (r) => {
@@ -16,7 +17,7 @@ test("admin routes are private and independent of study assets", async ({
   expect(assets).toEqual([]);
   for (const url of ["/api/admin", "/api/admin/media"]) {
     const result = await request.post(url, {
-      headers: { "X-Study": "1", Origin: "http://127.0.0.1:3100" },
+      headers: { "X-Study": "1", Origin: baseURL! },
       data: { action: "list" },
     });
     expect(result.status()).toBe(401);

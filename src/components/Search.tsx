@@ -18,6 +18,7 @@ function hit(value: string, term: string) {
 export function SearchPanel({ close }: { close?: () => void }) {
   const [rows, set] = useState<Result[]>();
   const [error, fail] = useState(false);
+  const [attempt, retry] = useState(0);
   const [q, query] = useState("");
   const [type, select] = useState("");
   const [index, choose] = useState(0);
@@ -25,17 +26,25 @@ export function SearchPanel({ close }: { close?: () => void }) {
   const items =
     rows?.filter((e) => (!type || type === e.section) && matches(e, q)) || [];
   useEffect(() => {
-    fetch("/search.json")
-      .then((r) => r.json())
-      .then(set)
-      .catch(() => fail(true));
+    const controller = new AbortController();
+    fetch("/search.json", { signal: controller.signal })
+      .then(async (r) => {
+        if (!r.ok) throw Error();
+        const data = await r.json();
+        if (!Array.isArray(data)) throw Error();
+        if (!controller.signal.aborted) set(data);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) fail(true);
+      });
     ref.current?.querySelector("input")?.focus();
-  }, []);
+    return () => controller.abort();
+  }, [attempt]);
   useEffect(() => {
     ref.current
       ?.querySelector("[aria-current=true]")
       ?.scrollIntoView({ block: "nearest" });
-  }, [index]);
+  }, [index, q, type]);
   return (
     <div className="lookup" ref={ref}>
       <div className="flex justify-between">
@@ -57,6 +66,7 @@ export function SearchPanel({ close }: { close?: () => void }) {
             choose(0);
           }}
           onKeyDown={(e) => {
+            if (e.nativeEvent.isComposing) return;
             if (e.key === "Escape" && close) {
               e.preventDefault();
               close();
@@ -92,17 +102,30 @@ export function SearchPanel({ close }: { close?: () => void }) {
         </select>
       </div>
       <p className="label" role="status">
-        {error
-          ? "Search unavailable. Reload to retry."
-          : !rows
-            ? "Loading…"
-            : !rows.length
-              ? "No published entries yet"
-              : !items.length
-                ? "No matches. Try a shorter phrase."
-                : items.length +
-                  (items.length === 1 ? " result" : " results") +
-                  (items[index] ? " / " + items[index].title : "")}
+        {error ? (
+          <>
+            Search unavailable.{" "}
+            <button
+              type="button"
+              onClick={() => {
+                fail(false);
+                retry((n) => n + 1);
+              }}
+            >
+              Try again
+            </button>
+          </>
+        ) : !rows ? (
+          "Loading…"
+        ) : !rows.length ? (
+          "No published entries yet"
+        ) : !items.length ? (
+          "No matches. Try a shorter phrase."
+        ) : (
+          items.length +
+          (items.length === 1 ? " result" : " results") +
+          (items[index] ? " / " + items[index].title : "")
+        )}
       </p>
       {items.map((e, i) => {
         const term = q.trim().split(/\s/)[0];
@@ -112,6 +135,7 @@ export function SearchPanel({ close }: { close?: () => void }) {
         );
         return (
           <Link
+            prefetch={false}
             key={e.href}
             className="row"
             aria-current={index === i}
