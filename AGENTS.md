@@ -31,3 +31,10 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Preserve four independent treatments. About uses a spread, Projects uses a technical gallery, Learn uses subjects and chapters, and Writing uses a literary masthead. Detail routes must work without opening the room.
 - Keep reader state local. Test focus, storage, history, print, zoom and mobile overflow when modifying navigation or typography.
 - Run `node scripts/review-interiors.mjs final` against a development preview for desktop and mobile screenshots. Use `node scripts/interiors.mjs http://127.0.0.1:3131` against a locally running production build for a navigation comparison. Both scripts use local Chrome.
+
+## Administration
+
+- Keep the public shell in the (site) route group. Admin and preview routes must never initialize the study. Keep editor packages behind the protected dashboard boundary.
+- Require a verified owner session on every administrative data path. Keep all privileged keys in server-only modules. No developer login or testing bypass in application code.
+- Only repository-trusted files enter the MDX evaluator. Use Stored and the validated component registry for database documents. Keep hidden and scheduled fields out of the public snapshot.
+- Keep migrations additive, test against disposable data and check stale revisions, restoration, storage access and publishing before changing the workflow. Never use live data for tests. Read SECURITY.md and SUPABASE_SETUP.md.

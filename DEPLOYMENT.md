@@ -1,5 +1,11 @@
 # Production handoff
 
+## Managed publishing
+
+Follow [Supabase setup](SUPABASE_SETUP.md) before building with the integration. Use separate local, preview and production projects. Configure the private server variables in the hosting dashboard and use the exact HTTPS origin for ADMIN_ORIGIN. Set PREVIEW_CONTENT=false. Verify login, MFA, redirects, server authorization, private storage and backup recovery against a disposable deployment before using real data.
+
+Use the Node.js Next.js runtime. The study and public file fallback require no Supabase configuration. In managed mode public reads use fresh released snapshots, writes invalidate the page tree and publication time is resolved on request in PostgreSQL. No cron job or deployment is needed to publish. Keep authenticated responses, previews and files out of shared caches. Do not statically export this application. Respect the 4 MB application upload limit. For large libraries use native database and object backups.
+
 The repository is ready for a Next.js server. It has no public deployment configured by this work. Keep local work private until the owner explicitly approves publishing.
 
 ## Preflight
@@ -18,4 +24,4 @@ To [add a domain](https://vercel.com/docs/domains/working-with-domains/add-a-dom
 
 ## Updates and recovery
 
-Content and feed changes require a build. Review the new output before promoting it. Record the last healthy deployment. If an update fails, follow [Vercel rollback](https://vercel.com/docs/instant-rollback) to restore a working deployment and verify the production hostname. Correct the repository in a new commit before promoting again. A rollback of the deployment does not repair the source.
+Repository content and legacy feed changes require a build. Review the new output before promoting it. Record the last healthy deployment. If an update fails, follow [Vercel rollback](https://vercel.com/docs/instant-rollback) to restore a working deployment and verify the production hostname. Correct the repository in a new commit before promoting again. A rollback of the deployment does not repair the source.

@@ -1,5 +1,13 @@
 # Publishing guide
 
+## Publishing from the dashboard
+
+For day-to-day changes follow [the administration guide](ADMIN_GUIDE.md). The remaining file instructions apply to trusted repository files. New database work starts as a draft. Public content always uses the released copy. A database draft never overrides an existing published file.
+
+Backups → Review imports reads the content folders on the server. It imports supported entries as drafts under their original slugs and leaves the originals untouched. Plain Markdown, mathematical notation and simple self-closing Orbit, Parabola, BinarySearch and Visualization blocks can migrate. Advanced metadata, JSX and other unsupported MDX require review. Keep every skipped original. Rich editor imports cover the body only. Compare metadata, tags, links and rendered equations before a cutover.
+
+By default a published repository entry wins a slug collision. After reviewing and publishing each migrated draft, set CMS_LIBRARY=database in the intended environment and rebuild once to switch library authority. This hides all local library entries, including skipped files, so complete the review first. To roll back, restore the previous environment setting and rebuild. Without service configuration the file library remains available. The legacy SUBSTACK_FEED option is for file mode only. Managed imports are selected manually and never automatically publish a full essay.
+
 ## Profile
 
 Edit src/config/site.ts. Use short copy in intro for the personal journal on About. The default points to Substack. Longer material belongs in biography, education, interests, now or philosophy. Newlines are preserved. Empty fields, CV, portrait and contact links disappear. Use a local path such as /images/portrait.webp for photo after adding the file under public/images. Set cv to a local PDF path, email to a plain email address and socials to an array of objects with name and url. The supplied Substack profile is independent of any feed.

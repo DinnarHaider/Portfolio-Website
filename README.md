@@ -1,5 +1,9 @@
 # Portfolio-Website
 
+## Administration and contact
+
+Open /admin for the owner workspace. See [the user guide](ADMIN_GUIDE.md), [Supabase setup](SUPABASE_SETUP.md) and [security model](SECURITY.md). Without configuration the workspace stays locked and the existing file library works. With Supabase configured, database publications are resolved on requests, including new detail slugs, search, RSS and sitemap. Open the sealed envelope or the header mail icon for the same calling card. The public site still has four destinations.
+
 Dinnar Haider’s personal website. The four destinations are About, Projects, Learn and Writing. The Digital Study opens on a rainy evening in a fictional, Pakistan-inspired study. All profile fields beyond the name and Substack link are optional.
 
 ## Run locally
@@ -15,7 +19,7 @@ Open [the local preview](http://127.0.0.1:3100). Development includes visibly ma
 
 ## Architecture
 
-- Next.js App Router serves server-rendered content, static section and entry routes and a generated search index. The RSS, sitemap and social card handlers run on the server.
+- Next.js App Router serves server-rendered content, section and entry routes and a generated search index. The RSS, sitemap and social card handlers run on the server.
 - src/config/site.ts holds profile and presentation defaults. src/lib validates trusted Markdown and MDX with Zod, reads published entries and merges optional publication metadata.
 - src/components/study owns the persistent Three.js room. A worker renders into OffscreenCanvas, animates the perspective camera and manages the journal and typewriter. React Three Fiber and Drei power the inline lesson viewer. The compass menu offers Auto, High, Balanced and Low graphics. Motion handles short route entrances. Tailwind and scoped CSS set the interface and reading styles.
 - content holds the permanent archive and draft templates. fixtures is for development. The reading system in src/components/content maps MDX tags to server components and small interactive islands.
