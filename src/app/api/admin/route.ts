@@ -1,3 +1,4 @@
+import { boundedBody } from "@/lib/cms/body";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import {
@@ -22,9 +23,7 @@ export async function POST(req: Request) {
   try {
     if (!(await limit("dashboard", 240)))
       return reply({ error: "Too many requests. Wait a minute." }, 429);
-    if (Number(req.headers.get("content-length")) > 4000000)
-      throw Error("Request exceeds 4 MB.");
-    const a = await req.json();
+    const a = await (await boundedBody(req, 4000000)).json();
     if (a.action === "history")
       return reply({
         history: await all("study_history", z.uuid().parse(a.id)),
@@ -76,10 +75,11 @@ export async function POST(req: Request) {
         },
       });
     }
-    const list = await rows();
-    const current = list.map((r) => effective(r));
-    if (a.action === "list")
-      return reply({ items: current, assets: await media() });
+    if (a.action === "list") {
+      const [items, assets] = await Promise.all([rows(), media()]);
+      return reply({ items: items.map((r) => effective(r)), assets });
+    }
+    const current = (await rows()).map((r) => effective(r));
     if (a.action === "delete") {
       const id = z.uuid().parse(a.id);
       const { data, error } = await database()

@@ -12,22 +12,39 @@ const config: NextConfig = {
     "rehype-katex",
   ],
   async headers() {
-    return ["/admin/:path*", "/api/admin/:path*", "/preview/:path*"].map(
-      (source) => ({
-        source,
+    return [
+      {
+        source: "/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "no-referrer" },
-          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
           {
             key: "Content-Security-Policy",
-            value:
-              "base-uri 'self'; object-src 'none'; frame-ancestors " +
-              (source.startsWith("/preview") ? "'self'" : "'none'"),
+            value: "base-uri 'self'; object-src 'none'; frame-ancestors 'none'",
           },
         ],
-      }),
-    );
+      },
+      ...["/admin/:path*", "/api/admin/:path*", "/preview/:path*"].map(
+        (source) => ({
+          source,
+          headers: [
+            { key: "Cache-Control", value: "private, no-store" },
+            { key: "Referrer-Policy", value: "no-referrer" },
+            { key: "X-Robots-Tag", value: "noindex, nofollow" },
+            {
+              key: "Content-Security-Policy",
+              value:
+                "base-uri 'self'; object-src 'none'; frame-ancestors " +
+                (source.startsWith("/preview") ? "'self'" : "'none'"),
+            },
+          ],
+        }),
+      ),
+    ];
   },
   devIndicators: false,
   poweredByHeader: false,

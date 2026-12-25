@@ -253,6 +253,7 @@ export default function Editor({
   const router = useRouter();
   const [r, set] = useState(initial),
     [dirty, mark] = useState(false),
+    [offline, setOffline] = useState(false),
     [busy, wait] = useState(false),
     [error, fail] = useState(""),
     [due, date] = useState(""),
@@ -328,22 +329,26 @@ export default function Editor({
     [due, zone, notify, router],
   );
   useEffect(() => {
-    if (!dirty || busy || error) return;
+    if (!dirty || busy || error || offline) return;
     const t = setTimeout(() => void save(), 1050);
     return () => clearTimeout(t);
-  }, [dirty, busy, error, r, save]);
+  }, [dirty, busy, error, offline, r, save]);
   useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => {
       e.preventDefault();
       e.returnValue = true;
     };
-    const online = () => fail("");
+    const sync = () => setOffline(!navigator.onLine);
+    sync();
+    addEventListener("offline", sync);
+    addEventListener("online", sync);
     addEventListener("beforeunload", warn);
-    addEventListener("online", online);
+
     return () => {
       removeEventListener("beforeunload", warn);
-      removeEventListener("online", online);
+      removeEventListener("online", sync);
+      removeEventListener("offline", sync);
     };
   }, [dirty]);
   const p = items.filter(
@@ -378,7 +383,9 @@ export default function Editor({
             : error
               ? "Save failed"
               : dirty
-                ? "Unsaved changes"
+                ? offline
+                  ? "Offline · Keep this tab open until changes are saved"
+                  : "Unsaved changes"
                 : r.version
                   ? "Saved · " + r.state
                   : "New draft"}

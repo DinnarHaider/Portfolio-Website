@@ -36,8 +36,10 @@ import {
   type Media,
 } from "@/lib/cms/model";
 import { send } from "./client";
-import Editor from "./Editor";
-import Utilities from "./Utilities";
+import dynamic from "next/dynamic";
+const loading = () => <p role="status">Opening workspace…</p>;
+const Editor = dynamic(() => import("./Editor"), { loading });
+const Utilities = dynamic(() => import("./Utilities"), { loading });
 
 const links = [
   ["", "Overview", LayoutGrid],
@@ -80,7 +82,9 @@ export default function Dashboard({
   useEffect(() => {
     queueMicrotask(() => {
       void reload().catch((e) => fail(e.message));
-      theme(localStorage.getItem("admin-theme") === "dark");
+      try {
+        theme(localStorage.getItem("admin-theme") === "dark");
+      } catch {}
     });
   }, [reload]);
   useEffect(() => {
@@ -123,8 +127,12 @@ export default function Dashboard({
         <button
           title="Sign out"
           onClick={async () => {
-            await send({ action: "logout" }, true);
-            location.replace("/admin/login");
+            try {
+              await send({ action: "logout" }, true);
+              location.replace("/admin/login");
+            } catch {
+              say("Sign out failed. Check your connection and try again.");
+            }
           }}
         >
           <LogOut />
@@ -147,7 +155,9 @@ export default function Dashboard({
             aria-label="Switch theme"
             onClick={() => {
               theme(!dark);
-              localStorage.setItem("admin-theme", dark ? "light" : "dark");
+              try {
+                localStorage.setItem("admin-theme", dark ? "light" : "dark");
+              } catch {}
             }}
           >
             <SunMoon />
@@ -159,10 +169,23 @@ export default function Dashboard({
         <main>
           {error ? (
             <p role="alert">
-              {error} <a href="/admin/login">Sign in</a>
+              {error}{" "}
+              <button
+                onClick={() => {
+                  fail("");
+                  void reload().catch((e) => fail(e.message));
+                }}
+              >
+                Try again
+              </button>{" "}
+              <a href="/admin/login">Sign in</a>
             </p>
           ) : !data ? (
-            <div className="skeleton" aria-label="Loading workspace" />
+            <div
+              className="skeleton"
+              role="status"
+              aria-label="Loading workspace"
+            />
           ) : (
             <Workspace
               {...data}

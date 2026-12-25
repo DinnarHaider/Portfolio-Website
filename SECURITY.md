@@ -23,3 +23,9 @@ Store original media, exported JSON, database snapshots and storage objects sepa
 ## Verification limits
 
 Tests run against disposable PostgreSQL and browser fixtures. They cannot prove the security of hosted Auth, SMTP, deployment secrets, provider policies, custom reverse proxies or an existing project's other storage policies. Complete the [setup checklist](SUPABASE_SETUP.md) before production use. Review dependency audit output and security updates regularly.
+
+## Request limits and response headers
+
+The authentication handler reads at most 16 KiB of JSON. The dashboard accepts up to 4,000,000 bytes and multipart requests up to 4,150,000 bytes including the envelope. The reader counts actual bytes before decoding, including requests without a declared size. The file limit remains 4,000,000 bytes. Configure matching upstream limits.
+
+Public pages restrict framing, embedded objects, base URLs, device permissions and cross-origin referrer detail. Only the saved-draft preview allows same-origin framing. Private routes request no shared caching and no indexing. These directives supplement the server authorization checks.

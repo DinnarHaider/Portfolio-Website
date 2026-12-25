@@ -1,3 +1,4 @@
+import { boundedBody } from "@/lib/cms/body";
 import {
   configured,
   identity,
@@ -36,7 +37,7 @@ const input = z.object({
 export async function POST(req: Request) {
   if (!configured || !sameSite(req)) return denied();
   try {
-    const a = input.parse(await req.json());
+    const a = input.parse(await (await boundedBody(req, 16384)).json());
     const auth = identity();
     if (a.action === "logout") {
       const user = await principal();

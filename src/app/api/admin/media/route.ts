@@ -1,3 +1,4 @@
+import { boundedBody } from "@/lib/cms/body";
 import {
   authorized,
   denied,
@@ -15,8 +16,7 @@ export async function POST(req: Request) {
   if (!(await limit("upload", 30)))
     return reply({ error: "Wait a minute before more uploads." }, 429);
   try {
-    if (Number(req.headers.get("content-length")) > 4150000) throw Error();
-    const form = await req.formData();
+    const form = await (await boundedBody(req, 4150000)).formData();
     const file = form.get("file");
     if (!(file instanceof File) || !file.size || file.size > 4000000)
       throw Error();

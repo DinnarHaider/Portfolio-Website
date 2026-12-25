@@ -3,7 +3,7 @@
 // beforeunload guard. Do not prefetch protected documents.
 /* eslint-disable @next/next/no-html-link-for-pages */
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { send } from "./client";
 import type { Tools } from "./Dashboard";
 import type { Media } from "@/lib/cms/model";
@@ -119,7 +119,7 @@ function Asset({
       {m.mime !== "application/pdf" && (
         <div className="gallery">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img loading="lazy" src={url} alt={m.alt} />
+          <img decoding="async" loading="lazy" src={url} alt={m.alt} />
         </div>
       )}
       <small>
@@ -239,15 +239,22 @@ export default function Utilities({
         progress(-1);
       }
     });
-  const matches = assets
-    .filter(
-      (m) =>
-        [m.name, m.folder, m.alt]
-          .join(" ")
-          .toLowerCase()
-          .includes(q.toLowerCase()) && m.mime.includes(type),
-    )
-    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const library = useMemo(() => {
+    if (route !== "media") return [];
+    return assets
+      .map((m) => ({
+        asset: m,
+        searchText: [m.name, m.folder, m.alt].join(" ").toLowerCase(),
+      }))
+      .sort((a, b) => b.asset.created_at.localeCompare(a.asset.created_at));
+  }, [assets, route]);
+  const matches = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    return library.filter(
+      ({ asset, searchText }) =>
+        asset.mime.includes(type) && searchText.includes(term),
+    );
+  }, [library, q, type]);
   if (route === "media")
     return (
       <>
@@ -288,19 +295,36 @@ export default function Utilities({
           <input
             placeholder="Search files and folders"
             aria-label="Search media"
-            onChange={(e) => search(e.target.value)}
+            onChange={(e) => {
+              more(1);
+              search(e.target.value);
+            }}
           />
           <select
             aria-label="File type"
-            onChange={(e) => filter(e.target.value)}
+            onChange={(e) => {
+              more(1);
+              filter(e.target.value);
+            }}
           >
             <option value="">All types</option>
             <option value="image">Images</option>
             <option value="pdf">PDF</option>
           </select>
         </div>
+        <p role="status">
+          {matches.length
+            ? "Showing " +
+              Math.min(matches.length, page * 16) +
+              " of " +
+              matches.length +
+              " files"
+            : assets.length
+              ? "No files match these filters."
+              : "No files uploaded yet."}
+        </p>
         <div className="grid2">
-          {matches.slice(0, page * 16).map((m) => (
+          {matches.slice(0, page * 16).map(({ asset: m }) => (
             <Asset
               key={m.id}
               m={m}
