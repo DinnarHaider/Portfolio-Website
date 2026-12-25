@@ -134,7 +134,7 @@ export function Orbit() {
     </div>
   );
 }
-export function Parabola({initial=1}:{initial?:number}={}) {
+export function Parabola({ initial = 1 }: { initial?: number } = {}) {
   const [a, set] = useState(initial);
   return (
     <div className="note">

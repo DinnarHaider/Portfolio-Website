@@ -5,14 +5,21 @@ export function meta(
   title: string,
   description = site.description,
   article = false,
-  info?:{name:string;url:string;settings:{indexing?:string;sharingImage?:string}},
+  info?: {
+    name: string;
+    url: string;
+    settings: { indexing?: string; sharingImage?: string };
+  },
 ): Metadata {
-  const base=info?.url||site.url,display=info?.name||site.name;
+  const base = info?.url || site.url,
+    display = info?.name || site.name;
   const name = title === display ? title : title + " — " + display;
   const canonical = base ? base + path : undefined;
-  const images = info?.settings.sharingImage?[info.settings.sharingImage]:base
-    ? [base + "/og?path=" + encodeURIComponent(path)]
-    : undefined;
+  const images = info?.settings.sharingImage
+    ? [info.settings.sharingImage]
+    : base
+      ? [base + "/og?path=" + encodeURIComponent(path)]
+      : undefined;
   return {
     title,
     description,
@@ -25,7 +32,10 @@ export function meta(
       type: article ? "article" : "website",
     },
     twitter: { title: name, description, card: "summary_large_image", images },
-    robots: site.preview||info?.settings.indexing==="Block" ? { index: false } : undefined,
+    robots:
+      site.preview || info?.settings.indexing === "Block"
+        ? { index: false }
+        : undefined,
   };
 }
 export function jsonLd(value: object) {

@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Mail,Sun,
+  Mail,
+  Sun,
   Moon,
   Search,
   Menu,
@@ -33,7 +34,7 @@ export function preferStill() {
   constrained = true;
   window.dispatchEvent(new Event("effects"));
 }
-export function useEffects(still=false) {
+export function useEffects(still = false) {
   const [active, setActive] = useState(false);
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
@@ -51,7 +52,8 @@ export function useEffects(still=false) {
         (choice
           ? choice === "on"
           : !media.matches &&
-            !still&&site.quality !== "still" &&
+            !still &&
+            site.quality !== "still" &&
             !net?.saveData &&
             !net?.effectiveType.includes("2g")) &&
           supports3D() &&
@@ -68,7 +70,13 @@ export function useEffects(still=false) {
   }, [still]);
   return active;
 }
-export default function Header({name,still}:{name:string;still:boolean}) {
+export default function Header({
+  name,
+  still,
+}: {
+  name: string;
+  still: boolean;
+}) {
   const path = usePathname(),
     current = path.split("/")[1] || "";
   const [open, setOpen] = useState(false);
@@ -142,7 +150,16 @@ export default function Header({name,still}:{name:string;still:boolean}) {
             <span>Room</span>
           </Link>
         )}
-        <button className="contact" aria-label="Open calling card" onClick={()=>{setOpen(false);window.dispatchEvent(new Event("study-contact"))}}><Mail/></button>
+        <button
+          className="contact"
+          aria-label="Open calling card"
+          onClick={() => {
+            setOpen(false);
+            window.dispatchEvent(new Event("study-contact"));
+          }}
+        >
+          <Mail />
+        </button>
         <Link
           href="/search"
           aria-label="Search"

@@ -1,10 +1,10 @@
-import {publicSite} from "@/lib/cms/public";
+import { publicSite } from "@/lib/cms/public";
 import { ImageResponse } from "next/og";
 import { sections } from "@/config/site";
 import { entries } from "@/lib/content";
 import { collections, type Collection } from "@/lib/schema";
 export async function GET(request: Request) {
- const site=await publicSite();
+  const site = await publicSite();
   const path = new URL(request.url).searchParams.get("path") || "/";
   const [, section, slug] = path.split("/");
   const entry =

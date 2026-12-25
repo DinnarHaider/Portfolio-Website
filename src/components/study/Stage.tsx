@@ -97,7 +97,8 @@ const objects = [
   "Browse books",
   "Look outside",
   "Study the board",
-  "Pendulums","Connect",
+  "Pendulums",
+  "Connect",
 ];
 // Position the links on the server too. Scale the baked projection just as
 // object-fit: cover scales each source, before the first browser effect.
@@ -182,31 +183,61 @@ function Time({ mode, set }: { mode: number; set: (m: number) => void }) {
     </details>
   );
 }
-export default function Stage({photo,defaults}:{photo:string;defaults:{quality?:Quality|"still";lighting?:string;effects?:string;interactions?:string}}) {
- const [approach,focusLetter]=useState(false)
- useEffect(()=>{
- if(!approach)return
- const end=()=>focusLetter(false)
- const timer=setTimeout(()=>window.dispatchEvent(new Event("study-contact")),1550)
- const escape=(e:KeyboardEvent)=>{if(e.key==="Escape")end()}
- window.addEventListener("study-return",end)
- window.addEventListener("keydown",escape)
- return()=>{clearTimeout(timer);window.removeEventListener("study-return",end);window.removeEventListener("keydown",escape)}
- },[approach])
+export default function Stage({
+  photo,
+  defaults,
+}: {
+  photo: string;
+  defaults: {
+    quality?: Quality | "still";
+    lighting?: string;
+    effects?: string;
+    interactions?: string;
+  };
+}) {
+  const [approach, focusLetter] = useState(false);
+  useEffect(() => {
+    if (!approach) return;
+    const end = () => {
+      focusLetter(false);
+      requestAnimationFrame(() =>
+        document
+          .querySelector<HTMLElement>(".pin14")
+          ?.focus({ preventScroll: true }),
+      );
+    };
+    const timer = setTimeout(
+      () => window.dispatchEvent(new Event("study-contact")),
+      1550,
+    );
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.querySelector("dialog[open]")) end();
+    };
+    window.addEventListener("study-return", end);
+    window.addEventListener("keydown", escape);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("study-return", end);
+      window.removeEventListener("keydown", escape);
+    };
+  }, [approach]);
 
   const path = usePathname();
   const [quality, setQuality] = useState<Quality>(
-    defaults.quality && defaults.quality!=="still"?defaults.quality:site.quality === "still"
-      ? "auto"
-      : site.quality === "medium"
-        ? "balanced"
-        : site.quality,
+    defaults.quality && defaults.quality !== "still"
+      ? defaults.quality
+      : site.quality === "still"
+        ? "auto"
+        : site.quality === "medium"
+          ? "balanced"
+          : site.quality,
   );
   const [detail, inspect] = useState(0);
   const [selected, select] = useState(0);
   const [played, play] = useState(false);
   const [pulse, strike] = useState(0);
   if (path !== "/" && detail) inspect(0);
+  if (path !== "/" && approach) focusLetter(false);
   const view =
       path === "/" ? detail : sections.findIndex((s) => path === "/" + s) + 1,
     home = path === "/",
@@ -231,12 +262,16 @@ export default function Stage({photo,defaults}:{photo:string;defaults:{quality?:
   const [visited, visit] = useState(false);
   const [ready, markReady] = useState(false),
     [failed, setFailed] = useState(false);
-  const [mode, setMode] = useState(Math.max(0,skies.indexOf(defaults.lighting||""))),
+  const [mode, setMode] = useState(
+      Math.max(0, skies.indexOf(defaults.lighting || "")),
+    ),
     [lamp, toggle] = useState(true);
   const [notice, say] = useState(""),
     [full, expand] = useState(false);
   const [hint, dismiss] = useState(true);
-  const active = useEffects(defaults.effects==="Off"||defaults.quality==="still");
+  const active = useEffects(
+    defaults.effects === "Off" || defaults.quality === "still",
+  );
   const live = active && !failed;
   const stage = useRef<HTMLDivElement>(null),
     pins = useRef<HTMLDivElement>(null);
@@ -273,7 +308,8 @@ export default function Stage({photo,defaults}:{photo:string;defaults:{quality?:
         const choice = qualities.find((q) => q === savedQuality);
         if (choice) setQuality(choice);
         const saved = Number(localStorage.getItem("study-time"));
-        if (localStorage.getItem("study-time")!==null&&skies[saved]) setMode(saved);
+        if (localStorage.getItem("study-time") !== null && skies[saved])
+          setMode(saved);
       } catch {}
     }
     sync();
@@ -353,11 +389,16 @@ export default function Stage({photo,defaults}:{photo:string;defaults:{quality?:
   function interact(i: number) {
     highlight(-1);
     dismiss(false);
-    if(i===14){
- if(live&&ready&&!matchMedia("(prefers-reduced-motion: reduce)").matches)focusLetter(true)
- else window.dispatchEvent(new Event("study-contact"))
- return
- }
+    if (i === 14) {
+      if (
+        live &&
+        ready &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches
+      )
+        focusLetter(true);
+      else window.dispatchEvent(new Event("study-contact"));
+      return;
+    }
     if (i >= 10) {
       inspect(i - 4);
       play(false);
@@ -407,7 +448,8 @@ export default function Stage({photo,defaults}:{photo:string;defaults:{quality?:
       {shown && <Backdrop mode={mode} view={view} covered={live && ready} />}
       {awake && (
         <Guard fail={fail}>
-          <Scene photo={photo}
+          <Scene
+            photo={photo}
             quality={quality}
             input={input}
             selected={selected}
@@ -416,7 +458,7 @@ export default function Stage({photo,defaults}:{photo:string;defaults:{quality?:
             mode={mode}
             lamp={lamp}
             active={shown && !reading}
-            view={approach&&home?10:shown ? view : lastView}
+            view={approach && home ? 10 : shown ? view : lastView}
             ready={markReady}
             failed={fail}
             align={align}
@@ -464,7 +506,8 @@ export default function Stage({photo,defaults}:{photo:string;defaults:{quality?:
       {home && detail === 0 && (
         <>
           <div
-            className="pins" inert={approach}
+            className="pins"
+            inert={approach}
             ref={pins}
             aria-label="Objects in the study"
             role="group"
@@ -508,7 +551,11 @@ export default function Stage({photo,defaults}:{photo:string;defaults:{quality?:
                 <button
                   key={i}
                   {...attrs}
-                  hidden={(!live && (i === 4 || i === 5)) || (defaults.interactions==="Off"&&[4,5,7,9,12,13].includes(i))}
+                  hidden={
+                    (!live && (i === 4 || i === 5)) ||
+                    (defaults.interactions === "Off" &&
+                      [4, 5, 7, 9, 12, 13].includes(i))
+                  }
                   aria-pressed={i === 4 ? lamp : undefined}
                 >
                   {tag}

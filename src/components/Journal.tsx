@@ -1,18 +1,32 @@
-import Link from "next/link";import {site} from "@/config/site";import Image from "next/image";import {ArrowUpRight} from "lucide-react";import type {profile} from "@/lib/cms/public"
-export default async function Journal({data}:{data:ReturnType<typeof profile>}){
- const {about,name,photo,links,email,substack}=data,cv=about?.fields.cv||site.cv
+import Link from "next/link";
+import { site } from "@/config/site";
+import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
+import type { profile } from "@/lib/cms/public";
+export default async function Journal({
+  data,
+}: {
+  data: ReturnType<typeof profile>;
+}) {
+  const { about, name, photo, links, email, substack } = data,
+    cv = about?.fields.cv || site.cv;
   const sample: Record<string, string> = site.preview
     ? (await import("../../fixtures/journal.json")).default
     : {};
-  const info = about?[["Biography",about.body],...about.parts.filter(p=>!p.hidden).map(p=>[p.title,p.body])]:[
-    ["Biography", site.biography],
-    ["Education", site.education],
-    ["Interests", site.interests],
-    ["Currently", site.now],
-    ["Books", site.books],
-    ["Philosophy", site.philosophy],
-    ["Aspirations", site.aspirations],
-  ];
+  const info = about
+    ? [
+        ["Biography", about.body],
+        ...about.parts.filter((p) => !p.hidden).map((p) => [p.title, p.body]),
+      ]
+    : [
+        ["Biography", site.biography],
+        ["Education", site.education],
+        ["Interests", site.interests],
+        ["Currently", site.now],
+        ["Books", site.books],
+        ["Philosophy", site.philosophy],
+        ["Aspirations", site.aspirations],
+      ];
   return (
     <section className="index journal">
       <div className="leaf identity">
@@ -21,7 +35,8 @@ export default async function Journal({data}:{data:ReturnType<typeof profile>}){
           Personal journal
         </div>
         {photo ? (
-          <Image unoptimized={!!about}
+          <Image
+            unoptimized={!!about}
             src={photo}
             alt={name}
             width={300}
@@ -69,19 +84,29 @@ export default async function Journal({data}:{data:ReturnType<typeof profile>}){
           </svg>
         )}
         <h1>{name}</h1>
- {about?.fields.subtitle&&<h2>{about.fields.subtitle}</h2>}
- {about?.fields.signature&&<Image unoptimized src={about.fields.signature} width={160} height={60} alt="Signature"/>}
- {about?.fields.contact&&<p>{about.fields.contact}</p>}
-        <p>{about?.fields.description||site.intro||(substack?"You can find my writing on Substack.":"")}</p>
+        {about?.fields.subtitle && <h2>{about.fields.subtitle}</h2>}
+        {about?.fields.signature && (
+          <Image
+            unoptimized
+            src={about.fields.signature}
+            width={160}
+            height={60}
+            alt="Signature"
+          />
+        )}
+        {about?.fields.contact && <p>{about.fields.contact}</p>}
+        <p>
+          {about?.fields.description ||
+            site.intro ||
+            (substack ? "You can find my writing on Substack." : "")}
+        </p>
         <div className="flex flex-wrap gap-x-5">
-          {links.map(
-            (s) => (
-              <a className="action" key={s.url} href={s.url}>
-                {s.label||s.platform}
-                <ArrowUpRight />
-              </a>
-            ),
-          )}
+          {links.map((s) => (
+            <a className="action" key={s.url} href={s.url}>
+              {s.label || s.platform}
+              <ArrowUpRight />
+            </a>
+          ))}
           {cv && (
             <a className="action" href={cv} download>
               Download CV
@@ -98,7 +123,7 @@ export default async function Journal({data}:{data:ReturnType<typeof profile>}){
       <div className="leaf entries">
         <div className="label">About me {site.preview && " · Preview"}</div>
         {info.map(([title, real]) => {
-          const value = real || (!about&&sample[title]);
+          const value = real || (!about && sample[title]);
           return (
             value && (
               <div className="info" key={title}>

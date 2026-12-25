@@ -36,7 +36,17 @@ export function room(
   plant(s, s.root, -3.87, 0.03, -1.52, 1.44);
   stack(s, s.root, 2, 0.94, -1.48, 3);
   const { frame } = details(s, top, portrait);
-  const { laptop, writer, cursor, carriage, paper,letters,flap,card,reveal } = machines(s, top);
+  const {
+    laptop,
+    writer,
+    cursor,
+    carriage,
+    paper,
+    letters,
+    flap,
+    card,
+    reveal,
+  } = machines(s, top);
   const { book, journal, spine, leaf, model, turn } = papers(s, top);
   const light = lighting(s, out, lamp, low),
     air = life(s),
@@ -58,13 +68,16 @@ export function room(
     bookcase,
     out.pane,
     game.board,
-    pendulum.stand,letters,
+    pendulum.stand,
+    letters,
     ...volumes,
   ];
   for (const group of [plantPot, model, lamp.lamp]) combine(group, []);
   combine(carriage, [paper]);
   combine(s.root, [
-    game.pawn,flap,card,
+    game.pawn,
+    flap,
+    card,
     ...pendulum.swings,
     ...volumes,
     globe,
@@ -98,7 +111,8 @@ export function room(
       mix = 1,
       open = 0,
       raised = 0,
-      selected = -1,letter=0,
+      selected = -1,
+      letter = 0,
     ) {
       if (!settled || previous !== mode || previousOn !== on || mix < 1) {
         wet = light.update(mode, on, mix);
@@ -123,7 +137,8 @@ export function room(
       plantPot.rotation.z = 0.017 * Math.sin(t * 0.52);
       cursor.visible = t % 1.34 < 0.85;
       model.rotation.y = t * 0.11;
-      turn(open);reveal(letter);
+      turn(open);
+      reveal(letter);
       browse(selected, t, dt);
       carriage.position.x = raised * -0.114;
       paper.position.y = 0.01 + raised * 0.126;

@@ -21,7 +21,7 @@ export function shot(view: number, aspect: number, full = false): Shot {
     [[0.16, 2.92, -0.28], [0.42, 2.7, -6], 46],
     [[-3.064, 2.89, 1.582], [-3.48, 1.155, 0.225], 43],
     [[-0.75, 2.016, -1.35], [-0.718, 1.608, -3.1], 40],
-  [[2.04,2.5,2.35],[1.91,1.38,1.78],40],
+    [[2.04, 2.5, 2.35], [1.91, 1.38, 1.78], 40],
   ];
   const [eye, look, fov] = focus[view];
   if (view === 0) {
@@ -46,7 +46,7 @@ export function shot(view: number, aspect: number, full = false): Shot {
     };
   }
   if (view >= 6) {
-    const span = [0.578, 0.48, 0.354, 0.34,0.325][view - 6];
+    const span = [0.578, 0.48, 0.354, 0.34, 0.325][view - 6];
     return {
       eye,
       look,
@@ -108,7 +108,7 @@ const local: Point[] = [
   [0, 0, 0],
   [0, 0.11, 0],
   [0, 0.23, 0],
-  [0,0.038,0.036],
+  [0, 0.038, 0.036],
   ...Array.from({ length: 16 }, (): Point => [0, 0, 0.213]),
 ];
 // Keep a reusable set of projections for each camera. Only the visible

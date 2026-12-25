@@ -47,6 +47,7 @@
     "remark-gfm": "^4.0.1",
     "remark-math": "^6.0.0",
     "sharp": "^0.35.6",
+    "shiki": "^4.8.2",
     "tailwindcss": "^4.3.5",
     "three": "^0.188.0",
     "zod": "^4.6.7"
@@ -69,5 +70,8 @@
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "katex": "$katex"
   }
 }

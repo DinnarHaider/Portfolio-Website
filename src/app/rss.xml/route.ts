@@ -1,9 +1,9 @@
-import {publicSite} from "@/lib/cms/public";
+import { publicSite } from "@/lib/cms/public";
 
 import { entries } from "@/lib/content";
 import { XMLBuilder } from "fast-xml-parser";
 export async function GET(request: Request) {
- const site=await publicSite();
+  const site = await publicSite();
   const base = site.url || new URL(request.url).origin;
   const item = (await entries("writing"))
     .filter((e) => !e.fixture)

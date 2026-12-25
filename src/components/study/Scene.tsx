@@ -4,7 +4,8 @@ import { explicitMotion, preferStill } from "../Header";
 import type { Command, Result, Input, State, Quality } from "./protocol";
 
 type Props = State & {
-  photo:string; quality: Quality;
+  photo: string;
+  quality: Quality;
   input: RefObject<Input>;
   ready: (ready: boolean) => void;
   failed: () => void;
@@ -14,7 +15,8 @@ type Props = State & {
 // Mount a single transferred canvas for a live session. Only explicit quality
 // changes replace the context. Route and lighting changes are small messages.
 export default function Scene({
-  input,photo,
+  input,
+  photo,
   quality,
   ready,
   failed,

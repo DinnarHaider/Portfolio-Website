@@ -1,4 +1,5 @@
-import {jsonLd} from "@/lib/metadata";import {Stored} from "./Stored";
+import { jsonLd } from "@/lib/metadata";
+import { Stored } from "./Stored";
 import Link from "next/link";
 import Image from "next/image";
 
@@ -8,8 +9,18 @@ import { render } from "@/components/content/mdx";
 import { Scene3D } from "@/components/content/Demo";
 import Progress from "@/components/content/Progress";
 import Controls from "@/components/content/Controls";
-export default async function Reader({e,list,name}:{e:Entry;list:Entry[];name:string}){
-  const { element, toc } = e.stored?{element:<Stored body={e.body}/>,toc:[]}:await render(e.body);
+export default async function Reader({
+  e,
+  list,
+  name,
+}: {
+  e: Entry;
+  list: Entry[];
+  name: string;
+}) {
+  const { element, toc } = e.stored
+    ? { element: <Stored body={e.body} />, toc: [] }
+    : await render(e.body);
   const siblings = list.filter(
     (v) =>
       e.section !== "learn" ||
@@ -25,7 +36,9 @@ export default async function Reader({e,list,name}:{e:Entry;list:Entry[];name:st
   );
   const meta = [
     e.fixture ? "Placeholder" : null,
-    e.author,e.year,[e.start,e.completion].filter(Boolean).join(" – "),
+    e.author,
+    e.year,
+    [e.start, e.completion].filter(Boolean).join(" – "),
     e.status,
     e.category,
     e.date &&
@@ -72,7 +85,7 @@ export default async function Reader({e,list,name}:{e:Entry;list:Entry[];name:st
                 headline: e.title,
                 datePublished: e.date,
                 dateModified: e.updated,
-                author: { "@type": "Person", name:e.author||name },
+                author: { "@type": "Person", name: e.author || name },
               }),
             }}
           />
@@ -88,7 +101,8 @@ export default async function Reader({e,list,name}:{e:Entry;list:Entry[];name:st
           <div className="compact-chapters">{chapters(false)}</div>
         )}
         {e.cover && (
-          <Image unoptimized={e.stored}
+          <Image
+            unoptimized={e.stored}
             loading="eager"
             src={e.cover}
             alt=""
@@ -119,7 +133,8 @@ export default async function Reader({e,list,name}:{e:Entry;list:Entry[];name:st
           )}
           {element}
           {e.screenshots.map((s, i) => (
-            <Image unoptimized={e.stored}
+            <Image
+              unoptimized={e.stored}
               key={s}
               src={s}
               alt={e.title + " screenshot " + (i + 1)}
@@ -127,7 +142,13 @@ export default async function Reader({e,list,name}:{e:Entry;list:Entry[];name:st
               height={800}
             />
           ))}
-          {e.resources?.map((url,i)=><p key={url}><a href={url} download>Download resource {i+1}</a></p>)}
+          {e.resources?.map((url, i) => (
+            <p key={url}>
+              <a href={url} download>
+                Download resource {i + 1}
+              </a>
+            </p>
+          ))}
           {e.video && <video controls preload="metadata" src={e.video} />}
           {e.scene && (
             <Scene3D

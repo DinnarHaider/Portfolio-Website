@@ -69,8 +69,8 @@ begin
  for x in select * from jsonb_array_elements(changes) loop
   r=jsonb_populate_record(null::public.study_items,x);
   if r.version=0 then
-   insert into public.study_items(id,kind,slug,parent_id,position,state,work,live,queued,due,published_at)
-   values(r.id,r.kind,r.slug,r.parent_id,r.position,r.state,r.work,r.live,r.queued,r.due,r.published_at);
+   insert into public.study_items(id,kind,slug,parent_id,position,state,work,live,queued,due,published_at,version)
+   values(r.id,r.kind,r.slug,r.parent_id,r.position,r.state,r.work,r.live,r.queued,r.due,r.published_at,coalesce((x->>'restore_version')::int,1));
   else
    update public.study_items set slug=r.slug,parent_id=r.parent_id,position=r.position,state=r.state,work=r.work,
     live=r.live,queued=r.queued,due=r.due,published_at=r.published_at
