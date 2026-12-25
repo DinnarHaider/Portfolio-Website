@@ -62,3 +62,24 @@ body:has(.studio){margin:0}
 .studio .line button{font-size:12px;padding:8px}
 .studio .workspace>main{padding:24px 14px}
 }
+.studio .sticky{position:sticky;top:0;z-index:5;background:var(--base);padding:12px 0;border-bottom:1px solid var(--rule)}
+.studio .focus{position:fixed;inset:0;background:var(--base);overflow:auto;z-index:10;padding:0 max(18px,calc((100vw - 850px)/2)) 50px}
+.studio .focus>.panel:first-of-type{display:none}
+.studio .part{margin-bottom:12px}
+.studio .part .actions{margin-top:0}
+.studio [draggable=true],.studio summary{cursor:grab}
+.studio .preview{width:100%;height:64vh;border:1px solid var(--rule);border-radius:10px}
+.studio .title{font:500 28px "Newsreader Variable",serif!important}
+.studio pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:400px;overflow:auto}
+.studio .gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px}
+.studio .writer{font:19px/1.7 "Newsreader Variable",serif;min-height:340px;overflow-wrap:anywhere;outline:none}
+.studio .writer p{color:inherit}
+.studio .writer img{max-width:100%}
+.studio .writer td,.studio .writer th{border:1px solid var(--rule);min-width:50px}
+.studio .writer pre{background:var(--base);padding:16px;font-size:14px}
+.studio .toolbar{gap:5px;position:sticky;top:66px;z-index:3;background:var(--panel);padding:10px 0}
+.studio .toolbar button{font-size:13px;padding:7px 9px}
+.studio .source{width:100%;min-height:400px;font-family:monospace}
+.studio .panel{overflow-wrap:anywhere}
+.studio .commands{background:var(--panel);border:1px solid var(--rule);padding:14px;box-shadow:0 10px 34px #1232}
+@media(max-width:760px){.studio .toolbar,.studio .sticky{position:static}}

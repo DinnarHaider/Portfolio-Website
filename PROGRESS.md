@@ -119,3 +119,4 @@ Started from 28ae237 on feature/admin-and-socials. The public library contains n
 Phase two separates public and administration layouts, adds server-only identity checks, TOTP challenges, recovery and database rate limits. Hosted authentication still needs verification.
 
 Phase three adds a responsive workspace with data-backed counts, recent activity, quick actions and content lists. Saves use database versions and separate scheduled and live snapshots.
+Phases four through six add editable journal sections, ordered profiles, project resources and a subject/course/chapter/lesson hierarchy. Shared editing includes draft autosave, publishing and restore controls.
