@@ -25,3 +25,11 @@ To [add a domain](https://vercel.com/docs/domains/working-with-domains/add-a-dom
 ## Updates and recovery
 
 Repository content and legacy feed changes require a build. Review the new output before promoting it. Record the last healthy deployment. If an update fails, follow [Vercel rollback](https://vercel.com/docs/instant-rollback) to restore a working deployment and verify the production hostname. Correct the repository in a new commit before promoting again. A rollback of the deployment does not repair the source.
+
+## Release checks and monitoring
+
+Run `node scripts/preflight.mjs` in the build environment after injecting the deployment variables. It checks HTTPS origins, preview flags and the presence of a consistent set of managed credentials without printing values. It does not verify that credentials work. Set SITE_URL and ADMIN_ORIGIN to the public origin for this single-host setup. Build with `npm run build`. The workflow in .github/workflows/checks.yml runs checks on pull requests or manual dispatch and has no deployment step.
+
+For local verification, start a production server on loopback and run `node scripts/check-launch.mjs http://127.0.0.1:3131` with the same SITE_URL as the build. Install Chrome and Playwright Firefox and WebKit first. Set EMPTY_LIBRARY=true only for a disposable build with no publications. CAPTURE=1 saves screenshots under reviews/launch. The script checks public metadata, the private login response, health, navigation, search and history. It never signs in or modifies content. Run it against the approved preview and the final origin, then check the authenticated workflows in SUPABASE_SETUP.md on disposable data.
+
+After deployment, configure an HTTPS uptime check on /api/health every minute. Expect HTTP 200 and a JSON status of ok. This checks the Next process only. Monitor /search.json separately for HTTP 200 and valid JSON to cover published data. Route repeated failures to the owner. Inspect hosting logs for request_error events by route template, method and error digest. The instrumentation excludes request bodies, headers, paths and query strings. Review provider log retention separately. If checks fail following a release, restore the last healthy deployment and repeat both probes. Never restore production data automatically during rollback.

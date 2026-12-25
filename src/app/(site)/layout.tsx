@@ -39,7 +39,9 @@ export default async function Layout({
           __html: jsonLd({
             "@type": "Person",
             name: site.name,
-            sameAs: links.map((l) => l.url),
+            sameAs: links
+              .map((l) => l.url)
+              .filter((url) => url?.startsWith("https://")),
             url: site.url || undefined,
           }),
         }}

@@ -16,14 +16,21 @@ export function meta(
   const name = title === display ? title : title + " — " + display;
   const canonical = base ? base + path : undefined;
   const images = info?.settings.sharingImage
-    ? [info.settings.sharingImage]
+    ? [
+        base
+          ? new URL(info.settings.sharingImage, base).href
+          : info.settings.sharingImage,
+      ]
     : base
       ? [base + "/og?path=" + encodeURIComponent(path)]
       : undefined;
   return {
     title,
     description,
-    alternates: { canonical, types: { "application/rss+xml": "/rss.xml" } },
+    alternates: {
+      canonical,
+      types: { "application/rss+xml": (base || "") + "/rss.xml" },
+    },
     openGraph: {
       title: name,
       description,
