@@ -137,3 +137,11 @@ No real Supabase stack or owner credentials were available. Verify hosted Auth, 
 Created a free Mumbai Supabase project, applied migrations 001–004 in one SQL Editor transaction and verified both private buckets and their limits. Automatic grants, public registration and anonymous sign-in are disabled. Verified one confirmed owner, successful login, empty library reads, public website and search responses, logout and denial of signed-out and direct anonymous data access. The local server uses ignored environment variables. No test content was published.
 
 Added PKCE recovery support for the hosted default email template, retaining optional custom hash links. The local login redirect is explicitly allowed. TypeScript, lint and 29 tests passed, including a mocked verifier lifecycle. Actual email delivery and personal authenticator pairing remain unverified. Set production URLs before deploying.
+
+## Dashboard content verification
+
+The hosted project was checked read-only before and after testing. Its item, revision, media and public counts stayed at zero, both buckets remained private and direct anonymous database reads returned 401. No hosted content was created.
+
+Used a separate production build on loopback, the four migrations in disposable PGlite and local Auth, REST and object storage substitutes. Exercised the dashboard through Chrome and its authenticated application API. Confirmed About editing, social profile changes and visibility, project sections and resources, draft previews, writing with Markdown and equations, quizzes, interactive components, hierarchy and lesson order, scheduled release, search and feeds, file privacy and replacement, settings, JSON backup and restore, stale writes, interrupted autosave recovery, trash and mobile layouts.
+
+Found that restoring a revision changed the saved draft while leaving Tiptap on the previous text. Remount the writer only on an explicit restore to reset the document and undo history. Verified two consecutive restores, subsequent edits, autosave, page reload and preservation of the replaced revision. Added automated import checks with a sample RSS response and temporary Markdown and MDX files. The production build, TypeScript, lint on changed files and 31 tests passed. Actual Substack synchronization and hosted writes were outside this isolated check.

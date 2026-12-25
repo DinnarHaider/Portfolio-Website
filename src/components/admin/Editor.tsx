@@ -258,6 +258,7 @@ export default function Editor({
     [due, date] = useState(""),
     [preview, show] = useState(false),
     [history, versions] = useState<Revision[]>(),
+    [restoreCount, resetWriter] = useState(0),
     [focus, expand] = useState(false);
   const latest = useRef(r),
     writing = useRef(false),
@@ -655,7 +656,7 @@ export default function Editor({
             </button>
           </div>
           <Writer
-            key={r.id}
+            key={r.id + ":" + restoreCount}
             body={d.body}
             set={(body) => update({ body })}
             assets={assets}
@@ -829,6 +830,10 @@ export default function Editor({
                         position: s.position,
                         parent_id: s.parent_id,
                       });
+                      // Tiptap reads its initial content on mount. A restore must
+                      // replace both the visible document and its undo history.
+                      resetWriter((count) => count + 1);
+                      versions(undefined);
                       void save();
                       location.hash = "restored";
                     }
