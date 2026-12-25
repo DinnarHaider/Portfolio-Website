@@ -131,3 +131,9 @@ Final local verification passed lint, TypeScript, 28 tests and a production buil
 Screenshots are local under reviews/admin. The instrumented production Auto study sample on this machine took 11.84 seconds to become ready and averaged 24.22 active FPS. This remains short of the earlier five-second and 60 FPS goals. The dashboard launched no study worker.
 
 No real Supabase stack or owner credentials were available. Verify hosted Auth, MFA, recovery email, Storage policies and the chosen Substack feed before real use. Feed synchronization is manual. JSON restore cannot recreate bucket objects. Complex MDX requires manual review. The disposable services were stopped and the ordinary preview restored on port 3100. No public deployment or remote Git changes.
+
+## Hosted connection
+
+Created a free Mumbai Supabase project, applied migrations 001–004 in one SQL Editor transaction and verified both private buckets and their limits. Automatic grants, public registration and anonymous sign-in are disabled. Verified one confirmed owner, successful login, empty library reads, public website and search responses, logout and denial of signed-out and direct anonymous data access. The local server uses ignored environment variables. No test content was published.
+
+Added PKCE recovery support for the hosted default email template, retaining optional custom hash links. The local login redirect is explicitly allowed. TypeScript, lint and 29 tests passed, including a mocked verifier lifecycle. Actual email delivery and personal authenticator pairing remain unverified. Set production URLs before deploying.

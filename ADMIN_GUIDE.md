@@ -2,7 +2,7 @@
 
 ## Getting in
 
-Open /admin. If it says the workspace is locked, follow [the one-time connection guide](SUPABASE_SETUP.md). Sign in with your administrator email and password. Enter the six-digit authenticator code when prompted. Use Forgot password for recovery. Sign out from the bottom of the sidebar when you finish.
+Open /admin. If it says the workspace is locked, follow [the one-time connection guide](SUPABASE_SETUP.md). Sign in with your administrator email and password. Enter the six-digit authenticator code when prompted. Use Forgot password for recovery. Open the newest email link in the same browser and profile that requested it. The local website must be running. Sign out from the bottom of the sidebar when you finish.
 
 The sidebar button hides or opens the navigation. The sun and moon control changes the dashboard theme on this device. Website opens the public site in another tab. The overview counts only managed records. Development examples and repository files are excluded.
 

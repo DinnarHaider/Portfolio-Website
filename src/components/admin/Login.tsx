@@ -12,10 +12,11 @@ export default function Login({ configured }: { configured: boolean }) {
     [recovery, reset] = useState("");
   useEffect(() => {
     const hash = new URLSearchParams(location.hash.slice(1)).get("token_hash");
-    if (hash) {
+    const code = new URLSearchParams(location.search).get("code");
+    if (hash || code) {
       history.replaceState(null, "", "/admin/login");
       queueMicrotask(() => {
-        reset(hash);
+        reset(hash ? "hash:" + hash : "code:" + code);
         set("reset");
       });
     } else if (location.search.includes("refresh=1"))
@@ -43,7 +44,12 @@ export default function Login({ configured }: { configured: boolean }) {
               {
                 action: step,
                 ...Object.fromEntries(new FormData(e.currentTarget)),
-                hash: recovery || undefined,
+                ...(step === "reset" && recovery.startsWith("hash:")
+                  ? { hash: recovery.slice(5) }
+                  : {}),
+                ...(step === "reset" && recovery.startsWith("code:")
+                  ? { recoveryCode: recovery.slice(5) }
+                  : {}),
               },
               true,
             );

@@ -27,6 +27,41 @@ export function database() {
 export function identity() {
   return createClient(url!, key!, options).auth;
 }
+// Keep only the most recent recovery verifier in this browser. Session
+// cookies are written separately, after the verified owner check.
+export async function recoveryIdentity() {
+  const jar = await cookies();
+  const name = "study-recovery";
+  const write = (value: string) =>
+    jar.set(name, value, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/api/admin/auth",
+      maxAge: value ? 3600 : 0,
+    });
+  const verifier = "study-code-verifier";
+  return createClient(url!, key!, {
+    ...options,
+    auth: {
+      ...options.auth,
+      flowType: "pkce",
+      persistSession: true,
+      storageKey: "study",
+      storage: {
+        getItem(k) {
+          return k === verifier ? (jar.get(name)?.value ?? null) : null;
+        },
+        setItem(k, value) {
+          if (k === verifier) write(value);
+        },
+        removeItem(k) {
+          if (k === verifier) write("");
+        },
+      },
+    },
+  }).auth;
+}
 export function isOwner(id?: string) {
   return configured && id === owner;
 }
