@@ -176,7 +176,7 @@ export async function start(
     if (flight) {
       const f = software
         ? 1
-        : Math.min(1, (now - flight) / (view >= 6 ? 1130 : 520));
+        : Math.min(1, (now - flight) / (view >= 6 ? 1130 : view ? 210 : 520));
       const u = f < 0.5 ? 4 * f * f * f : 1 - Math.pow(2 - 2 * f, 3) / 2;
       mixPose(from, end, pose, u);
       opened = T.MathUtils.lerp(startOpen, +(view === 1), u);

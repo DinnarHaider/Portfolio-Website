@@ -115,7 +115,12 @@ export default function Header({
         if ((e.target as Element).closest("a")) setOpen(false);
       }}
     >
-      <Link href="/" aria-label={name + " home"} className="brand">
+      <Link
+        prefetch={true}
+        href="/"
+        aria-label={name + " home"}
+        className="brand"
+      >
         <svg
           viewBox="0 0 48 48"
           aria-hidden="true"
@@ -137,6 +142,7 @@ export default function Header({
         {sections.map((s) => (
           <Link
             key={s}
+            prefetch={true}
             href={"/" + s}
             aria-current={current === s ? "page" : undefined}
           >
@@ -146,7 +152,12 @@ export default function Header({
       </nav>
       <div className="tools flex items-center">
         {path !== "/" && (
-          <Link href="/" className="return" aria-label="Return to room">
+          <Link
+            prefetch={true}
+            href="/"
+            className="return"
+            aria-label="Return to room"
+          >
             <ArrowLeft />
             <span>Room</span>
           </Link>
@@ -163,6 +174,7 @@ export default function Header({
           <Mail />
         </button>
         <Link
+          prefetch={false}
           href="/search"
           aria-label="Search"
           aria-haspopup="dialog"

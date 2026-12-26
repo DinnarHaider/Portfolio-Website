@@ -264,7 +264,7 @@ export default function Stage({
   }
   useEffect(() => {
     if (!entering) return;
-    const id = setTimeout(() => transition(false), 720);
+    const id = setTimeout(() => transition(false), 280);
     return () => clearTimeout(id);
   }, [entering]);
   const shown = home || entering;
@@ -453,7 +453,13 @@ export default function Stage({
         if (ready && !detail) window.dispatchEvent(new Event("study-input"));
       }}
     >
-      {shown && <Backdrop mode={mode} view={view} covered={live && ready} />}
+      {shown && (
+        <Backdrop
+          mode={mode}
+          view={entering ? 0 : view}
+          covered={live && ready}
+        />
+      )}
       {awake && (
         <Guard fail={fail}>
           <Scene
@@ -553,6 +559,7 @@ export default function Stage({
                 <Link
                   key={i}
                   {...attrs}
+                  prefetch={true}
                   href={"/" + sections[i === 8 ? 0 : i === 9 ? 2 : i]}
                 >
                   {tag}
