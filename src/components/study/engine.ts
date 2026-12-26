@@ -25,16 +25,9 @@ export async function start(
   pending: Promise<ImageBitmap | undefined>,
 ) {
   let { size, state } = initial;
-  const compact =
-    initial.quality === "auto" && Math.min(size.width, size.height) <= 540;
-  const auto = initial.quality === "auto" && !software;
-  let tier: Tier = software
-    ? "low"
-    : initial.quality === "auto"
-      ? navigator.hardwareConcurrency <= 4
-        ? "low"
-        : "balanced"
-      : initial.quality;
+  const compact = Math.min(size.width, size.height) <= 540;
+  let tier: Tier =
+    software || navigator.hardwareConcurrency <= 4 ? "low" : "balanced";
   const renderer = new T.WebGLRenderer({
     canvas: initial.canvas,
     context: gl,
@@ -50,10 +43,10 @@ export async function start(
   const camera = new T.PerspectiveCamera(44, 1, 0.045, 48);
   const parallel = !software && gl.getExtension("KHR_parallel_shader_compile");
   const releaseWarm = parallel
-    ? warm(renderer, camera, probe, tier === "high")
+    ? warm(renderer, camera, probe, false)
     : undefined;
   const image = await pending;
-  const world = room(tier !== "high", image, tier, probe);
+  const world = room(true, image, tier, probe);
   image?.close();
   const scene = new T.Scene();
   scene.add(world.s.root);
@@ -136,7 +129,7 @@ export async function start(
     schedule();
   }
   function measure(now: number, elapsed: number) {
-    if (!auto || !continuous || now < stableUntil || elapsed <= 0 || !last)
+    if (software || !continuous || now < stableUntil || elapsed <= 0 || !last)
       return;
     slow = elapsed > 180 ? slow + 1 : 0;
     if (slow >= 5 && !initial.manual) {
@@ -269,8 +262,8 @@ export async function start(
     if (continuous) schedule();
     else if (view === 0) {
       // After a quiet interval retain the last presented frame. Refresh the
-      // clock once per minute. High keeps the full ambient animation.
-      const resting = initial.quality !== "high" && now > restAt;
+      // clock once per minute.
+      const resting = now > restAt;
       const fps = Math.min(budgets[tier].ambient, 6);
       timer = self.setTimeout(
         () => {

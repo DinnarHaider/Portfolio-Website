@@ -1,5 +1,5 @@
 "use client";
-import { Inspect, Discover } from "./Inspect";
+import { Inspect } from "./Inspect";
 import { titles } from "./titles";
 import shelf from "./shelf.json";
 import { Poem } from "./Poem";
@@ -29,10 +29,10 @@ import {
   LibraryBig,
   ScrollText,
 } from "lucide-react";
-import { sections, site } from "@/config/site";
+import { sections } from "@/config/site";
 import { useEffects } from "../Header";
 import frames from "./pins.json";
-import { qualities, type Quality, type Input } from "./protocol";
+import type { Input } from "./protocol";
 
 // Retain the last loaded image for the crossfade without downloading
 // invisible variants during navigation.
@@ -129,7 +129,6 @@ export default function Stage({
 }: {
   photo: string;
   defaults: {
-    quality?: Quality | "still";
     effects?: string;
     interactions?: string;
   };
@@ -162,15 +161,6 @@ export default function Stage({
   }, [approach]);
 
   const path = usePathname();
-  const [quality, setQuality] = useState<Quality>(
-    defaults.quality && defaults.quality !== "still"
-      ? defaults.quality
-      : site.quality === "still"
-        ? "auto"
-        : site.quality === "medium"
-          ? "balanced"
-          : site.quality,
-  );
   const [detail, inspect] = useState(0);
   const [selected, select] = useState(0);
 
@@ -234,9 +224,7 @@ export default function Stage({
       clearTimeout(timer);
     };
   }, [home]);
-  const active = useEffects(
-    defaults.effects === "Off" || defaults.quality === "still",
-  );
+  const active = useEffects(defaults.effects === "Off");
   const live = active && !failed;
   const stage = useRef<HTMLDivElement>(null),
     pins = useRef<HTMLDivElement>(null);
@@ -268,15 +256,6 @@ export default function Stage({
     if (home) queueMicrotask(() => visit(true));
   }, [home]);
   useEffect(() => {
-    queueMicrotask(() => {
-      try {
-        const savedQuality = localStorage.getItem("study-quality");
-        const choice = qualities.find((q) => q === savedQuality);
-        if (choice) setQuality(choice);
-      } catch {}
-    });
-  }, []);
-  useEffect(() => {
     if (!home || (live && ready)) return;
     const node = stage.current!;
     const sync = () => {
@@ -304,12 +283,8 @@ export default function Stage({
     return () => observer.disconnect();
   }, [align, home, live, ready, detail]);
   function back() {
+    returnPin.current = 10;
     inspect(0);
-    requestAnimationFrame(() =>
-      stage.current
-        ?.querySelector<HTMLElement>(".discover > summary")
-        ?.focus({ preventScroll: true }),
-    );
   }
   useEffect(() => {
     if (!detail || !home) return;
@@ -374,7 +349,7 @@ export default function Stage({
       data-ready={live && ready}
       data-detail={detail}
       data-active={live}
-      data-quality={quality}
+      data-quality="auto"
       data-home={home}
       onPointerMove={(e) => {
         if (e.pointerType === "touch") return;
@@ -392,7 +367,6 @@ export default function Stage({
         <Guard fail={fail}>
           <Scene
             photo={photo}
-            quality={quality}
             input={input}
             selected={selected}
             lamp={lamp}
@@ -532,28 +506,15 @@ export default function Stage({
                 </>
               )}
             </div>
-            <div className="flex gap-3">
-              <Discover
-                open={interact}
-                quality={quality}
-                sound={sound}
-                change={(value) => {
-                  setQuality(value);
-                  try {
-                    localStorage.setItem("study-quality", value);
-                  } catch {}
-                }}
-              />
-              {failed && (
-                <button
-                  className="round"
-                  aria-label="Retry 3D"
-                  onClick={() => setFailed(false)}
-                >
-                  <RotateCcw />
-                </button>
-              )}
-            </div>
+            {failed && (
+              <button
+                className="round"
+                aria-label="Retry 3D"
+                onClick={() => setFailed(false)}
+              >
+                <RotateCcw />
+              </button>
+            )}
           </div>
         </>
       )}

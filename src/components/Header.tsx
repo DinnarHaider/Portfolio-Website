@@ -13,7 +13,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { sections, site } from "@/config/site";
+import { sections } from "@/config/site";
 let manual: string | undefined;
 let constrained = false;
 function supports3D() {
@@ -53,7 +53,6 @@ export function useEffects(still = false) {
           ? choice === "on"
           : !media.matches &&
             !still &&
-            site.quality !== "still" &&
             !net?.saveData &&
             !net?.effectiveType?.includes("2g")) &&
           supports3D() &&

@@ -24,6 +24,5 @@ export const site = {
     (process.env.PREVIEW_CONTENT === undefined &&
       process.env.NODE_ENV === "development"),
   theme: "light",
-  quality: "auto" as "auto" | "high" | "medium" | "low" | "still",
 };
 export const sections = ["about", "projects", "learn", "writing"] as const;

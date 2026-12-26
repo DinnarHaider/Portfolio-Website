@@ -79,13 +79,9 @@ try {
       }
     }
   }
-  // At this width the Learn hotspot sits under the expanded compass.
   await page.setViewportSize({ width: 320, height: 710 });
   await page.goto("/");
-  await page.locator(".discover > summary").click();
-  await page.locator(".advanced summary").click();
-  await page.screenshot({ path: "reviews/visual/compass.png" });
-  await page.getByRole("button", { name: "Framed poem" }).click();
+  await page.locator(".pin6").click();
   await page.getByRole("dialog", { name: "If—" }).waitFor();
   assert.deepEqual(
     failures,

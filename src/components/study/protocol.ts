@@ -1,6 +1,4 @@
-export const qualities = ["auto", "high", "balanced", "low"] as const;
-export type Quality = (typeof qualities)[number];
-export type Tier = Exclude<Quality, "auto">;
+export type Tier = "low" | "balanced" | "high";
 export type Input = { x: number; y: number; hover: number; spin: number };
 export type State = {
   view: number;
@@ -13,7 +11,6 @@ export type Command =
   | {
       kind: "start";
       canvas: OffscreenCanvas;
-      quality: Quality;
       manual: boolean;
       photo: string;
       size: Size;

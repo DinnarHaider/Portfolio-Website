@@ -23,7 +23,7 @@ Open [the local preview](http://127.0.0.1:3100). Development includes visibly ma
 
 - Next.js App Router serves server-rendered content, section and entry routes and a generated search index. The RSS, sitemap and social card handlers run on the server.
 - src/config/site.ts holds profile and presentation defaults. src/lib validates trusted Markdown and MDX with Zod, reads published entries and merges optional publication metadata.
-- src/components/study owns the persistent Three.js room. A worker renders into OffscreenCanvas, animates the perspective camera and manages the journal and typewriter. React Three Fiber and Drei power the inline lesson viewer. The compass menu offers Auto, High, Balanced and Low graphics. Motion handles short route entrances. Tailwind and scoped CSS set the interface and reading styles.
+- src/components/study owns the persistent Three.js room. A worker renders into OffscreenCanvas, animates the perspective camera and manages the journal and typewriter. React Three Fiber and Drei power the inline lesson viewer. Graphics adapt automatically. Room sound is enabled by default. Motion handles short route entrances. Tailwind and scoped CSS set the interface and reading styles.
 - content holds the permanent archive and draft templates. fixtures is for development. The reading system in src/components/content maps MDX tags to server components and small interactive islands.
 - The magnifier or Ctrl/Cmd+K opens search. Use the arrow keys and Enter to follow a result. Escape exits search or focus mode. Use the linked objects or the header to enter sections. The room uses fixed daylight. Play and pause control the live scene. The sun or moon on the inside pages switches reading themes.
 

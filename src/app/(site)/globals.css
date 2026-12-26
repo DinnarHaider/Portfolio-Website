@@ -439,6 +439,7 @@ body:has(.stage[data-home="true"]:not([hidden])) {
   min-width: 8vw;
 }
 .room-tools {
+  min-height: 44px;
   z-index: 4;
   position: absolute;
   bottom: max(env(safe-area-inset-bottom), 4vh);
@@ -449,7 +450,7 @@ body:has(.stage[data-home="true"]:not([hidden])) {
   align-items: center;
   pointer-events: none;
 }
-.room-tools :is(details, button) {
+.room-tools button {
   pointer-events: auto;
 }
 .round {
@@ -722,7 +723,6 @@ nav a {
 }
 .tools .effects,
 .round,
-.discover > div,
 .inspect > button,
 .catalog {
   background: #0c211eee;
@@ -743,46 +743,6 @@ nav a {
   color: #ffdea1;
   background: #254136;
   border-color: #f3d397;
-}
-.discover {
-  position: relative;
-  cursor: pointer;
-}
-.discover summary {
-  list-style: none;
-  display: flex;
-  color: #e9c788;
-}
-.discover summary::-webkit-details-marker {
-  display: none;
-}
-.discover > div {
-  position: absolute;
-  bottom: calc(100% + 12px);
-  right: 0;
-  width: max-content;
-  max-height: 66svh;
-  overflow: auto;
-  border-radius: 12px;
-  padding: 0.46em;
-}
-.discover button {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 0.68em 0.9em;
-  border-radius: 8px;
-}
-.discover button:hover {
-  background: #ffedc414;
-}
-.discover button svg {
-  color: #e4be75;
-}
-.discover button {
-  font-weight: 600;
-  letter-spacing: 0.01em;
 }
 .stage .pin6 {
   width: max(56px, 14vw);
@@ -889,9 +849,6 @@ nav a {
   .inspect .leave {
     font-size: 13px;
   }
-  .room-tools > .flex {
-    gap: 6px;
-  }
   .catalog {
     font-size: 0.83em;
   }
@@ -905,36 +862,6 @@ nav a {
     width: 44px;
     min-height: 44px;
   }
-}
-.advanced summary {
-  padding: 0.75em 0.9em;
-  font-size: 0.9em;
-  border-top: 1px solid #f1d18f44;
-  align-items: center;
-  gap: 1em;
-  justify-content: space-between;
-}
-.advanced summary::after {
-  content: "+";
-}
-.advanced[open] summary::after {
-  content: "−";
-}
-.graphics {
-  display: flex;
-  align-items: center;
-  gap: 0.7em;
-  padding: 0.65em 0.9em;
-  border-top: 1px solid #f1d18f44;
-  font-size: 0.9em;
-}
-.graphics select {
-  cursor: pointer;
-  color: #ffdf9a;
-  background: #0c211e;
-  padding: 0.48em;
-  border: 1px solid #f1d18f66;
-  border-radius: 6px;
 }
 .stage[data-enter] {
   z-index: 14;
@@ -1377,16 +1304,9 @@ body:has(header[data-home="true"]) .site-credit {
   .room-tools {
     bottom: max(18px, env(safe-area-inset-bottom));
   }
-  .room-tools :is(button, summary),
+  .room-tools button,
   .catalog button {
     min-height: 44px;
-  }
-  .room-tools .catalog button {
-    min-width: 44px;
-  }
-  .discover > div {
-    max-width: 88vw;
-    overscroll-behavior: contain;
   }
   .pin10 span {
     left: 110%;
@@ -1403,10 +1323,6 @@ body:has(header[data-home="true"]) .site-credit {
     bottom: max(8px, env(safe-area-inset-bottom));
     left: max(12px, env(safe-area-inset-left));
     right: max(12px, env(safe-area-inset-right));
-  }
-  .room-tools details > div {
-    max-height: calc(100svh - 114px);
-    overflow: auto;
   }
   .stage .pins .pin:nth-child(-n + 4) {
     min-width: 46px;

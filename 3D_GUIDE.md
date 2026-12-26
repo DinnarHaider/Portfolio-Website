@@ -4,7 +4,7 @@
 
 The root layout keeps Stage mounted. The server sends a responsive picture, a heading and real links. On the home page four permanent labels point to the journal, laptop, mathematics book and typewriter. The picture frame and wire model provide secondary ways into About and Learn. The lamp switches off, the globe spins, the poem opens in a reader and the clock keeps Pakistan time. Keyboard focus reveals the same labels as pointer hover.
 
-The compass opens the framed poem, the bookshelves and Advanced settings for graphics quality. Select a spine or use Left and Right to step through sixteen titles. Escape or Room returns to the study. The chessboard, moving cradle and clock remain decorative. The first visit displays a brief exploration hint.
+The poem and bookshelf icons open their respective views. Select a spine or use Left and Right to step through sixteen titles. Escape or Room returns to the study. The chessboard, moving cradle and clock remain decorative. The first visit displays a brief exploration hint.
 
 The pathname selects the camera. Direct links and history navigation therefore work without a separate router for the room. Scene starts the worker on the home route when motion is enabled. The worker loads the Three.js engine following a WebGL2 capability check using the actual transferred canvas. It shares one canvas across section visits. Articles and lessons hide the room and suspend the worker loop. The inline lesson viewer in Diagram.tsx has independent Drei controls and supports a local GLB.
 
@@ -34,24 +34,24 @@ For a single framing test, create reviews/study and run `node scripts/stills.mjs
 
 On hardware with parallel shader compilation, programs.ts starts compiling the common surface and light combinations while the worker builds the room. Its temporary materials stay alive until the real scene acquires the programs. Keep the light counts and shadow flags in sync with room.ts and lighting.ts. New combinations will compile on demand. The neutral white texture and default vertex color let plain and painted surfaces share a program. The roughness shortcut assumes a shared texture also shares its UV transform. Recheck the shader chunks and the visual comparisons when upgrading Three.js.
 
-Run `STUDY_PROFILE=balanced node scripts/audit.mjs study-balanced 3133` with the local production server on port 3133. Use `STUDY_PROFILE=auto` to exercise the adaptive tier. The script records navigation to live readiness, then measures eight seconds of continuous pointer input. It saves frame timestamps, draw counts, GPU samples and a screenshot under reviews/perf. Compare the drawing buffer widths when reviewing adaptive results.
+Run `STUDY_PROFILE=auto node scripts/audit.mjs study-auto 3133` with the local production server on port 3133. The script records navigation to live readiness, then measures eight seconds of continuous pointer input. It saves frame timestamps, draw counts, GPU samples and a screenshot under reviews/perf. Compare the drawing buffer widths when reviewing adaptive results.
 
-Open the compass and use **Graphics**. The default is Auto. The choice persists in `study-quality`. An explicit setting change replaces the worker and its canvas to apply the new antialiasing, texture and mesh budgets. The responsive picture remains usable during initialization. Ordinary route changes and automatic adjustments reuse the existing renderer.
+Graphics adapt automatically. The responsive picture remains usable during initialization. Ordinary route changes and automatic adjustments reuse the existing renderer.
 
-| Setting | Maximum pixel ratio | Maximum pixels | Sun and lamp maps |
+| Internal tier | Maximum pixel ratio | Maximum pixels | Sun and lamp maps |
 | --- | ---: | ---: | --- |
 | High | 1.65 | 4.2 million | 2048 and 1024 |
 | Balanced | 1.12 | 1.05 million | 1280 and 768 |
 | Low | 0.82 | 585,000 | 768 and 512 |
 
-Auto begins with the Balanced mesh and texture budget, or Low on devices with four or fewer logical cores. It measures groups of 24 consecutive active frames, or 12 when Balanced averages over 48 ms per frame, and changes canvas and shadow resolution with a cooldown. High explicitly selects full mesh and texture detail. Software rendering is opt-in, with the Low budget and direct camera cuts. Unsupported browsers stay on the image path. The development configuration also accepts the legacy `medium` setting for Balanced and `still` for static startup.
+Auto begins with the Balanced mesh and texture budget, or Low on devices with four or fewer logical cores. It measures groups of 24 consecutive active frames, or 12 when Balanced averages over 48 ms per frame, and changes canvas and shadow resolution with a cooldown. Software rendering is opt-in, with the Low budget and direct camera cuts. Unsupported browsers stay on the image path.
 
-A single worker scheduler handles interactions and camera moves. Sun and desk shadows have separate dirty flags. The curtains, dust and clock run more slowly at rest. After nine quiet seconds on the home view, only the minute refresh remains unless High was selected. The section camera move lasts 210 ms and the room finishes fading after 280 ms. Close-ups take 1.13 seconds. A settled section, a hidden document, an open reader or a search overlay stops the loop. Context loss offers retry. Pause terminates the worker. Reduced motion, data saver and slow connections select the static path by default. The stored keys `effects` and `theme` retain motion and reader preferences.
+A single worker scheduler handles interactions and camera moves. Sun and desk shadows have separate dirty flags. The curtains, dust and clock run more slowly at rest. After nine quiet seconds on the home view, only the minute refresh remains. The section camera move lasts 210 ms and the room finishes fading after 280 ms. Close-ups take 1.13 seconds. A settled section, a hidden document, an open reader or a search overlay stops the loop. Context loss offers retry. Pause terminates the worker. Reduced motion, data saver and slow connections select the static path by default. The stored keys `effects` and `theme` retain motion and reader preferences.
 
 See [PERFORMANCE.md](PERFORMANCE.md) for the benchmark procedure, results and limitations.
 
 ## Room interactions and sound
 
-The four main labels stay visible on touchscreens. Smaller icons mark the bookshelf, framed poem and contact envelope. The compass opens object controls and the Study sounds switch. Audio starts off and loads on demand. The preference uses the local storage key `study-sound`. Room ambience pauses while the page is hidden, when reading the poem, in dialogs and away from the room. A browser may require another gesture on a return visit.
+The four main labels stay visible on touchscreens. Smaller icons mark the bookshelf, framed poem and contact envelope. Sound starts automatically when allowed, or on the first click, tap or key press. Room ambience pauses while the page is hidden, when reading the poem, in dialogs and away from the room. A browser may require another gesture on a return visit.
 
 The original recordings in `public/sounds` cover room tone with ticking, paper, keys and a switch. Preserve the silent first visit. In automatic mode, compact screens enter the idle schedule after 5.5 seconds of inactivity, with an upper limit of six frames per second while idling. Check both the still and live scenes after changing framing.

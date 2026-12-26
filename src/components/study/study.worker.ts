@@ -19,10 +19,10 @@ async function reflections() {
   }
 }
 async function boot(data: Extract<Command, { kind: "start" }>) {
-  const { canvas, quality, manual } = data;
+  const { canvas, manual } = data;
   const gl = canvas.getContext("webgl2", {
     alpha: false,
-    antialias: quality !== "low",
+    antialias: true,
     powerPreference: "high-performance",
   });
   if (!gl) {

@@ -230,11 +230,7 @@ async function run(port) {
     const origin = "http://127.0.0.1:" + port;
     await p.addInitScript(probes);
     if (process.env.STUDY_PROFILE) {
-      const quality = process.env.STUDY_PROFILE;
-      await p.addInitScript(
-        (tier) => localStorage.setItem("study-quality", tier),
-        quality,
-      );
+      const quality = "auto";
       await p.goto(origin);
       await p.waitForSelector(".stage[data-ready=true]", { timeout: 90000 });
       await sleep(1600);

@@ -47,10 +47,7 @@ export default async function Layout({
           }),
         }}
       />
-      <Header
-        name={s.displayName || name}
-        still={s.effects === "Off" || s.quality === "still"}
-      />
+      <Header name={s.displayName || name} still={s.effects === "Off"} />
       <CallingCard
         data={{ name, links, email, contact: site.about?.fields.contact }}
       />
@@ -62,7 +59,6 @@ export default async function Layout({
       <Stage
         photo={photo}
         defaults={{
-          quality: s.quality,
           effects: s.effects,
           interactions: s.interactions,
         }}

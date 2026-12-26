@@ -1,23 +1,20 @@
 import { useEffect, useRef, type RefObject } from "react";
 
 import { explicitMotion, preferStill } from "../Header";
-import type { Command, Result, Input, State, Quality } from "./protocol";
+import type { Command, Result, Input, State } from "./protocol";
 
 type Props = State & {
   photo: string;
-  quality: Quality;
   input: RefObject<Input>;
   ready: (ready: boolean) => void;
   failed: () => void;
   align: (points: number[][]) => void;
 };
 
-// Mount a single transferred canvas for a live session. Only explicit quality
-// changes replace the context. Route and lamp changes are small messages.
+// Route and lamp changes reuse the same canvas and worker.
 export default function Scene({
   input,
   photo,
-  quality,
   ready,
   failed,
   align,
@@ -117,7 +114,6 @@ export default function Scene({
         const initial: Command = {
           kind: "start",
           canvas: surface,
-          quality,
           manual: explicitMotion(),
           photo,
           size: size(),
@@ -164,6 +160,6 @@ export default function Scene({
       }
       ready(false);
     };
-  }, [input, photo, quality, ready, failed, align]);
+  }, [input, photo, ready, failed, align]);
   return <div className="live" ref={parent} aria-hidden="true" />;
 }

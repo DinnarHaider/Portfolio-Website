@@ -322,23 +322,18 @@ test("read the framed verse and browse the shelves with reduced motion", async (
   await page.getByRole("button", { name: "Meditations" }).click();
   await expect(page.locator(".catalog")).toContainText("Marcus Aurelius");
   await page.keyboard.press("Escape");
-  await expect(page.locator(".discover > summary")).toBeFocused();
+  await expect(page.locator(".pin10")).toBeFocused();
 });
-test("phone compass reaches details beyond the portrait crop", async ({
-  page,
-}) => {
+test("phone icons open books and the poem", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 710 });
   await page.goto("/");
-  await page.locator(".discover > summary").click();
-  await expect(page.locator(".discover button")).toHaveCount(3);
-  await page.getByRole("button", { name: "Bookshelves" }).click();
+  await page.locator(".pin10").click();
   await expect(page.locator(".stage img")).toHaveJSProperty(
     "currentSrc",
     new URL("/study/tall6-day.webp", page.url()).href,
   );
   await page.locator(".leave").click();
-  await page.locator(".discover > summary").click();
-  await page.getByRole("button", { name: "Framed poem" }).click();
+  await page.locator(".pin6").click();
   await expect(page.locator(".poem")).toBeInViewport();
   expect(
     await page
@@ -346,27 +341,15 @@ test("phone compass reaches details beyond the portrait crop", async ({
       .evaluate((el) => el.scrollWidth <= el.clientWidth),
   ).toBe(true);
   await page.getByLabel("Close poem").click();
-  await expect(page.locator(".discover > summary")).toBeFocused();
+  await expect(page.locator(".pin6")).toBeFocused();
   await expect(page.locator("canvas")).toHaveCount(0);
 });
 
-test("graphics preferences survive reload without overriding reduced motion", async ({
-  page,
-}) => {
+test("graphics stay automatic and respect reduced motion", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("study-quality", "high"));
   await page.goto("/");
-  await page.locator(".discover > summary").click();
-  const menu = page.getByRole("combobox", { name: "Graphics" });
-  await expect(menu).toBeHidden();
-  await page.locator(".advanced summary").click();
-  await expect(menu).toHaveValue("auto");
-  for (const value of ["high", "balanced", "low", "auto"]) {
-    await menu.selectOption(value);
-    await page.reload();
-    await page.locator(".discover > summary").click();
-    await page.locator(".advanced summary").click();
-    await expect(menu).toHaveValue(value);
-    await expect(page.locator("canvas")).toHaveCount(0);
-  }
+  await expect(page.locator(".stage")).toHaveAttribute("data-quality", "auto");
+  await expect(page.locator(".discover, .graphics, canvas")).toHaveCount(0);
 });
 test("search can retry after an unavailable index without losing the query", async ({
   page,
@@ -386,36 +369,49 @@ test("search can retry after an unavailable index without losing the query", asy
   await expect(page.locator(".lookup .row").first()).toBeVisible();
 });
 
-test("study sound is opt-in and keyboard return restores the object", async ({
+test("study sound retries blocked autoplay and keyboard return restores the object", async ({
   page,
 }) => {
   const audio: string[] = [];
   page.on("request", (r) => {
     if (r.url().includes("/sounds/")) audio.push(r.url());
   });
+  await page.addInitScript(() => {
+    localStorage.setItem("study-sound", "off");
+    const play = HTMLMediaElement.prototype.play;
+    let interacted = false;
+    window.addEventListener(
+      "keydown",
+      () => {
+        interacted = true;
+      },
+      { capture: true, once: true },
+    );
+    HTMLMediaElement.prototype.play = function () {
+      if (this.src.endsWith("/study.mp3")) {
+        if (!interacted) {
+          document.documentElement.dataset.blocked = "yes";
+          return Promise.reject(new DOMException("Blocked", "NotAllowedError"));
+        }
+        this.onplaying = () => {
+          document.documentElement.dataset.playing = "yes";
+        };
+      }
+      return play.call(this);
+    };
+  });
   await page.goto("/");
-  const menu = page.getByLabel("Explore details");
-  await menu.click();
-  const sound = page.getByRole("button", { name: "Study sounds" });
-  await expect(sound).toHaveAttribute("aria-pressed", "false");
-  expect(audio).toEqual([]);
-  await sound.click();
-  await expect
-    .poll(() => audio.some((a) => a.endsWith("study.mp3")))
-    .toBe(true);
-  await page.keyboard.press("Escape");
+  await expect(page.locator("html")).toHaveAttribute("data-blocked", "yes");
+  await page.keyboard.press("Tab");
+  await expect(page.locator("html")).toHaveAttribute("data-playing", "yes");
+  await expect(page.getByLabel("Study sounds")).toHaveCount(0);
   await page.locator(".pin0").press("Enter");
   await expect(page).toHaveURL("/about");
   await expect.poll(() => audio.some((a) => a.endsWith("page.mp3"))).toBe(true);
   await page.getByLabel("Return to room").click();
   await expect(page.locator(".pin0")).toBeFocused();
-  await page.reload();
-  await menu.click();
-  await expect(sound).toHaveAttribute("aria-pressed", "true");
-  await sound.click();
-  await expect(sound).toHaveAttribute("aria-pressed", "false");
 });
-test("touch targets and compass fit in a short landscape viewport", async ({
+test("touch targets and books fit in a short landscape viewport", async ({
   browser,
   baseURL,
 }) => {
@@ -430,10 +426,7 @@ test("touch targets and compass fit in a short landscape viewport", async ({
     await p.goto("/");
     for (const i of [0, 1, 2, 3, 6])
       await p.locator(".pin" + i).tap({ trial: true });
-    await p.getByLabel("Explore details").tap();
-    await p.locator(".advanced summary").tap();
-    await expect(p.getByLabel("Graphics")).toBeInViewport();
-    await p.getByRole("button", { name: "Bookshelves" }).tap();
+    await p.locator(".pin10").tap();
     await p.getByRole("button", { name: "Next book" }).tap();
     const title = await p.locator(".catalog strong").innerText();
     await p.getByLabel("Menu", { exact: true }).tap();
