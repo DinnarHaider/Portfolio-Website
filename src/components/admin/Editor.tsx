@@ -96,7 +96,6 @@ const sets: Record<Row["kind"], Field[]> = {
     "sharingImage",
     "email",
     "copyright",
-    "lighting",
     "quality",
     "theme",
     "effects",
@@ -122,7 +121,6 @@ const sets: Record<Row["kind"], Field[]> = {
 };
 const options: Partial<Record<Field, string[]>> = {
   theme: ["light", "dark", "sepia"],
-  lighting: ["Rainy evening", "Morning", "Golden hour", "Midnight"],
   quality: ["auto", "balanced", "high", "low", "still"],
   effects: ["On", "Off"],
   interactions: ["On", "Off"],

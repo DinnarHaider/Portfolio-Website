@@ -20,15 +20,14 @@ export function life(s: Studio) {
     new T.PointsMaterial({
       color: "#ffe398",
       transparent: true,
-      opacity: 0.29,
+      opacity: 0.23,
       depthWrite: false,
       size: 0.009,
     }),
   );
   dust.add(points);
   const leaf = s.ball(s.root, glow("#a18442"), 0, 0, 0, 0.053, 0.019, 0.022);
-  return (t: number, mode: number) => {
-    points.material.opacity = mode === 2 ? 0.86 : 0.23;
+  return (t: number) => {
     for (let i = 0; i < data.length; i += 3) {
       const phase = t * (0.16 + 0.045 * rest[i + 2]) + i;
       data[i] =

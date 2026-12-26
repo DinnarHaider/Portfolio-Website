@@ -8,13 +8,12 @@ test("navigation, browser history, theme and reduced motion", async ({
     page.getByRole("button", { name: "3D effects" }),
   ).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator("canvas")).toHaveCount(0);
-  await page.locator(".period summary").click();
-  await page.getByRole("button", { name: "Midnight" }).click();
+  await page.evaluate(() => localStorage.setItem("study-time", "3"));
   await page.reload();
-  await expect(page.locator(".period summary")).toHaveText("Midnight");
+  await expect(page.locator(".period")).toHaveCount(0);
   await expect(page.locator(".stage img")).toHaveAttribute(
     "src",
-    "/study/wide3.webp",
+    "/study/wide-day.webp",
   );
   await page.locator(".pin0").focus();
   await page.keyboard.press("Enter");
@@ -147,11 +146,9 @@ test("WebGL disabled still provides art and controls", async ({
   });
   const page = await browser.newPage({ reducedMotion: "no-preference" });
   await page.goto(baseURL!);
-  await page.locator(".period summary").click();
-  await page.getByRole("button", { name: "Morning" }).click();
   await expect(page.locator(".stage img")).toHaveAttribute(
     "src",
-    "/study/wide1.webp",
+    "/study/wide-day.webp",
   );
   await page.locator(".pin3").click();
   await expect(page).toHaveURL("/writing");
@@ -274,7 +271,7 @@ test("room objects at phone, tablet and desktop sizes", async ({ page }) => {
     await expect(page).toHaveURL("/");
   }
 });
-test("homepage has quiet decorative objects, a one-time hint and a keyboard accessible period menu", async ({
+test("homepage has quiet decorative objects and a one-time hint", async ({
   page,
 }) => {
   await page.goto("/");
@@ -287,10 +284,6 @@ test("homepage has quiet decorative objects, a one-time hint and a keyboard acce
       name: /fullscreen|Pakistan time|Chessboard|Look outside|Pendulums/i,
     }),
   ).toHaveCount(0);
-  await page.locator(".period summary").click();
-  await page.keyboard.press("Escape");
-  await expect(page.locator(".period summary")).toBeFocused();
-  await expect(page.locator(".period button").first()).toBeHidden();
 });
 
 test("read the framed verse and browse the shelves with reduced motion", async ({
@@ -328,7 +321,7 @@ test("phone compass reaches details beyond the portrait crop", async ({
   await page.getByRole("button", { name: "Bookshelves" }).click();
   await expect(page.locator(".stage img")).toHaveJSProperty(
     "currentSrc",
-    new URL("/study/tall6-0.webp", page.url()).href,
+    new URL("/study/tall6-day.webp", page.url()).href,
   );
   await page.locator(".leave").click();
   await page.locator(".discover > summary").click();
@@ -448,9 +441,6 @@ test("keyboard navigation leaves menus and reaches main content", async ({
   await menu.click();
   await page.locator("#primary a").last().press("Tab");
   await expect(menu).toHaveAttribute("aria-expanded", "false");
-  await page.locator(".period summary").click();
-  await page.locator(".period button").last().press("Tab");
-  await expect(page.locator(".period")).not.toHaveAttribute("open", "");
   await page.goto("/about");
   await page.locator(".skip").press("Enter");
   await expect(page.locator("main")).toBeFocused();

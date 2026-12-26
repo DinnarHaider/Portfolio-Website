@@ -483,24 +483,18 @@ body:has(.stage[data-home="true"]:not([hidden])) {
   left: var(--gutter);
   right: var(--gutter);
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   pointer-events: none;
 }
 .room-tools :is(details, button) {
   pointer-events: auto;
 }
-.period {
-  position: relative;
-}
-.period summary,
-.round,
-.period > div {
+.round {
   background: #151b17c9;
   border: 1px solid #e6c9966e;
   backdrop-filter: blur(12px);
 }
-.period summary,
 .round {
   display: flex;
   gap: 0.78em;
@@ -510,46 +504,8 @@ body:has(.stage[data-home="true"]:not([hidden])) {
   min-height: 46px;
   list-style: none;
 }
-.period summary {
-  padding: 0 1.24em;
-  font-size: 0.93em;
-}
-.period summary::-webkit-details-marker {
-  display: none;
-}
-.period svg,
 .guide svg {
   color: var(--accent);
-}
-.period .lucide-chevron-up {
-  width: 1.1em;
-  margin-left: 0.5em;
-}
-.period[open] .lucide-chevron-up {
-  transform: rotate(180deg);
-}
-.period > div {
-  position: absolute;
-  bottom: calc(100% + 12px);
-  left: 0;
-  width: max-content;
-  border-radius: 13px;
-  padding: 0.52em;
-}
-.period button {
-  display: flex;
-  align-items: center;
-  gap: 0.74em;
-  padding: 0.7em 0.82em;
-  border-radius: 9px;
-  width: 100%;
-}
-.period button:hover,
-.period button[aria-pressed="true"] {
-  background: #ffdc8a1c;
-}
-.period .lucide-check {
-  margin-left: auto;
 }
 .guide {
   position: absolute;
@@ -695,12 +651,8 @@ body:has(.stage[data-home="true"]:not([hidden])) {
   .guide {
     display: none;
   }
-  .period summary,
   .round {
     min-height: 40px;
-  }
-  .period button {
-    padding: 0.48em;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -814,9 +766,7 @@ nav a {
 }
 .tools .effects,
 .round,
-.period summary,
 .discover > div,
-.period > div,
 .inspect > button,
 .catalog {
   background: #0c211eee;
@@ -827,13 +777,12 @@ nav a {
     0 3px 18px #0a060734;
 }
 .tools .effects,
-.round,
-.period summary {
+.round {
   transition:
     background 0.25s,
     border-color 0.25s;
 }
-:is(.tools .effects, .round, .period summary):hover,
+:is(.tools .effects, .round):hover,
 .inspect button:hover {
   color: #ffdea1;
   background: #254136;
@@ -875,14 +824,9 @@ nav a {
 .discover button svg {
   color: #e4be75;
 }
-.period summary,
-.period button,
 .discover button {
   font-weight: 600;
   letter-spacing: 0.01em;
-}
-.period button[aria-pressed="true"] {
-  color: #ffdf9a;
 }
 .stage .pin6 {
   width: max(56px, 14vw);
@@ -989,11 +933,6 @@ nav a {
   .inspect .leave {
     font-size: 13px;
   }
-  .period summary {
-    padding: 0 12px;
-    gap: 0.5em;
-    font-size: 0.87em;
-  }
   .room-tools > .flex {
     gap: 6px;
   }
@@ -1005,9 +944,6 @@ nav a {
   }
   .catalog button {
     width: 36px;
-  }
-  .period .lucide-chevron-up {
-    margin-left: 0;
   }
   .room-tools .round {
     width: 44px;

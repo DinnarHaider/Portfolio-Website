@@ -4,7 +4,6 @@ export type Tier = Exclude<Quality, "auto">;
 export type Input = { x: number; y: number; hover: number; spin: number };
 export type State = {
   view: number;
-  mode: number;
   lamp: boolean;
   active: boolean;
   selected: number;

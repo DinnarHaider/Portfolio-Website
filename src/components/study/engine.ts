@@ -109,9 +109,7 @@ export async function start(
     continuous = false,
     deadline = 0,
     flight = 0;
-  let lightUntil = 0,
-    shadowDue = 0,
-    sunMoving = false;
+  let lightUntil = 0;
   let samples = 0,
     sum = 0,
     slow = 0,
@@ -233,12 +231,6 @@ export async function start(
     );
     world.globe.rotation.y += spin * dt;
     spin *= Math.exp(-1.85 * dt);
-    if (sunMoving && (now >= shadowDue || now >= lightUntil)) {
-      renderer.shadowMap.needsUpdate = sun.needsUpdate = true;
-      shadowDue =
-        now + (tier === "high" ? 50 : tier === "balanced" ? 145 : 260);
-      if (now >= lightUntil) sunMoving = false;
-    }
     const lighting =
       lightUntil > now && !software ? 1 - Math.exp(-4.7 * dt) : 1;
     if (view === 7)
@@ -247,7 +239,6 @@ export async function start(
     world.update(
       t,
       dt,
-      state.mode,
       state.lamp,
       lighting,
       Math.max(opened, lift),
@@ -280,10 +271,7 @@ export async function start(
       // After a quiet interval retain the last presented frame. Refresh the
       // clock once per minute. High keeps the full ambient animation.
       const resting = initial.quality !== "high" && now > restAt;
-      const fps = Math.min(
-        budgets[tier].ambient,
-        compact ? 6 : state.mode === 0 ? 10 : 6,
-      );
+      const fps = Math.min(budgets[tier].ambient, 6);
       timer = self.setTimeout(
         () => {
           timer = 0;
@@ -344,12 +332,8 @@ export async function start(
           if (state.view === 7) letterStart = now;
           deadline = now + (state.view === 7 ? 1650 : 1150);
         }
-        if (prev.mode !== state.mode || prev.lamp !== state.lamp) {
+        if (prev.lamp !== state.lamp) {
           lightUntil = software ? now : now + 1350;
-          if (prev.mode !== state.mode) {
-            sunMoving = true;
-            shadowDue = now;
-          }
         }
 
         if (!state.active) {

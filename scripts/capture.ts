@@ -15,11 +15,11 @@ export function setup(portrait?: HTMLImageElement) {
   gl.shadowMap.type = T.PCFShadowMap;
   gl.toneMapping = T.ACESFilmicToneMapping;
   gl.toneMappingExposure = 1.07;
-  return (w: number, h: number, mode: number, view: number, layout = 0) => {
+  return (w: number, h: number, view: number, layout = 0) => {
     gl.setSize(w, h);
     if (layout) place(cam, w / h, shot(view, w / h));
     else frame(cam, w / h, view);
-    world.update(0, 0, mode, true, 1, view === 1 ? 1 : 0, view === 4 ? 1 : 0);
+    world.update(0, 0, true, 1, view === 1 ? 1 : 0, view === 4 ? 1 : 0);
     gl.render(scene, cam);
     console.log(view, gl.info.render.calls, gl.info.render.triangles);
     return {

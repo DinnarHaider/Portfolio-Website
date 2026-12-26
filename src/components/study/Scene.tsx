@@ -13,7 +13,7 @@ type Props = State & {
 };
 
 // Mount a single transferred canvas for a live session. Only explicit quality
-// changes replace the context. Route and lighting changes are small messages.
+// changes replace the context. Route and lamp changes are small messages.
 export default function Scene({
   input,
   photo,
@@ -22,7 +22,6 @@ export default function Scene({
   failed,
   align,
   view,
-  mode,
   lamp,
   active,
   selected,
@@ -31,15 +30,14 @@ export default function Scene({
   const send = useRef<(message: Command) => void>(() => {});
   const state = useRef<State>({
     view,
-    mode,
     lamp,
     active,
     selected,
   });
   useEffect(() => {
-    state.current = { view, mode, lamp, active, selected };
+    state.current = { view, lamp, active, selected };
     send.current({ kind: "state", state: state.current });
-  }, [view, mode, lamp, active, selected]);
+  }, [view, lamp, active, selected]);
   useEffect(() => {
     const host = parent.current!;
     let worker: Worker | undefined,

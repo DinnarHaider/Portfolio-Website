@@ -460,15 +460,6 @@ async function run(port) {
         .first()
         .evaluate((el) => el.click());
     for (let cycle = 0; cycle < 3; cycle++) {
-      for (const i of [1, 2, 3, 0]) {
-        const change = async () => {
-          await tap(".period summary");
-          await tap(".period button:nth-child(" + (i + 1) + ")");
-          await sleep(cycle ? 470 : 1650);
-        };
-        if (cycle) await change();
-        else await phase("mode" + i, change);
-      }
       for (const slug of ["about", "projects", "learn", "writing", ""]) {
         const jump = async () => {
           await tap(slug ? 'nav a[href="/' + slug + '"]' : ".return");

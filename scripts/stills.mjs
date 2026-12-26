@@ -53,48 +53,23 @@ try {
   }
   if (!jobs.length) {
     for (const [name, [w, h]] of Object.entries(sizes))
-      for (let i = 0; i < 4; i++)
-        jobs.push("public/study/" + name + i + ":" + w + ":" + h + ":" + i);
-    for (let mode = 0; mode < 4; mode++)
-      for (let i = 1; i <= 6; i++) {
-        if (i === 5) continue;
-        jobs.push(
-          "public/study/desk" +
-            i +
-            "-" +
-            mode +
-            ":1440:900:" +
-            mode +
-            ":" +
-            i +
-            ":1",
-        );
-        jobs.push(
-          "public/study/tall" +
-            i +
-            "-" +
-            mode +
-            ":750:1400:" +
-            mode +
-            ":" +
-            i +
-            ":1",
-        );
-      }
-    for (let i = 1; i <= 6; i++)
-      jobs.push("public/study/focus" + i + ":1250:880:0:" + i);
+      jobs.push("public/study/" + name + "-day:" + w + ":" + h);
+    jobs.push(
+      "public/study/desk6-day:1440:900:6:1",
+      "public/study/tall6-day:750:1400:6:1",
+    );
   }
   for (const job of jobs.filter((job) => job !== "probe")) {
-    const [path, w, h, mode = 0, view = 0, layout = 0] = job.split(":");
+    const [path, w, h, view = 0, layout = 0] = job.split(":");
     const { url, pins } = await page.evaluate(
       (args) => window.capture(...args),
-      [w, h, mode, view, layout].map(Number),
+      [w, h, view, layout].map(Number),
     );
     for (const [name, [width, height]] of Object.entries(sizes))
-      if (path === "public/study/" + name + "0") {
+      if (path === "public/study/" + name + "-day") {
         pinsBySize[name] = { aspect: width / height, pins: pins.slice(0, 11) };
       }
-    if (/^public\/study\/(desk|tall)6-0$/.test(path))
+    if (/^public\/study\/(desk|tall)6-day$/.test(path))
       shelf[path.includes("tall") ? "tall" : "desk"] = {
         aspect: w / h,
         pins: pins.slice(11),

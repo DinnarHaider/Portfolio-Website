@@ -63,7 +63,6 @@ export default async function Layout({
         photo={photo}
         defaults={{
           quality: s.quality,
-          lighting: s.lighting,
           effects: s.effects,
           interactions: s.interactions,
         }}

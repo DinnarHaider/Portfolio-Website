@@ -84,8 +84,7 @@ export function room(
   ]);
   const probe = reflections(s, radiance);
   let modelOffset = 0;
-  let previous = -1,
-    previousOn = false,
+  let previousOn = false,
     settled = false;
   return {
     s,
@@ -96,7 +95,6 @@ export function room(
     update(
       t: number,
       dt: number,
-      mode = 0,
       on = true,
       mix = 1,
       open = 0,
@@ -105,9 +103,8 @@ export function room(
       letter = 0,
       hover = -1,
     ) {
-      if (!settled || previous !== mode || previousOn !== on || mix < 1) {
-        light.update(mode, on, mix);
-        previous = mode;
+      if (!settled || previousOn !== on || mix < 1) {
+        light.update(on, mix);
         previousOn = on;
         settled = mix === 1;
         probe.adjust(
@@ -115,7 +112,7 @@ export function room(
         );
       }
 
-      air(t, mode);
+      air(t);
       pendulum.step(t);
 
       const seconds = clockTime(),

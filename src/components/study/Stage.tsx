@@ -18,43 +18,27 @@ import { report } from "@/lib/report";
 import Scene from "./Scene";
 import { useStudySound } from "./sound";
 import { usePathname } from "next/navigation";
-import {
-  CloudMoon,
-  Sunrise,
-  Sunset,
-  MoonStar,
-  ChevronUp,
-  Check,
-  Mouse,
-  RotateCcw,
-} from "lucide-react";
+import { Mouse, RotateCcw } from "lucide-react";
 import { sections, site } from "@/config/site";
 import { useEffects } from "../Header";
 import frames from "./pins.json";
 import { qualities, type Quality, type Input } from "./protocol";
 
 // Retain the last loaded image for the crossfade without downloading
-// invisible variants on every route or time-of-day change.
+// invisible variants during navigation.
 const Backdrop = memo(
-  function Backdrop({
-    view,
-    mode,
-  }: {
-    view: number;
-    mode: number;
-    covered: boolean;
-  }) {
+  function Backdrop({ view }: { view: number; covered: boolean }) {
     return (
       <picture className="still" key={view}>
         {!view && (
           <>
             <source
               media="(max-aspect-ratio:69/100)"
-              srcSet={"/study/phone" + mode + ".webp"}
+              srcSet={"/study/phone-day.webp"}
             />
             <source
               media="(max-aspect-ratio:105/100)"
-              srcSet={"/study/square" + mode + ".webp"}
+              srcSet={"/study/square-day.webp"}
             />
           </>
         )}
@@ -62,14 +46,12 @@ const Backdrop = memo(
         {view > 0 && (
           <source
             media="(max-aspect-ratio:105/100)"
-            srcSet={"/study/tall" + view + "-" + mode + ".webp"}
+            srcSet={"/study/tall" + view + "-day.webp"}
           />
         )}
         <img
           src={
-            view
-              ? "/study/desk" + view + "-" + mode + ".webp"
-              : "/study/wide" + mode + ".webp"
+            view ? "/study/desk" + view + "-day.webp" : "/study/wide-day.webp"
           }
           alt=""
           fetchPriority="high"
@@ -77,12 +59,8 @@ const Backdrop = memo(
       </picture>
     );
   },
-  (previous, next) =>
-    next.covered ||
-    (previous.view === next.view && previous.mode === next.mode),
+  (previous, next) => next.covered || previous.view === next.view,
 );
-const skies = ["Evening", "Morning", "Golden hour", "Midnight"];
-const icons = [CloudMoon, Sunrise, Sunset, MoonStar];
 const objects = [
   "About me",
   "Projects",
@@ -129,58 +107,6 @@ class Guard extends Component<{ children: ReactNode; fail: () => void }> {
     return this.state.failed ? null : this.props.children;
   }
 }
-function Time({ mode, set }: { mode: number; set: (m: number) => void }) {
-  const ref = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    const close = (e: Event) => {
-      if (!ref.current?.contains(e.target as Node))
-        ref.current?.removeAttribute("open");
-    };
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && ref.current?.open) {
-        ref.current.open = false;
-        ref.current.querySelector("summary")?.focus();
-      }
-    };
-    document.addEventListener("focusin", close);
-    document.addEventListener("pointerdown", close);
-    document.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("focusin", close);
-      document.removeEventListener("pointerdown", close);
-      document.removeEventListener("keydown", key);
-    };
-  }, []);
-  const Icon = icons[mode];
-  return (
-    <details className="period" ref={ref}>
-      <summary>
-        <Icon />
-        {skies[mode]}
-        <ChevronUp />
-      </summary>
-      <div>
-        {icons.map((Symbol, i) => (
-          <button
-            key={i}
-            aria-pressed={mode === i}
-            onClick={() => {
-              set(i);
-              if (ref.current) {
-                ref.current.open = false;
-                ref.current.querySelector("summary")?.focus();
-              }
-            }}
-          >
-            <Symbol />
-            {skies[i]}
-            {i === mode && <Check />}
-          </button>
-        ))}
-      </div>
-    </details>
-  );
-}
 export default function Stage({
   photo,
   defaults,
@@ -188,7 +114,6 @@ export default function Stage({
   photo: string;
   defaults: {
     quality?: Quality | "still";
-    lighting?: string;
     effects?: string;
     interactions?: string;
   };
@@ -271,10 +196,7 @@ export default function Stage({
   const [visited, visit] = useState(false);
   const [ready, markReady] = useState(false),
     [failed, setFailed] = useState(false);
-  const [mode, setMode] = useState(
-      Math.max(0, skies.indexOf(defaults.lighting || "")),
-    ),
-    [lamp, toggle] = useState(true);
+  const [lamp, toggle] = useState(true);
   const [hint, dismiss] = useState(false);
   useEffect(() => {
     if (!home) return;
@@ -335,9 +257,6 @@ export default function Stage({
         const savedQuality = localStorage.getItem("study-quality");
         const choice = qualities.find((q) => q === savedQuality);
         if (choice) setQuality(choice);
-        const saved = Number(localStorage.getItem("study-time"));
-        if (localStorage.getItem("study-time") !== null && skies[saved])
-          setMode(saved);
       } catch {}
     });
   }, []);
@@ -453,13 +372,7 @@ export default function Stage({
         if (ready && !detail) window.dispatchEvent(new Event("study-input"));
       }}
     >
-      {shown && (
-        <Backdrop
-          mode={mode}
-          view={entering ? 0 : view}
-          covered={live && ready}
-        />
-      )}
+      {shown && <Backdrop view={entering ? 0 : view} covered={live && ready} />}
       {awake && (
         <Guard fail={fail}>
           <Scene
@@ -467,7 +380,6 @@ export default function Stage({
             quality={quality}
             input={input}
             selected={selected}
-            mode={mode}
             lamp={lamp}
             active={shown && !reading}
             view={approach && home ? 7 : shown ? view : lastView}
@@ -581,16 +493,6 @@ export default function Stage({
             })}
           </div>
           <div className="room-tools">
-            <Time
-              mode={mode}
-              set={(i) => {
-                dismiss(false);
-                setMode(i);
-                try {
-                  localStorage.setItem("study-time", String(i));
-                } catch {}
-              }}
-            />
             <div role="status" className="guide">
               {hint && (
                 <>
