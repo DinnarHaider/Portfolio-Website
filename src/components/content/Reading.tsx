@@ -32,7 +32,76 @@ export function Saved({ rows }: { rows: Result[] }) {
     </details>
   );
 }
-export function Reading({ path }: { path: string }) {
+export function Reading({ path, title }: { path: string; title: string }) {
+  const folio = useRef<HTMLDivElement>(null);
+  const [note, showNote] = useState<{
+    id: string;
+    text: string;
+    top: number;
+  } | null>(null);
+  useEffect(() => {
+    const article = folio.current?.closest("article");
+    if (!article) return;
+    let active: HTMLAnchorElement | null = null;
+    const close = () => {
+      active?.setAttribute("aria-expanded", "false");
+      active = null;
+      showNote(null);
+    };
+    function toggle(e: MouseEvent) {
+      const target = e.target as Element;
+      if (target.closest(".note-popover")) {
+        if (target.closest("button")) active?.focus();
+        if (target.closest("button,a")) close();
+        return;
+      }
+      const ref = (e.target as Element).closest<HTMLAnchorElement>(
+        "a[data-footnote-ref]",
+      );
+      if (
+        !ref ||
+        !article?.contains(ref) ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.shiftKey ||
+        e.altKey
+      )
+        return;
+      const id = ref.hash.slice(1);
+      const original = document.getElementById(id);
+      if (!original || !article.contains(original)) return;
+      e.preventDefault();
+      const repeat = ref === active;
+      close();
+      if (repeat) return;
+      active = ref;
+      ref.setAttribute("aria-expanded", "true");
+      const copy = original.cloneNode(true) as HTMLElement;
+      copy
+        .querySelectorAll("a[data-footnote-backref]")
+        .forEach((a) => a.remove());
+      showNote({
+        id,
+        text: copy.textContent.trim(),
+        top: Math.max(
+          85,
+          Math.min(innerHeight - 220, ref.getBoundingClientRect().top),
+        ),
+      });
+    }
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && active) {
+        active.focus();
+        close();
+      }
+    };
+    document.addEventListener("click", toggle);
+    window.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("click", toggle);
+      window.removeEventListener("keydown", escape);
+    };
+  }, [path]);
   const [saved, set] = useState(false);
   const [position, resume] = useState(0);
   const [error, fail] = useState(false);
@@ -65,6 +134,19 @@ export function Reading({ path }: { path: string }) {
       const range = document.documentElement.scrollHeight - innerHeight;
       fraction = range > 0 ? Math.min(1, scrollY / range) : 0;
       if (bar.current) bar.current.style.transform = "scaleX(" + fraction + ")";
+      const marker = folio.current;
+      if (marker) {
+        const step = Math.max(
+          1,
+          innerHeight - (document.querySelector("header")?.offsetHeight || 0),
+        );
+        const pages = Math.max(1, Math.ceil(range / step) + 1);
+        const page = Math.min(pages, 1 + Math.round(fraction * (pages - 1)));
+        marker.hidden = pages === 1;
+        const number = marker.lastElementChild!;
+        const value = page + " / " + pages;
+        if (number.textContent !== value) number.textContent = value;
+      }
       const current =
         headings.findLast(
           (h) => h.getBoundingClientRect().top < innerHeight * 0.35,
@@ -85,6 +167,9 @@ export function Reading({ path }: { path: string }) {
     }
     update();
     window.addEventListener("scroll", scroll, { passive: true });
+    const observer = new ResizeObserver(update);
+    if (folio.current)
+      observer.observe(folio.current.closest("article") ?? document.body);
     window.addEventListener("resize", update);
     window.addEventListener("pagehide", persist);
     return () => {
@@ -92,12 +177,25 @@ export function Reading({ path }: { path: string }) {
       persist();
       window.removeEventListener("storage", load);
       window.removeEventListener("scroll", scroll);
+      observer.disconnect();
       window.removeEventListener("resize", update);
       window.removeEventListener("pagehide", persist);
     };
   }, [path]);
   return (
     <>
+      <div className="folio" hidden ref={folio} aria-hidden="true">
+        <span>{title}</span>
+        <i />
+      </div>
+      {note && (
+        <aside role="note" className="note-popover" style={{ top: note.top }}>
+          <button type="button" aria-label="Close footnote">
+            ×
+          </button>
+          {note.text} <a href={"#" + note.id}>Full note</a>
+        </aside>
+      )}
       <div className="meter" aria-hidden="true" ref={bar} />
       <button
         aria-pressed={saved}

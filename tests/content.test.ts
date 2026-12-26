@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
 import { parseEntry, slugify, published, schema } from "../src/lib/schema";
-import { matches, toResult } from "../src/lib/search";
+import { rank, recommendations, matches, toResult } from "../src/lib/search";
 import { mergeFeed } from "../src/lib/feed";
 import { readFileSync } from "node:fs";
 const src =
@@ -82,4 +82,39 @@ canonical: https://example.org/story
   expect(
     schema.safeParse({ title: "x", canonical: "javascript:alert(1)" }).success,
   ).toBe(false);
+});
+
+it("orders title hits above tags and text and bounds fuzzy matches", () => {
+  const title = toResult({ ...entry, title: "Résumé margins" });
+  const body = toResult({ ...entry, body: "Margins in books" });
+  const tag = toResult({ ...entry, tags: ["Margins"] });
+  expect(rank([body, tag, title], "margins")).toEqual([title, tag, body]);
+  for (const q of ["resume", "margnis", "marginss", "marins", "margens"])
+    expect(rank([title], q)).toEqual([title]);
+  expect(rank([title], "marjns")).toEqual([]);
+  expect(rank([body], "margnis")).toEqual([]);
+});
+it("ranks deliberate cross-section references and omits unrelated pages", () => {
+  const project = {
+    ...entry,
+    section: "projects" as const,
+    slug: "ink",
+    href: "/projects/ink",
+    tags: [],
+  };
+  const shared = {
+    ...entry,
+    href: "/learn/research",
+    slug: "research",
+    section: "learn" as const,
+  };
+  const other = { ...project, slug: "other", href: "/projects/other" };
+  expect(
+    recommendations({ ...entry, related: ["projects/ink"] }, [
+      entry,
+      other,
+      shared,
+      project,
+    ]),
+  ).toEqual([project, shared]);
 });

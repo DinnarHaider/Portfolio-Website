@@ -25,6 +25,8 @@ export async function start(
   pending: Promise<ImageBitmap | undefined>,
 ) {
   let { size, state } = initial;
+  const compact =
+    initial.quality === "auto" && Math.min(size.width, size.height) <= 540;
   const auto = initial.quality === "auto" && !software;
   let tier: Tier = software
     ? "low"
@@ -95,6 +97,7 @@ export async function start(
   let spin = 0,
     dx = 0,
     dy = 0,
+    writerLift = 0,
     lift = 0,
     t = 0;
   let visible = true,
@@ -128,7 +131,7 @@ export async function start(
     raf = requestAnimationFrame(draw);
   }
   function wake(duration: number) {
-    restAt = performance.now() + 9000;
+    restAt = performance.now() + (compact ? 5500 : 9000);
     deadline = Math.max(deadline, performance.now() + duration);
     clearTimeout(timer);
     timer = 0;
@@ -199,6 +202,13 @@ export async function start(
     const hit = view === 0 && input.hover >= 0;
     const highlight = world.highlight;
     if (hit) {
+      highlight.color.set(
+        input.hover === 1
+          ? "#b8eaff"
+          : input.hover === 2
+            ? "#ffe9b7"
+            : "#ffd188",
+      );
       world.objects[input.hover].getWorldPosition(highlight.position);
       highlight.position.y += 0.4;
       highlight.position.z += 0.23;
@@ -207,6 +217,12 @@ export async function start(
       highlight.intensity,
       hit ? 0.64 : 0,
       7,
+      dt,
+    );
+    writerLift = T.MathUtils.damp(
+      writerLift,
+      hit && input.hover === 3 ? 0.26 : 0,
+      10,
       dt,
     );
     lift = T.MathUtils.damp(
@@ -235,9 +251,10 @@ export async function start(
       state.lamp,
       lighting,
       Math.max(opened, lift),
-      raised,
+      Math.max(raised, writerLift),
       view === 6 ? state.selected : -1,
       letter,
+      hit ? input.hover : -1,
     );
     renderer.render(scene, camera);
     if (
@@ -255,7 +272,7 @@ export async function start(
       post({ kind: "ready" });
       last = performance.now();
       deadline = last + 380;
-      restAt = last + 9000;
+      restAt = last + (compact ? 5500 : 9000);
     }
     continuous = !software && (!!flight || now < deadline || now < lightUntil);
     if (continuous) schedule();
@@ -263,7 +280,10 @@ export async function start(
       // After a quiet interval retain the last presented frame. Refresh the
       // clock once per minute. High keeps the full ambient animation.
       const resting = initial.quality !== "high" && now > restAt;
-      const fps = Math.min(budgets[tier].ambient, state.mode === 0 ? 10 : 6);
+      const fps = Math.min(
+        budgets[tier].ambient,
+        compact ? 6 : state.mode === 0 ? 10 : 6,
+      );
       timer = self.setTimeout(
         () => {
           timer = 0;
@@ -293,7 +313,7 @@ export async function start(
           return;
         input = message.input;
         if (input.spin) spin = input.spin;
-        if (state.view === 0 || input.spin) wake(input.spin ? 3400 : 860);
+        if (state.view === 0 || input.spin) wake(input.spin ? 3400 : 680);
         break;
       case "size":
         if (

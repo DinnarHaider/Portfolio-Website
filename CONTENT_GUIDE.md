@@ -92,3 +92,9 @@ Use Hint and Solution for expandable explanations and PullQuote for large editor
 ```
 
 For a derivation, wrap separate Markdown paragraphs in `<Steps>` and `</Steps>`, with blank lines between paragraphs. The reader reveals one paragraph per click. See fixtures/learn/lesson-02.mdx.
+
+## Notes and related reading
+
+Use ordinary Markdown footnotes for numbered references. The reader offers a short text preview and retains the full endnote. For a standalone expandable note in trusted MDX, use `<Footnote title="Source">…</Footnote>`. The dashboard retains its own validated Footnote block.
+
+Use a qualified reference such as `learn/lesson-slug` in the `related` list to identify a particular section. The reader also recognizes incoming references and shared topics across public entries. Keep titles and descriptions concise for the generated paper sharing card. The running page count reflects the reading viewport and changes with text size.

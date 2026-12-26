@@ -60,7 +60,12 @@ function Component({ raw }: { raw: string }) {
     case "Pull quote":
       return <blockquote className="pull">{b.text}</blockquote>;
     case "Footnote":
-      return <small>{b.text}</small>;
+      return (
+        <details className="margin-note">
+          <summary>Footnote</summary>
+          {b.text}
+        </details>
+      );
     default:
       return (
         <aside className="note">
@@ -72,7 +77,7 @@ function Component({ raw }: { raw: string }) {
 }
 async function Code({ lang, source }: { lang: string; source: string }) {
   const html = await codeToHtml(source, {
-    theme: "github-dark",
+    theme: "github-light",
     lang: ["js", "ts", "python", "html", "css", "bash", "json"].includes(lang)
       ? lang
       : "text",

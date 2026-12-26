@@ -396,3 +396,214 @@ body:has([data-focus="true"])
     font-size: 12px;
   }
 }
+
+.reader .opening {
+  margin: 1.4em auto 1.8em;
+  text-wrap: pretty;
+}
+.learn .opening {
+  border-block: 4px double var(--line);
+  padding: 1.6em 0 0.7em;
+  text-align: center;
+}
+.learn .opening .dek {
+  margin-inline: auto;
+}
+.chapter-title {
+  font: italic 1.28em/1.35 var(--serif);
+  color: var(--accent);
+}
+.reader .opening h1 {
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.reader .prose {
+  line-height: 1.72;
+  font-kerning: normal;
+  hanging-punctuation: first last;
+}
+.reader .prose p {
+  text-wrap: pretty;
+  orphans: 3;
+  widows: 3;
+}
+.reader .prose :is(h2, h3) {
+  line-height: 1.13;
+  text-wrap: balance;
+  break-after: avoid;
+}
+.reader .katex {
+  font-size: 1.07em;
+}
+.reader .katex-display {
+  padding: 0.85em 0.45em;
+  border-block: 1px solid var(--line);
+}
+.reader .note strong:first-child {
+  color: var(--accent);
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+}
+.reader .codebox {
+  border: 1px solid var(--line);
+  background: var(--stock) center/420px #f8edce;
+  background-blend-mode: multiply;
+  color: #34261b;
+  margin: 1.7em 0;
+  box-shadow: inset 0 0 0 4px #a9723222;
+}
+.reader .codebox::before {
+  content: "Listing";
+  float: left;
+  font: italic 19px var(--serif);
+  padding: 14px 18px;
+}
+.reader .codebox button {
+  color: #51371a;
+  border: 0;
+  min-height: 44px;
+}
+.reader .codebox pre {
+  background: transparent !important;
+  clear: both;
+  border-top: 3px double #735f474d;
+  margin: 0;
+}
+.related {
+  border-top: 4px double var(--line);
+  margin-top: 3em;
+  padding-top: 1em;
+}
+.related h2 {
+  font-size: 2em;
+  margin-block: 0.4em;
+}
+.related a {
+  display: flex;
+  align-items: baseline;
+  gap: 1em;
+  font: 1.35em/1.3 var(--serif);
+  padding: 0.7em 0;
+  border-bottom: 1px solid var(--line);
+}
+.related small {
+  min-width: 7em;
+  font: 12px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+.folio {
+  position: fixed;
+  bottom: 14px;
+  right: 2vw;
+  color: var(--muted);
+  font: italic 16px/1.2 var(--serif);
+  text-align: right;
+  pointer-events: none;
+  max-width: 14vw;
+}
+.folio span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.folio i {
+  font-variant-numeric: tabular-nums;
+}
+.note-popover,
+.margin-note {
+  font: 400 18px/1.42 var(--serif);
+  border-block: 1px solid var(--line);
+  padding: 0.7em 0;
+}
+.note-popover {
+  position: fixed;
+  right: 1.5vw;
+  z-index: 8;
+  background: var(--bg);
+  width: clamp(200px, 17vw, 320px);
+  padding: 1em;
+  max-height: calc(100svh - 130px);
+  overflow: auto;
+  box-shadow: 0 6px 30px #321e1221;
+}
+.note-popover a,
+.margin-note summary {
+  color: var(--accent);
+  font-style: italic;
+}
+.note-popover button {
+  float: right;
+  min-width: 40px;
+  font-size: 25px;
+}
+.prose .footnotes {
+  font-size: 0.85em;
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 1280px) {
+  .writing .prose .margin-note {
+    float: right;
+    clear: right;
+    width: min(16vw, 260px);
+    margin: 0 max(-19vw, -300px) 1em 1em;
+  }
+}
+@media (max-width: 1149px) {
+  .folio {
+    position: static;
+    max-width: 100%;
+    width: 100%;
+    text-align: center;
+  }
+  .folio:not([hidden]) {
+    display: flex;
+    justify-content: center;
+    gap: 1em;
+  }
+  .folio span {
+    max-width: 55%;
+  }
+  .note-popover {
+    top: auto !important;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    right: 5%;
+    width: 90%;
+    max-height: 40svh;
+  }
+}
+@media (max-width: 600px) {
+  .related a {
+    display: block;
+  }
+  .related small {
+    display: block;
+    margin-bottom: 0.5em;
+  }
+  .reader .prose {
+    font-size: var(--size, 20px);
+  }
+  .reader .reader-tools {
+    gap: 0.5em;
+  }
+}
+@media print {
+  .folio,
+  .note-popover,
+  .related {
+    display: none !important;
+  }
+  .margin-note::details-content {
+    content-visibility: visible;
+  }
+  .reader .codebox {
+    background: white;
+  }
+  @page {
+    @bottom-center {
+      content: counter(page);
+    }
+  }
+}

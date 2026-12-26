@@ -76,7 +76,19 @@ export function machines(s: Studio, top: T.Group) {
   screen.rotation.x = -0.21;
   s.box(screen, alloy, 0, 0.482, 0, 1.483, 0.963, 0.033, 0.015);
   s.box(screen, black, 0, 0.482, 0.018, 1.478, 0.959, 0.011, 0.005);
-  s.plane(screen, desktop(), 0, 0.49, 0.026, 1.404, 0.855);
+  const display = desktop();
+  s.plane(screen, display, 0, 0.49, 0.026, 1.404, 0.855);
+  // Low reflectance glass over the luminous display shares the room probe.
+  const glass = new T.MeshStandardMaterial({
+    color: 0x171f24,
+    metalness: 0.32,
+    roughness: 0.24,
+    transparent: true,
+    opacity: 0.1,
+    depthWrite: false,
+  });
+  const pane = s.plane(screen, glass, 0, 0.49, 0.027, 1.404, 0.855);
+  pane.castShadow = false;
   s.ball(screen, "#333844", 0, 0.938, 0.028, 0.012);
   const cursor = s.plane(
     screen,
@@ -268,6 +280,7 @@ export function machines(s: Studio, top: T.Group) {
     carriage,
     paper,
     cursor,
+    display,
     letters,
     flap,
     card,

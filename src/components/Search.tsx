@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRef, useEffect, useState } from "react";
-import { matches, type Result } from "@/lib/search";
+import { rank, type Result } from "@/lib/search";
 import { X } from "lucide-react";
 function hit(value: string, term: string) {
   const i = value.toLowerCase().indexOf(term.toLowerCase());
@@ -23,8 +23,7 @@ export function SearchPanel({ close }: { close?: () => void }) {
   const [type, select] = useState("");
   const [index, choose] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
-  const items =
-    rows?.filter((e) => (!type || type === e.section) && matches(e, q)) || [];
+  const items = rank(rows?.filter((e) => !type || type === e.section) || [], q);
   useEffect(() => {
     const controller = new AbortController();
     fetch("/search.json", { signal: controller.signal })

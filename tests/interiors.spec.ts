@@ -85,3 +85,26 @@ test("chapter navigation, code, graph and algorithm controls", async ({
   await page.getByText("Next step").click();
   await expect(page.getByText(/Found 9/)).toBeVisible();
 });
+
+test("search ranks a transposition and the reader expands notes beside the text", async ({
+  page,
+}) => {
+  await page.goto("/search");
+  await page.getByRole("searchbox").fill("margnis");
+  await expect(page.locator(".lookup .row").first()).toContainText(
+    "The quiet work of margins",
+  );
+  await page.locator(".lookup .row").first().click();
+  const ref = page.locator("[data-footnote-ref]").first();
+  await ref.click();
+  await expect(page.locator(".note-popover")).toContainText(
+    "fictional passage",
+  );
+  await page.keyboard.press("Escape");
+  await expect(ref).toBeFocused();
+  await expect(page.locator(".note-popover")).toHaveCount(0);
+  await ref.click();
+  await page.getByLabel("Close footnote").click();
+  await expect(ref).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator(".folio i")).toHaveText(/\d+ \/ \d+/);
+});

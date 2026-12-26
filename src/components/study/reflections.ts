@@ -36,7 +36,7 @@ export function reflections(s: Studio, probe: T.Texture = radiance()) {
     probe,
     adjust(scale: number) {
       for (const m of finishes)
-        m.envMapIntensity = scale * (m.metalness > 0.45 ? 1.38 : 0.68);
+        m.envMapIntensity = scale * (m.metalness > 0.45 ? 1.62 : 0.76);
     },
   };
 }
@@ -72,8 +72,8 @@ export function occlusion(s: Studio, top: T.Group) {
     for (const [x, z, w, d, yaw] of [
       [-0.22, -0.414, 1.45, 0.89, 0.17],
       [1.943, -0.284, 1.13, 0.89, -0.125],
-      [-1.03, 0.476, 0.695, 0.85, -0.12],
-      [0.568, 0.587, 1.36, 0.796, 0.067],
+      [-1.03, 0.476, 0.695, 0.85, -0.147],
+      [0.568, 0.587, 1.36, 0.796, 0.082],
       [-2.03, 0.52, 0.62, 0.74, 0.27],
       [1.95, 0.635, 0.693, 0.39, 0.17],
       [-1.87, -0.43, 0.49, 0.36, 0.21],
@@ -81,8 +81,8 @@ export function occlusion(s: Studio, top: T.Group) {
       [-2.4, -0.18, 0.21, 0.21, 0],
       [1.51, 0.34, 0.27, 0.24, 0.16],
     ]) {
-      shade(x, z, w, d, yaw, 35, 0.52);
-      shade(x, z, w, d, yaw, 9, 0.78);
+      shade(x + 0.028, z + 0.018, w, d, yaw, 29, 0.54);
+      shade(x, z, w, d, yaw, 6, 0.86);
     }
   });
   const mat = new T.MeshBasicMaterial({

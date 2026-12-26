@@ -1,3 +1,4 @@
+import { recommendations } from "@/lib/search";
 import { jsonLd } from "@/lib/metadata";
 import { Stored } from "./Stored";
 import Link from "next/link";
@@ -12,10 +13,12 @@ import Controls from "@/components/content/Controls";
 export default async function Reader({
   e,
   list,
+  library,
   name,
 }: {
   e: Entry;
   list: Entry[];
+  library?: Entry[];
   name: string;
 }) {
   const { element, toc } = e.stored
@@ -27,13 +30,13 @@ export default async function Reader({
       (v.subject === e.subject && v.course === e.course && v.kind === e.kind),
   );
   const idx = siblings.indexOf(e);
-  const related = list.filter(
-    (v) =>
-      v !== e &&
-      (e.related.includes(v.slug) ||
-        v.tags.some((t) => e.tags.includes(t)) ||
-        (e.kind === "subject" && v.subject === e.title)),
-  );
+  const suggestions = recommendations(e, library || list);
+  const lessons =
+    e.kind === "subject"
+      ? list.filter((v) => v.kind === "lesson" && v.subject === e.title)
+      : [];
+  const related = suggestions.filter((v) => !lessons.includes(v)).slice(0, 4);
+  const chapter = e.section === "learn" && e.kind !== "subject";
   const meta = [
     e.fixture ? "Placeholder" : null,
     e.author,
@@ -93,9 +96,18 @@ export default async function Reader({
         <Link href={"/" + e.section} className="label">
           ← {e.section}
         </Link>
-        <h1>{e.title}</h1>
-        <div className="dek">{e.subtitle || e.description}</div>
-        <p className="byline">{meta.join("  ·  ")}</p>
+        <div className="opening">
+          {chapter && (
+            <p className="chapter-title">
+              {[e.course || e.subject, e.chapter || "Lesson " + (idx + 1)]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          )}
+          <h1>{e.title}</h1>
+          <div className="dek">{e.subtitle || e.description}</div>
+          <p className="byline">{meta.join("  ·  ")}</p>
+        </div>
         <Controls title={e.title} path={e.href} />
         {e.section === "learn" && (
           <div className="compact-chapters">{chapters(false)}</div>
@@ -113,7 +125,7 @@ export default async function Reader({
           />
         )}
         <div className="prose">
-          {e.subject && (
+          {e.subject && !chapter && (
             <p>
               {[e.subject, e.course, e.chapter].filter(Boolean).join(" / ")}
             </p>
@@ -169,19 +181,30 @@ export default async function Reader({
                 </p>
               ),
           )}
-          {!!related.length && (
+          {!!lessons.length && (
             <>
-              <h2>{e.kind === "subject" ? "Lessons" : "Related"}</h2>
-              {related.map((v) => (
-                <a className="block" key={v.href} href={v.href}>
+              <h2>Lessons</h2>
+              {lessons.map((v) => (
+                <Link key={v.href} className="block" href={v.href}>
                   {v.title}
-                </a>
+                </Link>
               ))}
             </>
           )}
         </div>
         {e.section === "learn" && e.kind !== "subject" && (
           <Progress path={e.href} />
+        )}
+        {!!related.length && (
+          <aside className="related" aria-label="Related reading">
+            <h2>Related reading</h2>
+            {related.map((v) => (
+              <Link key={v.href} href={v.href}>
+                <small>{v.section}</small>
+                {v.title}
+              </Link>
+            ))}
+          </aside>
         )}
         <div className="neighbors flex justify-between gap-6">
           {siblings[idx - 1] && (

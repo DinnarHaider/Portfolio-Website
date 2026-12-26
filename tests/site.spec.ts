@@ -324,7 +324,7 @@ test("phone compass reaches details beyond the portrait crop", async ({
   await page.setViewportSize({ width: 320, height: 710 });
   await page.goto("/");
   await page.locator(".discover > summary").click();
-  await expect(page.locator(".discover button")).toHaveCount(2);
+  await expect(page.locator(".discover button")).toHaveCount(3);
   await page.getByRole("button", { name: "Bookshelves" }).click();
   await expect(page.locator(".stage img")).toHaveJSProperty(
     "currentSrc",
@@ -378,4 +378,63 @@ test("search can retry after an unavailable index without losing the query", asy
   await expect(search).toBeFocused();
   await expect(search).toHaveValue("grid");
   await expect(page.locator(".lookup .row").first()).toBeVisible();
+});
+
+test("study sound is opt-in and keyboard return restores the object", async ({
+  page,
+}) => {
+  const audio: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().includes("/sounds/")) audio.push(r.url());
+  });
+  await page.goto("/");
+  const menu = page.getByLabel("Explore details");
+  await menu.click();
+  const sound = page.getByRole("button", { name: "Study sounds" });
+  await expect(sound).toHaveAttribute("aria-pressed", "false");
+  expect(audio).toEqual([]);
+  await sound.click();
+  await expect
+    .poll(() => audio.some((a) => a.endsWith("study.mp3")))
+    .toBe(true);
+  await page.keyboard.press("Escape");
+  await page.locator(".pin0").press("Enter");
+  await expect(page).toHaveURL("/about");
+  await expect.poll(() => audio.some((a) => a.endsWith("page.mp3"))).toBe(true);
+  await page.getByLabel("Return to room").click();
+  await expect(page.locator(".pin0")).toBeFocused();
+  await page.reload();
+  await menu.click();
+  await expect(sound).toHaveAttribute("aria-pressed", "true");
+  await sound.click();
+  await expect(sound).toHaveAttribute("aria-pressed", "false");
+});
+test("touch targets and compass fit in a short landscape viewport", async ({
+  browser,
+  baseURL,
+}) => {
+  const p = await browser.newPage({
+    baseURL,
+    viewport: { width: 667, height: 320 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: "reduce",
+  });
+  try {
+    await p.goto("/");
+    for (const i of [0, 1, 2, 3, 6])
+      await p.locator(".pin" + i).tap({ trial: true });
+    await p.getByLabel("Explore details").tap();
+    await p.locator(".advanced summary").tap();
+    await expect(p.getByLabel("Graphics")).toBeInViewport();
+    await p.getByRole("button", { name: "Bookshelves" }).tap();
+    await p.getByRole("button", { name: "Next book" }).tap();
+    const title = await p.locator(".catalog strong").innerText();
+    await p.getByLabel("Menu", { exact: true }).tap();
+    await p.getByRole("navigation").getByText("learn").tap();
+    await p.getByLabel("Return to room").tap();
+    await expect(p.locator(".catalog strong")).toHaveText(title);
+  } finally {
+    await p.close();
+  }
 });

@@ -35,6 +35,7 @@ export async function publicIndex() {
 async function loadEntries(
   section: Collection,
   library: ReturnType<typeof projectEntries>,
+  includeFeed = true,
 ) {
   const dbOnly = enabled && process.env.CMS_LIBRARY === "database";
   const all = (
@@ -58,7 +59,7 @@ async function loadEntries(
   if (new Set(all.map((e) => e.slug)).size !== all.length)
     throw Error("Duplicate slug in " + section);
   let merged = all;
-  if (section === "writing" && site.feed && !enabled) {
+  if (includeFeed && section === "writing" && site.feed && !enabled) {
     const res = await fetch(site.feed, {
       cache: "force-cache",
       signal: AbortSignal.timeout(10000),
@@ -79,8 +80,8 @@ async function loadEntries(
   );
 }
 
-export const entries = cache(async (section: Collection) =>
-  loadEntries(section, await publishedLibrary()),
+export const entries = cache(async (section: Collection, includeFeed = true) =>
+  loadEntries(section, await publishedLibrary(), includeFeed),
 );
 
 function compareOrder(a: number[], b: number[]) {

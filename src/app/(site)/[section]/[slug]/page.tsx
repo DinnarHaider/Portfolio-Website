@@ -37,5 +37,25 @@ export async function generateMetadata(props: Props) {
 }
 export default async function Detail(props: Props) {
   const { list, e } = await resolveEntry(props);
-  return <Reader e={e} list={list} name={(await publicSite()).name} />;
+  const library = (
+    await Promise.all(
+      collections.map(async (section) => {
+        if (section === e.section) return list;
+        try {
+          // Related reading should never wait for an external feed.
+          return await entries(section, false);
+        } catch {
+          return [];
+        }
+      }),
+    )
+  ).flat();
+  return (
+    <Reader
+      library={library}
+      e={e}
+      list={list}
+      name={(await publicSite()).name}
+    />
+  );
 }

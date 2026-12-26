@@ -49,3 +49,9 @@ Auto begins with the Balanced mesh and texture budget, or Low on devices with fo
 A single worker scheduler handles interactions and camera moves. Sun and desk shadows have separate dirty flags. The curtains, dust and clock run more slowly at rest. After nine quiet seconds on the home view, only the minute refresh remains unless High was selected. The section camera move lasts 520 ms and the room finishes fading after 720 ms. Close-ups take 1.13 seconds. A settled section, a hidden document, an open reader or a search overlay stops the loop. Context loss offers retry. Pause terminates the worker. Reduced motion, data saver and slow connections select the static path by default. The stored keys `study-time`, `effects` and `theme` retain the existing time, motion and reader preferences.
 
 See [PERFORMANCE.md](PERFORMANCE.md) for the benchmark procedure, results and limitations.
+
+## Room interactions and sound
+
+The four lights label destinations on the first touch visit. The compass opens object controls and the Study sounds switch. Audio starts off and loads on demand. The preference uses the local storage key `study-sound`. Room ambience pauses while the page is hidden, when reading the poem, in dialogs and away from the room. A browser may require another gesture on a return visit.
+
+The original recordings in `public/sounds` cover room tone with ticking, paper, keys and a switch. Preserve the silent first visit. In automatic mode, compact screens enter the idle schedule after 5.5 seconds of inactivity, with an upper limit of six frames per second while idling. Check both the still and live scenes after changing framing.

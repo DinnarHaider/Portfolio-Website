@@ -33,3 +33,11 @@ Run `node scripts/preflight.mjs` in the build environment after injecting the de
 For local verification, start a production server on loopback and run `node scripts/check-launch.mjs http://127.0.0.1:3131` with the same SITE_URL as the build. Install Chrome and Playwright Firefox and WebKit first. Set EMPTY_LIBRARY=true only for a disposable build with no publications. CAPTURE=1 saves screenshots under reviews/launch. The script checks public metadata, the private login response, health, navigation, search and history. It never signs in or modifies content. Run it against the approved preview and the final origin, then check the authenticated workflows in SUPABASE_SETUP.md on disposable data.
 
 After deployment, configure an HTTPS uptime check on /api/health every minute. Expect HTTP 200 and a JSON status of ok. This checks the Next process only. Monitor /search.json separately for HTTP 200 and valid JSON to cover published data. Route repeated failures to the owner. Inspect hosting logs for request_error events by route template, method and error digest. The instrumentation excludes request bodies, headers, paths and query strings. Review provider log retention separately. If checks fail following a release, restore the last healthy deployment and repeat both probes. Never restore production data automatically during rollback.
+
+## Study checks
+
+Run `node scripts/visual-check.mjs` against a local production build on port 3131 with an empty library and preview disabled. Inspect the full captures in `reviews/visual`. After an intentional design change, run the same command with `--update` and review the thumbnails in `tests/visual` before committing.
+
+Visiting the production homepage registers a network-first worker for public document requests. It returns a retry page when the network is unavailable. It stores no documents. Keep private routes outside the worker's request handler.
+
+Look for `study.client.failed` in hosting logs. Browser reports carry only a fixed error category and omit cookies and referrers. The server records at most one per category per minute per process. These logs indicate problems without measuring exact counts. External alerts require separate hosting configuration.

@@ -3,6 +3,7 @@ import { SearchDialog } from "@/components/Search";
 import "./globals.css";
 import { publicSite } from "@/lib/cms/public";
 import CallingCard from "@/components/CallingCard";
+import Connection from "@/components/Connection";
 import Header from "@/components/Header";
 import Stage from "@/components/study/Stage";
 export async function generateMetadata() {
@@ -54,6 +55,7 @@ export default async function Layout({
         data={{ name, links, email, contact: site.about?.fields.contact }}
       />
       <SearchDialog />
+      <Connection />
       <main id="main">{children}</main>
       <Stage
         photo={photo}

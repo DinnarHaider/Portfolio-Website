@@ -5,6 +5,8 @@ import {
   Compass,
   Globe2,
   BookOpen,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { useRef, useEffect } from "react";
 import { qualities, type Quality } from "./protocol";
@@ -18,10 +20,12 @@ export function Discover({
   open,
   quality,
   change,
+  sound,
 }: {
   open: (index: number) => void;
   quality: Quality;
   change: (q: Quality) => void;
+  sound: { enabled: boolean; toggle: () => void };
 }) {
   const menu = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
@@ -69,6 +73,14 @@ export function Discover({
             {label}
           </button>
         ))}
+        <button
+          aria-label="Study sounds"
+          aria-pressed={sound.enabled}
+          onClick={sound.toggle}
+        >
+          {sound.enabled ? <Volume2 /> : <VolumeX />} Sound{" "}
+          {sound.enabled ? "on" : "off"}
+        </button>
         <details className="advanced">
           <summary>Advanced settings</summary>
           <label className="graphics">

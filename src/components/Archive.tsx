@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Search } from "lucide-react";
 import { useState } from "react";
-import { matches, type Result } from "@/lib/search";
+import { rank, type Result } from "@/lib/search";
 import type { Collection } from "@/lib/schema";
 
 function date(e: Result) {
@@ -210,12 +210,14 @@ export default function Archive({
             Selection: (e) =>
               e.selected ? ["Selected essays"] : ["Other writing"],
           };
-  const items = rows.filter(
-    (e) =>
-      matches(index?.get(e.href) || e, q) &&
+  const items = rank(
+    rows.filter((e) =>
       Object.entries(filters).every(
         ([k, v]) => !v || facets[k]?.(e).includes(v),
       ),
+    ),
+    q,
+    index,
   );
   const lead =
     section !== "learn" && !q && !Object.values(filters).some(Boolean)

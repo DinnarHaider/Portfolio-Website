@@ -64,7 +64,7 @@ export default function Controls({
           Sepia
         </button>
       )}
-      <Reading path={path} key={path} />
+      <Reading title={title} path={path} key={path} />
       <button onClick={() => change(-2)} aria-label="A− Smaller text">
         A−
       </button>

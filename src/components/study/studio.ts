@@ -55,12 +55,21 @@ function grain(wood: boolean) {
     n = 512;
   const map = texture(n, n, (c) => {
     const data = c.createImageData(n, n);
+    const warp = Float32Array.from(
+      { length: n },
+      (_, x) => 8 * Math.sin(x * 3),
+    );
+    const weft = Float32Array.from(
+      { length: n },
+      (_, y) => 8 * Math.cos(y * 3),
+    );
     for (let y = 0; y < n; y++)
       for (let x = 0; x < n; x++) {
-        const a =
-          y +
-          4 * Math.sin(x * 0.024 + y * 0.013) +
-          2 * Math.sin(x * 0.012 + y * 0.043);
+        const a = !wood
+          ? 0
+          : y +
+            4 * Math.sin(x * 0.024 + y * 0.013) +
+            2 * Math.sin(x * 0.012 + y * 0.043);
         const noise = wood
           ? 183 +
             20 * Math.sin(a * 0.45 + 2 * Math.sin(a * 0.075)) +
@@ -68,7 +77,7 @@ function grain(wood: boolean) {
             8 * Math.sin(a * 0.096) +
             29 * rand() +
             6 * Math.sin(0.044 * x + 0.8 * y)
-          : 196 + 50 * rand() + 8 * Math.sin(x * 3) + 8 * Math.cos(y * 3);
+          : 196 + 50 * rand() + warp[x] + weft[y];
         const i = (y * n + x) * 4;
         data.data[i] = data.data[i + 1] = data.data[i + 2] = noise;
         data.data[i + 3] = 255;

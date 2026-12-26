@@ -480,6 +480,7 @@ body:has(.stage[data-home="true"]:not([hidden])) {
   }
 }
 .room-tools {
+  z-index: 4;
   position: absolute;
   bottom: max(env(safe-area-inset-bottom), 4vh);
   left: var(--gutter);
@@ -1466,4 +1467,102 @@ body:has(header[data-home="true"]) .site-credit {
     linear-gradient(var(--accent), var(--accent)) left center/39% 1px no-repeat,
     linear-gradient(var(--accent), var(--accent)) right center/39% 1px no-repeat,
     radial-gradient(ellipse 4px 5px, var(--accent) 75%, transparent 90%);
+}
+
+.offline-notice {
+  position: fixed;
+  top: var(--header);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 13;
+  background: #17342d;
+  color: #fff1d4;
+  border: 1px solid #b08b55;
+  font: 16px/1.35 var(--serif);
+  padding: 0.6em 1em;
+  width: max-content;
+  max-width: 92%;
+  text-align: center;
+}
+.guide-detail {
+  color: #ffe0a6;
+}
+@media (max-width: 960px) {
+  .guide-detail {
+    display: none;
+  }
+}
+@media (pointer: coarse), (max-width: 600px) {
+  .stage[data-hint="true"] .pins:not(.shelf-pins) .pin:nth-child(-n + 4) span {
+    opacity: 1;
+    font: 500 14px/1 var(--serif);
+    padding: 0.35em 0.45em 0.26em;
+    bottom: auto;
+    top: calc(50% + 14px);
+    transform: translateX(-50%);
+    background: #201a14e8;
+    border-radius: 2px;
+  }
+  .stage[data-hint="true"] .pin1 span {
+    top: auto !important;
+    bottom: calc(50% + 15px) !important;
+  }
+  .stage[data-hint="true"] .pin3 span {
+    left: 40%;
+  }
+  .stage .pin:nth-child(-n + 4) {
+    min-height: 48px;
+    touch-action: manipulation;
+  }
+  .pin:is(:active, :focus-visible) i {
+    transform: scale(1.4);
+  }
+  .room-tools {
+    bottom: max(18px, env(safe-area-inset-bottom));
+  }
+  .room-tools :is(button, summary),
+  .catalog button {
+    min-height: 44px;
+  }
+  .room-tools .catalog button {
+    min-width: 44px;
+  }
+  .discover > div {
+    max-width: 88vw;
+    overscroll-behavior: contain;
+  }
+  .pin10 span {
+    left: 110%;
+  }
+  .pin7 span {
+    left: 15%;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  header[data-home="true"] {
+    --header: 48px;
+  }
+  .room-tools {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+  }
+  .room-tools details > div {
+    max-height: calc(100svh - 114px);
+    overflow: auto;
+  }
+  .stage .pins .pin:nth-child(-n + 4) {
+    min-width: 46px;
+    min-height: 44px;
+    width: 8vw;
+  }
+  .stage[data-hint="true"] .pins .pin:nth-child(-n + 4) span {
+    font-size: 13px;
+  }
+  .stage .pin3 span {
+    left: 60%;
+  }
+  .stage .pin6 {
+    height: 16vh;
+  }
 }

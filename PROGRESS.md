@@ -176,3 +176,20 @@ The worker now loads prefiltered reflections alongside the engine. The 720 ms se
 Local production checks used disposable settings and no live credentials. Chrome, Firefox and WebKit passed the launch checks. Checked the interior layouts at 320, 390, 768, 1440 and 1920 CSS pixels, plus the room at 2520. Verified focus mode and 200% page zoom, including Search and the essay reader. The first instrumented Auto run in Chrome on Intel ADL GT2 reached the live desktop at 3.77 s and the 390 × 844 viewport at 2.95 s. These were local tests with a laptop GPU. They do not establish real handset or network performance.
 
 Two additional visits per version and size in alternating order measured desktop live readiness at 6.08 and 4.65 s before, 4.40 and 4.09 s after. At phone size the timings overlapped, with 2.64 and 2.27 s before, 2.57 and 2.69 s after. The smaller phone image and shorter handoff are verifiable savings, while a consistent mobile GPU startup improvement remains unproven. Lint, TypeScript, the production build, 40 unit tests and 17 Playwright tests passed locally.
+
+## Phases 7–12 on feature/study-finishing
+
+Started at 49d9de0. Kept all room objects, four destinations, public content and profile settings intact. No publishing or deployment.
+
+- 7. Added first-visit labels for touch, object-specific feedback, larger targets, keyboard return focus and shelf selection restoration.
+- 8. Refined chapter openings, running titles, page counts, paper code samples, equations and expandable notes. Kept endnotes, print and reader preferences.
+- 9. Refined page edges, worn corners, desk contact shadows, framing, glass and metal reflections. Regenerated all 58 room stills and updated projected targets.
+- 10. Adjusted mobile idle scheduling and landscape controls, asset caching, offline messages, production error logging and screenshot comparisons.
+- 11. Added optional original room tone, ticking, page, typewriter and switch effects through the compass. Sound is off by default.
+- 12. Added ranked search with typo tolerance, related reading across collections and paper sharing cards. Secondary collections skip the remote feed during recommendations.
+
+Verified with the local preview fixtures and a separate production build with the database, feed and preview disabled. Lint, TypeScript, 42 unit tests, 20 browser tests and the production build passed. Production checks passed in Chromium, Firefox and WebKit. The 26 image comparisons passed. Reviewed portrait, short landscape, tablet and wide views in both themes. The interior review covered eight routes at five widths in two themes. Checked 200% zoom, focus, print, preference storage, history, disabled WebGL and context loss. The production navigation probe recorded zero study assets on direct Projects entry. Tested a failed document request, recovery on reconnect and a synthetic script error in local production logs.
+
+Mobile checks used desktop browser emulation. Physical Android performance and battery use remain unverified. Reporting uses host logs only. No external monitoring service, real account data or deployed environment was used.
+
+A 320px review exposed a hotspot drawing over the expanded compass. Raised the controls above the pins and verified the framed poem opens from the expanded menu in the production screenshot check. The live desktop GPU run completed without browser errors. In a 390 × 844 touch simulation with a desktop Intel GPU, the still appeared at about 1.1 seconds and the live room became ready at 7.9 seconds. The eight-second interaction sample averaged 46 fps. These timings describe a single local run.

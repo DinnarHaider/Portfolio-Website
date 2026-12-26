@@ -193,7 +193,7 @@ export function pen(
   s.rod(p, s.brass, [0, 0.021, -0.228], [0, 0.023, -0.069], 0.004);
 }
 export function papers(s: Studio, top: T.Group) {
-  const journal = group(top, -1.03, 0.032, 0.476, -0.12);
+  const journal = group(top, -1.03, 0.032, 0.476, -0.147);
   s.shade(journal, 0, 0, 0, 1.32, 1.28);
   s.box(journal, "#57251b", 0, 0.014, 0, 0.699, 0.035, 0.865, 0.012);
   s.box(journal, "#e3c591", 0, 0.069, 0, 0.665, 0.083, 0.846, 0.01);
@@ -217,6 +217,16 @@ export function papers(s: Studio, top: T.Group) {
     c.strokeStyle = "#ddb570";
     c.strokeRect(11, 12, 490, 616);
     c.setLineDash([]);
+    // Rub-through is concentrated at the corners and the open edge.
+    for (const x of [0, 512])
+      for (const y of [0, 640]) {
+        const wear = c.createRadialGradient(x, y, 0, x, y, 48 + rand() * 28);
+        wear.addColorStop(0, "#f6d383c7");
+        wear.addColorStop(1, "#d0945000");
+        c.fillStyle = wear;
+        c.fillRect(x - 80, y - 80, 160, 160);
+      }
+    c.fillStyle = "#ffd48a";
     c.translate(256, 320);
     for (let i = 0; i < 4; i++) {
       c.strokeRect(175, 240, 42, 42);
@@ -252,7 +262,7 @@ export function papers(s: Studio, top: T.Group) {
     s.cyl(journal, s.brass, -0.34, 0.079, i * 0.149, 0.058, 0.014).rotation.x =
       pi / 2;
   const leaf = group(journal, -0.327, 0.115, 0);
-  const turning = new T.PlaneGeometry(0.66, 0.84, 24, 1);
+  const turning = new T.PlaneGeometry(0.66, 0.84, 24, 8);
   const back = surface(texture(512, 640, (c) => ink(c, "mountains")));
   back.side = T.BackSide;
   const front = notes.clone();
@@ -273,17 +283,22 @@ export function papers(s: Studio, top: T.Group) {
     previous = open;
     spine.rotation.z = open * 3.122;
     leaf.position.y = 0.115 + 0.051 * open ** 4;
-    leaf.rotation.z = open ** 2 * 3.102;
+    const phase = T.MathUtils.smoothstep(open, 0.16, 1);
+    leaf.rotation.z = phase * 3.102;
+    const bend = Math.sin(phase * pi);
     const pos = turning.attributes.position;
     for (let i = 0; i < pos.count; i++) {
-      const u = pos.getX(i) / 0.66 + 0.5;
-      pos.setZ(i, 0.088 * Math.sin(u * pi) * Math.sin(open * open * pi));
+      const u = turning.attributes.uv.getX(i),
+        v = turning.attributes.uv.getY(i);
+      // Shorten the projected sheet as it bows, with the free corner trailing.
+      pos.setX(i, 0.66 * u * (1 - 0.055 * bend * bend) - 0.33);
+      pos.setZ(i, bend * (0.095 * Math.sin(u * pi) - 0.06 * u * u * (1 - v)));
     }
     pos.needsUpdate = true;
     turning.computeVertexNormals();
   }
   pen(s, journal, 0.47, 0.024, 0, 0.29);
-  const book = group(top, 0.568, 0.033, 0.587, 0.067);
+  const book = group(top, 0.568, 0.033, 0.587, 0.082);
   s.shade(book, 0, 0, 0, 1.96, 1.12);
   s.box(book, "f#273f50", 0, 0.018, 0, 1.373, 0.036, 0.844, 0.017);
   for (const side of [-1, 1]) {
@@ -299,7 +314,7 @@ export function papers(s: Studio, top: T.Group) {
         0,
         0.666 - j * 0.001,
         0.004,
-        0.816 + Math.sin(j) * 0.004,
+        0.816 + Math.sin(j * 2.3 + side) * 0.006,
       );
     const geo = new T.PlaneGeometry(0.66, 0.81, 32, 26);
     const pos = geo.attributes.position;
@@ -307,6 +322,9 @@ export function papers(s: Studio, top: T.Group) {
       pos.setZ(
         i,
         0.039 * Math.cos((pos.getX(i) * pi) / 0.66) +
+          0.003 *
+            Math.sin(pos.getY(i) * 24 + side) *
+            Math.pow(pos.getX(i) / 0.33, 4) +
           Math.max(0, side * pos.getX(i) - pos.getY(i) - 0.579) ** 2 *
             (side === 1 ? 2.9 : 0.21),
       );

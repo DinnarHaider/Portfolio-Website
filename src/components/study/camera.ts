@@ -26,8 +26,8 @@ export function shot(view: number, aspect: number, full = false): Shot {
       // A higher sightline separates the two rows of objects in portrait.
       const phone = T.MathUtils.smoothstep(0.8 - aspect, 0, 0.22);
       return {
-        eye: [0.63, 4.69 + phone * 0.14, 7.15 - phone * 0.3],
-        look: [phone * 0.15, 1.92 + phone * 0.05, 0.58],
+        eye: [0.63 - phone * 0.24, 4.69 + phone * 0.19, 7.15 - phone * 0.35],
+        look: [phone * 0.17, 1.92 + phone * 0.02, 0.58],
         fov: Math.max(
           49,
           (2 * Math.atan((0.386 - phone * 0.036) / aspect) * 180) / Math.PI,
@@ -104,7 +104,7 @@ const local: Point[] = [
   [0, 0.038, 0.036],
   [0, 0.25, 0],
   [0, 0.28, 0],
-  [0.51, 3.06, 0.33],
+  [0.83, 3.06, 0.33],
   ...Array.from({ length: 16 }, (): Point => [0, 0, 0.213]),
 ];
 // Keep a reusable set of projections for each camera. Only the visible

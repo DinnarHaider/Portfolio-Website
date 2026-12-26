@@ -28,6 +28,16 @@ const config: NextConfig = {
           },
         ],
       },
+      ...["/study/:file*", "/sounds/:file*", "/paper.webp"].map((source) => ({
+        source,
+        headers: [
+          {
+            key: "Cache-Control",
+            value:
+              "public, max-age=3600, stale-while-revalidate=86400, stale-if-error=604800",
+          },
+        ],
+      })),
       ...["/admin/:path*", "/api/admin/:path*", "/preview/:path*"].map(
         (source) => ({
           source,

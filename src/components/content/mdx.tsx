@@ -45,6 +45,12 @@ export const components: MDXComponents = {
       )}
     </h2>
   ),
+  Footnote: ({ children, title }: Block) => (
+    <details className="margin-note">
+      <summary>{title || "Footnote"}</summary>
+      {children}
+    </details>
+  ),
   Hint: ({ children }: Block) => (
     <details className="note">
       <summary>Hint</summary>
@@ -125,7 +131,7 @@ export async function render(body: string) {
             [
               shiki,
               {
-                theme: "github-dark",
+                theme: "github-light",
                 langs: ["js", "ts", "python", "html", "css", "bash", "json"],
               },
             ] as [typeof shiki, Parameters<typeof shiki>[0]],

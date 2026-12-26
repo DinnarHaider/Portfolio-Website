@@ -14,7 +14,9 @@ import {
   type CSSProperties,
 } from "react";
 import Link from "next/link";
+import { report } from "@/lib/report";
 import Scene from "./Scene";
+import { useStudySound } from "./sound";
 import { usePathname } from "next/navigation";
 import {
   CloudMoon,
@@ -228,12 +230,26 @@ export default function Stage({
   );
   const [detail, inspect] = useState(0);
   const [selected, select] = useState(0);
-  if (path !== "/" && detail) inspect(0);
+
   if (path !== "/" && approach) focusLetter(false);
   const view =
       path === "/" ? detail : sections.findIndex((s) => path === "/" + s) + 1,
     home = path === "/",
     destination = !home && view > 0;
+  const [reading, read] = useState(false);
+  const sound = useStudySound(home && !reading);
+  const returnPin = useRef<number | null>(null);
+  useEffect(() => {
+    if (!home || detail || returnPin.current === null) return;
+    const id = returnPin.current;
+    returnPin.current = null;
+    const frame = requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLElement>(".pin" + id)
+        ?.focus({ preventScroll: true }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [home, detail]);
   const [previous, remember] = useState(path);
   const [entering, transition] = useState(false);
   if (previous !== path) {
@@ -250,7 +266,6 @@ export default function Stage({
     return () => clearTimeout(id);
   }, [entering]);
   const shown = home || entering;
-  const [reading, read] = useState(false);
   const [visited, visit] = useState(false);
   const [ready, markReady] = useState(false),
     [failed, setFailed] = useState(false);
@@ -304,7 +319,10 @@ export default function Stage({
       if (el.style.top !== top) el.style.top = top;
     });
   }, []);
-  const fail = useCallback(() => setFailed(true), []);
+  const fail = useCallback(() => {
+    report("graphics");
+    setFailed(true);
+  }, []);
   useEffect(() => {
     // The stage is fixed to the viewport and only shown on the home route.
     if (home) queueMicrotask(() => visit(true));
@@ -357,7 +375,7 @@ export default function Stage({
     );
   }
   useEffect(() => {
-    if (!detail) return;
+    if (!detail || !home) return;
     const key = (e: KeyboardEvent) => {
       if (document.querySelector("dialog[open],nav.open")) return;
       if (e.key === "Escape" && !document.fullscreenElement) back();
@@ -370,12 +388,14 @@ export default function Stage({
     };
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
-  }, [detail]);
+  }, [detail, home]);
   function highlight(i: number) {
     input.current.hover = i;
     window.dispatchEvent(new Event("study-input"));
   }
   function interact(i: number) {
+    sound.cue(i);
+    if (i < 4 || i === 8 || i === 9) returnPin.current = i;
     highlight(-1);
     dismiss(false);
     if (i === 7) {
@@ -390,7 +410,6 @@ export default function Stage({
     }
     if (i === 10) {
       inspect(6);
-      select(0);
       return;
     }
     if (i === 4) toggle(!lamp);
@@ -406,6 +425,7 @@ export default function Stage({
       className="stage"
       ref={stage}
       hidden={!shown}
+      data-hint={hint}
       data-enter={entering ? view : undefined}
       inert={entering}
       data-ready={live && ready}
@@ -414,6 +434,7 @@ export default function Stage({
       data-quality={quality}
       data-home={home}
       onPointerMove={(e) => {
+        if (e.pointerType === "touch") return;
         input.current.x = e.clientX / innerWidth - 0.5;
         input.current.y = 0.5 - e.clientY / innerHeight;
         if (ready && !detail) window.dispatchEvent(new Event("study-input"));
@@ -487,8 +508,8 @@ export default function Stage({
                 className: "pin pin" + i,
                 style: fallbackPositions[i],
                 "aria-label": label,
-                onPointerEnter: () => {
-                  highlight(i);
+                onPointerEnter: (event: React.PointerEvent) => {
+                  if (event.pointerType !== "touch") highlight(i);
                   if (i < 4) dismiss(false);
                 },
                 onPointerLeave: () => {
@@ -547,7 +568,12 @@ export default function Stage({
               {hint && (
                 <>
                   <Mouse />
-                  Explore the room.
+                  <span>
+                    Explore the room.{" "}
+                    <span className="guide-detail">
+                      Follow the four lights.
+                    </span>
+                  </span>
                 </>
               )}
             </div>
@@ -555,6 +581,7 @@ export default function Stage({
               <Discover
                 open={interact}
                 quality={quality}
+                sound={sound}
                 change={(value) => {
                   setQuality(value);
                   try {

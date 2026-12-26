@@ -37,6 +37,7 @@ export function room(
     laptop,
     writer,
     cursor,
+    display,
     carriage,
     paper,
     letters,
@@ -82,6 +83,7 @@ export function room(
     lamp.lamp,
   ]);
   const probe = reflections(s, radiance);
+  let modelOffset = 0;
   let previous = -1,
     previousOn = false,
     settled = false;
@@ -101,6 +103,7 @@ export function room(
       raised = 0,
       selected = -1,
       letter = 0,
+      hover = -1,
     ) {
       if (!settled || previous !== mode || previousOn !== on || mix < 1) {
         light.update(mode, on, mix);
@@ -124,8 +127,17 @@ export function room(
       hands[2].rotation.z = (-sec * pi) / 30;
       billow(t);
       plantPot.rotation.z = 0.017 * Math.sin(t * 0.52);
-      cursor.visible = t % 1.34 < 0.85;
-      model.rotation.y = t * 0.11;
+      display.color.setScalar(
+        T.MathUtils.damp(display.color.r, hover === 1 ? 1.26 : 1, 10, dt),
+      );
+      cursor.visible = hover === 1 || t % 1.34 < 0.85;
+      modelOffset = T.MathUtils.damp(
+        modelOffset,
+        hover === 2 || hover === 9 ? 0.32 : 0,
+        8,
+        dt,
+      );
+      model.rotation.y = t * 0.11 + modelOffset;
       turn(open);
       reveal(letter);
       browse(selected, t, dt);
