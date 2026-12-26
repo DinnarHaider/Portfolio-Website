@@ -208,3 +208,15 @@ Local checks used an isolated preview and a production build with the database, 
 All 26 production comparisons passed with unchanged Phase 12 baselines. Of 80 preview captures, 78 matched byte for byte. The remaining two had minor glyph rasterization differences in the Learn lesson counts at 1440px in both themes. Dimensions, wording and composition matched. Production route checks passed in Chromium, Firefox and WebKit. Verified 200% zoom, offline retry and local reporting. Physical phones, assistive hardware, live data and hosted environments were outside this local check.
 
 Final checks passed lint, type generation and TypeScript, 42 unit tests, 25 Playwright tests and a production build. Browser coverage included nine automated accessibility scans, keyboard navigation, nested Escape handling, history, print, malformed search data, full-text retry, a stalled worker and context loss. A separate browser check denied storage, clipboard and sharing access and verified that reading and navigation remained usable.
+
+## Production handover · study-phase12-rc1
+
+Prepared locally on release/production-handover from 1eb2980. The owner requested Vercel preparation only. No push, hosting project, public release, DNS change or live database operation. Phase 12 visuals, content, profile and application behavior remain intact.
+
+Added the Vercel build configuration and upload exclusions, a guarded release command, origin and preview checks, deployment probes and [owner handover](HANDOVER.md). The local release used an isolated source copy with an example origin, no local environment file, no production credentials and no public entries. A clean npm ci installed the locked dependencies under Node 24.24.0 and npm 11.21.3. Production dependency audit reported zero vulnerabilities. The installer reported a development-only ESLint 9 deprecation warning.
+
+Lint, type checking, 49 unit tests, 25 Playwright tests and the release build passed. Verified public routes, private redirect, locked administration in file mode, social image, RSS, sitemap, robots, search and health. The three fixture detail URLs returned 404. The 22 production application traces contained zero fixture or environment-file references. Chromium, Firefox, WebKit and all 26 unchanged visual baselines passed.
+
+Separately rehearsed managed publishing with generated local credentials, in-memory PostgreSQL via PGlite, all four migrations and disposable Auth, storage and REST substitutes. Covered owner login, another user rejected, logout, autosave retry, private preview, publication, stale saves, scheduled release, private draft isolation, unpublishing, search and feeds, media visibility and originals, revision recovery, JSON restore and mobile editor layouts. One older About test timed out on its exact label selector. The role-based check then confirmed the same edits and publication. Only disposable records were used.
+
+Outstanding after approval for hosting are the actual domain and redirects, hosted Auth and recovery email, MFA, live storage and backup policies, monitoring and physical-device checks. Source checkpoints contain no database or media backup.

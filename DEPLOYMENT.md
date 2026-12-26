@@ -10,13 +10,13 @@ The repository is ready for a Next.js server. It has no public deployment config
 
 ## Preflight
 
-1. Run the commands in README.md. Check npm run build with PREVIEW_CONTENT unset or false. Inspect /search.json and confirm that sample URLs return 404 on the production server.
+1. Run the commands in README.md. Run `npm run build:release` with the environment already supplied and PREVIEW_CONTENT=false. Inspect /search.json and confirm that sample URLs return 404 on the production server.
 2. Confirm biography, image rights, links and publication flags. Keep secrets, private documents and unpublished media out of public/. Do not put secrets in the client-readable site configuration.
 3. Set SITE_URL to the full HTTPS origin without a path. This enables canonical links, absolute social image URLs and the robots sitemap reference. Without it, sitemap and RSS use the incoming origin. Set SUBSTACK_FEED only for a verified public RSS feed. The site needs no analytics, database or account credentials.
 
 ## Vercel
 
-After approval, use the [Next.js integration](https://vercel.com/docs/frameworks/full-stack/nextjs). Import the authorized repository and choose the folder containing package.json as root. Keep the Next.js framework preset and default output. Use a compatible Node.js 24 runtime, npm ci and npm run build. Server routes require the standard Next.js runtime.
+After approval, use the [Next.js integration](https://vercel.com/docs/frameworks/full-stack/nextjs). Import the authorized repository and choose the folder containing package.json as root. Keep the Next.js framework preset and default output. Use a compatible Node.js 24 runtime, `npm ci` and `npm run build:release` as specified in vercel.json. Server routes require the standard Next.js runtime.
 
 Set [environment variables](https://vercel.com/docs/environment-variables) for the intended environment before building. Keep PREVIEW_CONTENT false for public previews and production. Check a private preview with direct page loads, RSS, search and a WebGL-disabled browser. Review which Git branches trigger automatic deployments before connecting Git.
 
@@ -28,7 +28,7 @@ Repository content and legacy feed changes require a build. Review the new outpu
 
 ## Release checks and monitoring
 
-Run `node scripts/preflight.mjs` in the build environment after injecting the deployment variables. It checks HTTPS origins, preview flags and the presence of a consistent set of managed credentials without printing values. It does not verify that credentials work. Set SITE_URL and ADMIN_ORIGIN to the public origin for this single-host setup. Build with `npm run build`. The workflow in .github/workflows/checks.yml runs checks on pull requests or manual dispatch and has no deployment step.
+Run `node scripts/preflight.mjs` in the build environment after injecting the deployment variables. It checks HTTPS origins, preview flags and the presence of a consistent set of managed credentials without printing values. It does not verify that credentials work. Set SITE_URL and ADMIN_ORIGIN to the public origin for this single-host setup. Build with `npm run build:release`. Run `npm run check:release -- "$SITE_URL"` for the approved public origin from a shell with SITE_URL exported. The workflow in .github/workflows/checks.yml runs checks on pull requests or manual dispatch and has no deployment step.
 
 For local verification, start a production server on loopback and run `node scripts/check-launch.mjs http://127.0.0.1:3131` with the same SITE_URL as the build. Install Chrome and Playwright Firefox and WebKit first. Set EMPTY_LIBRARY=true only for a disposable build with no publications. CAPTURE=1 saves screenshots under reviews/launch. The script checks public metadata, the private login response, health, navigation, search and history. It never signs in or modifies content. Run it against the approved preview and the final origin, then check the authenticated workflows in SUPABASE_SETUP.md on disposable data.
 

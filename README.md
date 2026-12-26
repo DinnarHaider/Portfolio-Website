@@ -1,5 +1,7 @@
 # Portfolio-Website
 
+Start with the [owner handover](HANDOVER.md) for release settings, publishing, backup and recovery.
+
 ## Administration and contact
 
 Open /admin for the owner workspace. See [the user guide](ADMIN_GUIDE.md), [Supabase setup](SUPABASE_SETUP.md) and [security model](SECURITY.md). Without configuration the workspace stays locked and the existing file library works. With Supabase configured, database publications are resolved on requests, including new detail slugs, search, RSS and sitemap. Open the sealed envelope or the header mail icon for the same calling card. The public site still has four destinations.

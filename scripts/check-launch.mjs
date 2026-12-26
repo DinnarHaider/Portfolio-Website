@@ -9,11 +9,18 @@ async function get(path, status = 200) {
   const response = await fetch(origin + path, {
     signal: AbortSignal.timeout(15000),
   });
+  assert.equal(
+    new URL(response.url).origin,
+    origin,
+    "Unexpected host redirect on " + path,
+  );
   assert.equal(response.status, status, path);
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
   return response;
 }
 assert.equal((await (await get("/api/health")).json()).status, "ok");
+const admin = await get("/admin");
+assert.equal(new URL(admin.url).pathname, "/admin/login");
 const login = await get("/admin/login");
 assert.match(login.headers.get("x-robots-tag"), /noindex/);
 assert.match(login.headers.get("cache-control"), /no-store/);
@@ -27,10 +34,25 @@ for (const path of ["/", "/about", "/projects", "/learn", "/writing"])
   assert.ok(sitemap.includes("<loc>" + canonical + path + "</loc>"), path);
 assert.doesNotMatch(sitemap, /\/(admin|preview|api)\//);
 assert.ok((await (await get("/rss.xml")).text()).includes("<rss"));
+for (const path of [
+  "/",
+  "/about",
+  "/projects",
+  "/learn",
+  "/writing",
+  "/search",
+])
+  await get(path);
 const entries = await (await get("/search.json")).json();
+assert.ok(Array.isArray(entries));
 assert.ok(entries.every((item) => !item.fixture));
 if (process.env.EMPTY_LIBRARY === "true") {
   assert.equal(entries.length, 0);
+  for (const section of ["projects", "learn", "writing"])
+    assert.deepEqual(
+      await (await get("/search.json?section=" + section)).json(),
+      [],
+    );
   for (const path of [
     "/projects/project-01",
     "/learn/lesson-01",
