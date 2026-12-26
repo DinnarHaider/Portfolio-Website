@@ -1,4 +1,5 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { contentFiles } from "../content-files";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { collections, parseEntry } from "../schema";
@@ -10,7 +11,7 @@ export async function fromFiles(items: Row[], approval?: string) {
     skipped: string[] = [];
   for (const collection of collections) {
     const root = join(process.cwd(), "content", collection);
-    for (const name of readdirSync(root).filter((n) => /\.mdx?$/.test(n))) {
+    for (const name of contentFiles(root)) {
       const e = parseEntry(
         name,
         readFileSync(join(root, name), "utf8"),

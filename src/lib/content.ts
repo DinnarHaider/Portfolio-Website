@@ -5,7 +5,8 @@ import {
   entryFor,
   enabled,
 } from "./cms/public";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { contentFiles } from "./content-files";
 import { join } from "node:path";
 import { site } from "@/config/site";
 import { collections, type Collection, parseEntry, published } from "./schema";
@@ -45,16 +46,14 @@ async function loadEntries(
       root === "content"
         ? join(process.cwd(), "content", section)
         : join(process.cwd(), "fixtures", section);
-    return readdirSync(dir)
-      .filter((f) => /\.mdx?$/.test(f))
-      .map((f) =>
-        parseEntry(
-          f,
-          readFileSync(join(dir, f), "utf8"),
-          section,
-          root === "fixtures",
-        ),
-      );
+    return contentFiles(dir).map((f) =>
+      parseEntry(
+        f,
+        readFileSync(join(dir, f), "utf8"),
+        section,
+        root === "fixtures",
+      ),
+    );
   });
   if (new Set(all.map((e) => e.slug)).size !== all.length)
     throw Error("Duplicate slug in " + section);
