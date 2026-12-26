@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import type { Result } from "@/lib/search";
 export function Saved({ rows }: { rows: Result[] }) {
@@ -33,6 +33,7 @@ export function Saved({ rows }: { rows: Result[] }) {
   );
 }
 export function Reading({ path, title }: { path: string; title: string }) {
+  const noteId = useId();
   const folio = useRef<HTMLDivElement>(null);
   const [note, showNote] = useState<{
     id: string;
@@ -45,6 +46,7 @@ export function Reading({ path, title }: { path: string; title: string }) {
     let active: HTMLAnchorElement | null = null;
     const close = () => {
       active?.setAttribute("aria-expanded", "false");
+      active?.removeAttribute("aria-controls");
       active = null;
       showNote(null);
     };
@@ -76,6 +78,7 @@ export function Reading({ path, title }: { path: string; title: string }) {
       if (repeat) return;
       active = ref;
       ref.setAttribute("aria-expanded", "true");
+      ref.setAttribute("aria-controls", noteId);
       const copy = original.cloneNode(true) as HTMLElement;
       copy
         .querySelectorAll("a[data-footnote-backref]")
@@ -90,30 +93,40 @@ export function Reading({ path, title }: { path: string; title: string }) {
       });
     }
     const escape = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && active) {
+      if (
+        e.key === "Escape" &&
+        !e.defaultPrevented &&
+        active &&
+        !document.querySelector("dialog[open]")
+      ) {
+        e.preventDefault();
         active.focus();
         close();
       }
     };
     document.addEventListener("click", toggle);
-    window.addEventListener("keydown", escape);
+    document.addEventListener("keydown", escape);
     return () => {
       document.removeEventListener("click", toggle);
-      window.removeEventListener("keydown", escape);
+      document.removeEventListener("keydown", escape);
     };
-  }, [path]);
+  }, [path, noteId]);
   const [saved, set] = useState(false);
   const [position, resume] = useState(0);
   const [error, fail] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const key = "position:" + path;
-    function load() {
+    function load(event?: StorageEvent) {
+      if (event?.key && event.key !== "saved:" + path && event.key !== key)
+        return;
       try {
         set(!!localStorage.getItem("saved:" + path));
+        if (event && ((event.key && event.key !== key) || scrollY > 60)) return;
         const previous = Number(localStorage.getItem(key));
-        if (previous > 0.025 && previous < 0.99 && !location.hash)
-          resume(previous);
+        resume(
+          previous > 0.025 && previous < 0.99 && !location.hash ? previous : 0,
+        );
       } catch {}
     }
     load();
@@ -130,9 +143,14 @@ export function Reading({ path, title }: { path: string; title: string }) {
           localStorage.setItem(key, String(fraction));
         } catch {}
     }
+    let currentHeading: HTMLElement | undefined;
     function update() {
       const range = document.documentElement.scrollHeight - innerHeight;
-      fraction = range > 0 ? Math.min(1, scrollY / range) : 0;
+      fraction = range > 0 ? Math.max(0, Math.min(1, scrollY / range)) : 0;
+      const current =
+        headings.findLast(
+          (h) => h.getBoundingClientRect().top < innerHeight * 0.35,
+        ) || headings[0];
       if (bar.current) bar.current.style.transform = "scaleX(" + fraction + ")";
       const marker = folio.current;
       if (marker) {
@@ -147,10 +165,8 @@ export function Reading({ path, title }: { path: string; title: string }) {
         const value = page + " / " + pages;
         if (number.textContent !== value) number.textContent = value;
       }
-      const current =
-        headings.findLast(
-          (h) => h.getBoundingClientRect().top < innerHeight * 0.35,
-        ) || headings[0];
+      if (currentHeading === current) return;
+      currentHeading = current;
       links.forEach((a) => {
         const active = a.getAttribute("href") === "#" + current?.id;
         if (active && !a.hasAttribute("aria-current"))
@@ -159,8 +175,13 @@ export function Reading({ path, title }: { path: string; title: string }) {
           a.removeAttribute("aria-current");
       });
     }
+    let frame = 0;
     function scroll() {
-      update();
+      if (!frame)
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          update();
+        });
       if (scrollY > 60) resume(0);
       clearTimeout(timer);
       timer = window.setTimeout(persist, 300);
@@ -174,6 +195,7 @@ export function Reading({ path, title }: { path: string; title: string }) {
     window.addEventListener("pagehide", persist);
     return () => {
       clearTimeout(timer);
+      cancelAnimationFrame(frame);
       persist();
       window.removeEventListener("storage", load);
       window.removeEventListener("scroll", scroll);
@@ -189,7 +211,13 @@ export function Reading({ path, title }: { path: string; title: string }) {
         <i />
       </div>
       {note && (
-        <aside role="note" className="note-popover" style={{ top: note.top }}>
+        <aside
+          role="note"
+          id={noteId}
+          aria-live="polite"
+          className="note-popover"
+          style={{ top: note.top }}
+        >
           <button type="button" aria-label="Close footnote">
             ×
           </button>

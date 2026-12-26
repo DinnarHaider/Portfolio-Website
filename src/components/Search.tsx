@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect, useState, useMemo } from "react";
 import { rank, type Result } from "@/lib/search";
 import { X } from "lucide-react";
 function hit(value: string, term: string) {
@@ -23,21 +23,45 @@ export function SearchPanel({ close }: { close?: () => void }) {
   const [type, select] = useState("");
   const [index, choose] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
-  const items = rank(rows?.filter((e) => !type || type === e.section) || [], q);
+  const items = useMemo(
+    () => rank(rows?.filter((e) => !type || type === e.section) || [], q),
+    [rows, type, q],
+  );
+  const term = q.trim().split(/\s/)[0];
+  const needle = term.toLowerCase();
   useEffect(() => {
     const controller = new AbortController();
+    let mounted = true;
+    const timeout = window.setTimeout(() => controller.abort(), 12000);
     fetch("/search.json", { signal: controller.signal })
       .then(async (r) => {
         if (!r.ok) throw Error();
         const data = await r.json();
-        if (!Array.isArray(data)) throw Error();
-        if (!controller.signal.aborted) set(data);
+        if (
+          !Array.isArray(data) ||
+          !data.every(
+            (row) =>
+              typeof row?.title === "string" &&
+              typeof row.text === "string" &&
+              typeof row.description === "string" &&
+              typeof row.href === "string" &&
+              Array.isArray(row.tags) &&
+              Array.isArray(row.technologies),
+          )
+        )
+          throw Error();
+        if (mounted) set(data);
       })
       .catch(() => {
-        if (!controller.signal.aborted) fail(true);
-      });
+        if (mounted) fail(true);
+      })
+      .finally(() => clearTimeout(timeout));
     ref.current?.querySelector("input")?.focus();
-    return () => controller.abort();
+    return () => {
+      mounted = false;
+      clearTimeout(timeout);
+      controller.abort();
+    };
   }, [attempt]);
   useEffect(() => {
     ref.current
@@ -127,10 +151,9 @@ export function SearchPanel({ close }: { close?: () => void }) {
         )}
       </p>
       {items.map((e, i) => {
-        const term = q.trim().split(/\s/)[0];
         const start = Math.max(
           0,
-          e.text.toLowerCase().indexOf(term.toLowerCase()) - 32,
+          needle ? e.text.toLowerCase().indexOf(needle) - 32 : 0,
         );
         return (
           <Link
@@ -139,7 +162,15 @@ export function SearchPanel({ close }: { close?: () => void }) {
             className="row"
             aria-current={index === i}
             href={e.href}
-            onClick={close}
+            onClick={(event) => {
+              if (
+                !event.ctrlKey &&
+                !event.metaKey &&
+                !event.shiftKey &&
+                !event.altKey
+              )
+                close?.();
+            }}
           >
             <div>
               <small>
@@ -160,6 +191,7 @@ export function SearchDialog() {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     function show() {
+      if (document.querySelector("dialog[open]")) return;
       dialog.current?.showModal();
       setOpen(true);
     }

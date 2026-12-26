@@ -193,3 +193,18 @@ Verified with the local preview fixtures and a separate production build with th
 Mobile checks used desktop browser emulation. Physical Android performance and battery use remain unverified. Reporting uses host logs only. No external monitoring service, real account data or deployed environment was used.
 
 A 320px review exposed a hotspot drawing over the expanded compass. Raised the controls above the pins and verified the framed poem opens from the expanded menu in the production screenshot check. The live desktop GPU run completed without browser errors. In a 390 × 844 touch simulation with a desktop Intel GPU, the still appeared at about 1.1 seconds and the live room became ready at 7.9 seconds. The eight-second interaction sample averaged 46 fps. These timings describe a single local run.
+
+## Phase 12 design freeze and maintenance
+
+Kept the existing room, artwork, styles, content, profile, lighting, animation settings and four destinations. Changes on feature/phase12-hardening cover public search, navigation, reader controls and recovery. No remote publication.
+
+- Archive search waits for a query and requests just the selected section's text. Local filtering remains available during network failures. Retry preserves the query and returns focus to the field. Search handles bad responses and timeouts. Archive numbering and lesson counts are calculated once per list. Arrow-key navigation reuses ranked results.
+- Direct reading and generated cards resolve local entries independently of the optional external feed. External feed entries remain on the archive and in global search. Strict feed checks on archive builds are unchanged.
+- The skip link targets a focusable main region. Menus close when keyboard focus leaves. Search shortcuts respect open dialogs and modified link clicks preserve browser behavior. Escape dismisses one reader layer at a time. Reader scroll work is batched, and unrelated changes in another tab leave the current reading position alone.
+- A stalled 3D worker offers the existing Retry 3D control after 45 seconds of visible startup. Hidden tabs and modal dialogs pause the check. The still room stays usable. No changes to renderer quality or assets.
+
+Local checks used an isolated preview and a production build with the database, external feed and preview disabled. On 15 fixtures, gzipped JSON fell from 4,311 bytes for the full search index to 1,095 for Projects, 799 for Learn and 2,171 for Writing. These are measured sample payloads and will vary with published content. Direct Projects loaded zero room assets. The listener count stayed at 349 over three navigation cycles.
+
+All 26 production comparisons passed with unchanged Phase 12 baselines. Of 80 preview captures, 78 matched byte for byte. The remaining two had minor glyph rasterization differences in the Learn lesson counts at 1440px in both themes. Dimensions, wording and composition matched. Production route checks passed in Chromium, Firefox and WebKit. Verified 200% zoom, offline retry and local reporting. Physical phones, assistive hardware, live data and hosted environments were outside this local check.
+
+Final checks passed lint, type generation and TypeScript, 42 unit tests, 25 Playwright tests and a production build. Browser coverage included nine automated accessibility scans, keyboard navigation, nested Escape handling, history, print, malformed search data, full-text retry, a stalled worker and context loss. A separate browser check denied storage, clipboard and sharing access and verified that reading and navigation remained usable.

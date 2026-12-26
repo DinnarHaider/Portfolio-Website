@@ -4,7 +4,7 @@ import Progress from "./content/Progress";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Search } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { rank, type Result } from "@/lib/search";
 import type { Collection } from "@/lib/schema";
 
@@ -188,8 +188,63 @@ export default function Archive({
   rows: Result[];
   section: Collection;
 }) {
+  const field = useRef<HTMLInputElement>(null);
   const [q, query] = useState("");
   const [index, setIndex] = useState<Map<string, Result>>();
+  const [incomplete, setIncomplete] = useState(false);
+  const [attempt, retry] = useState(0);
+  const searching = !!q.trim();
+  useEffect(() => {
+    if (!searching || index) return;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 12000);
+    let mounted = true;
+    async function load() {
+      try {
+        const response = await fetch("/search.json?section=" + section, {
+          signal: controller.signal,
+        });
+        if (!response.ok) throw Error();
+        const result: unknown = await response.json();
+        if (!Array.isArray(result)) throw Error();
+        const bodies = new Map<string, string>();
+        for (const row of result) {
+          if (typeof row?.href !== "string" || typeof row.text !== "string")
+            throw Error();
+          bodies.set(row.href, row.text);
+        }
+        if (mounted)
+          setIndex(
+            new Map(
+              rows.map((row) => [
+                row.href,
+                { ...row, text: bodies.get(row.href) ?? row.text },
+              ]),
+            ),
+          );
+      } catch {
+        if (mounted) setIncomplete(true);
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+    void load();
+    return () => {
+      mounted = false;
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [searching, section, index, attempt, rows]);
+  const { numbers, counts } = useMemo(() => {
+    const numbers = new Map<Result, number>();
+    const counts = new Map<string, number>();
+    rows.forEach((row, i) => {
+      numbers.set(row, i);
+      if (row.subject && (!row.level || row.level === "lesson"))
+        counts.set(row.subject, (counts.get(row.subject) ?? 0) + 1);
+    });
+    return { numbers, counts };
+  }, [rows]);
   const [filters, setFilters] = useState<Record<string, string>>({});
   const facets: Record<string, (e: Result) => Array<string | undefined>> =
     section === "projects"
@@ -228,20 +283,15 @@ export default function Archive({
     <div className="filters">
       <Search aria-hidden="true" />
       <input
+        ref={field}
         aria-label={"Search " + section}
         placeholder={"Search " + section}
         type="search"
-        onFocus={() => {
-          if (!index)
-            fetch("/search.json")
-              .then((r) => r.json())
-              .then((results: Result[]) =>
-                setIndex(new Map(results.map((e) => [e.href, e]))),
-              )
-              .catch(() => setIndex(new Map()));
-        }}
         value={q}
-        onChange={(e) => query(e.target.value)}
+        onChange={(e) => {
+          query(e.target.value);
+          if (!e.target.value.trim()) setIncomplete(false);
+        }}
       />
       {rows.length >= 3 &&
         Object.entries(facets).map(([k, get]) => {
@@ -298,7 +348,7 @@ export default function Archive({
     <>
       {lead &&
         (section === "projects" ? (
-          <Project lead entry={lead} number={rows.indexOf(lead)} />
+          <Project lead entry={lead} number={numbers.get(lead)!} />
         ) : (
           <Link className="editorial" href={lead.href}>
             <div className="label">
@@ -318,13 +368,34 @@ export default function Archive({
         ))}
       <Saved rows={rows} />
       {(rows.length > 1 || !lead) && controls}
-      {!items.length && (
+      {searching && !index && incomplete && (
+        <p role="status">
+          Searching titles and metadata only.{" "}
+          <button
+            onClick={() => {
+              setIncomplete(false);
+              field.current?.focus();
+              retry((n) => n + 1);
+            }}
+          >
+            Retry full search
+          </button>
+        </p>
+      )}
+      <span className="sr-only" role="status">
+        {searching && !index && !incomplete
+          ? "Searching full text"
+          : items.length
+            ? items.length + (items.length === 1 ? " result" : " results")
+            : ""}
+      </span>
+      {!items.length && (!searching || index || incomplete) && (
         <p role="status">No matches. Try another term or filter.</p>
       )}
       {section === "projects" ? (
         <div className="gallery">
           {rest.map((e) => (
-            <Project key={e.href} entry={e} number={rows.indexOf(e)} />
+            <Project key={e.href} entry={e} number={numbers.get(e)!} />
           ))}
         </div>
       ) : section === "writing" ? (
@@ -337,23 +408,10 @@ export default function Archive({
           <div className="gallery">
             {subjects.map((e) => (
               <Link className="subject" href={e.href} key={e.href}>
-                <Artwork entry={e} number={rows.indexOf(e)} />
+                <Artwork entry={e} number={numbers.get(e)!} />
                 <div className="label">
-                  Subject ·{" "}
-                  {
-                    rows.filter(
-                      (v) =>
-                        v.subject === e.title &&
-                        (!v.level || v.level === "lesson"),
-                    ).length
-                  }{" "}
-                  {rows.filter(
-                    (v) =>
-                      v.subject === e.title &&
-                      (!v.level || v.level === "lesson"),
-                  ).length === 1
-                    ? "lesson"
-                    : "lessons"}
+                  Subject · {counts.get(e.title) ?? 0}{" "}
+                  {counts.get(e.title) === 1 ? "lesson" : "lessons"}
                   {e.fixture && " · Sample"}
                 </div>
                 <h2>

@@ -9,7 +9,7 @@ export async function GET(request: Request) {
   const [, section, slug] = path.split("/");
   const entry =
     slug && collections.includes(section as Collection)
-      ? (await entries(section as Collection)).find(
+      ? (await entries(section as Collection, false)).find(
           (e) => e.href === path && !e.fixture,
         )
       : undefined;

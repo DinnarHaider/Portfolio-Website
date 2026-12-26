@@ -56,7 +56,9 @@ export default async function Layout({
       />
       <SearchDialog />
       <Connection />
-      <main id="main">{children}</main>
+      <main id="main" tabIndex={-1}>
+        {children}
+      </main>
       <Stage
         photo={photo}
         defaults={{

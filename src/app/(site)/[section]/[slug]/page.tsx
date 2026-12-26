@@ -13,7 +13,8 @@ export const dynamic = "force-dynamic";
 async function resolveEntry({ params }: Props) {
   const { section, slug } = await params;
   if (!collections.includes(section)) notFound();
-  const list = await entries(section);
+  // External posts have no local detail route. Keep reading independent of RSS.
+  const list = await entries(section, false);
   const e = list.find((v) => v.slug === slug && !v.external);
   if (!e) notFound();
   return { list, e };

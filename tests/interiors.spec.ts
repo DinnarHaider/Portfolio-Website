@@ -108,3 +108,54 @@ test("search ranks a transposition and the reader expands notes beside the text"
   await expect(ref).toHaveAttribute("aria-expanded", "false");
   await expect(page.locator(".folio i")).toHaveText(/\d+ \/ \d+/);
 });
+
+test("archive waits for a query and retries only its own body text", async ({
+  page,
+}) => {
+  const urls: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/search.json")) urls.push(request.url());
+  });
+  await page.goto("/projects");
+  const field = page.getByRole("searchbox");
+  await field.focus();
+  await field.press("Tab");
+  expect(urls).toEqual([]);
+  await page.route("**/search.json?section=projects", (route) =>
+    route.fulfill({ status: 503 }),
+  );
+  await field.fill("rosette");
+  const retry = page.getByRole("button", { name: "Retry full search" });
+  await expect(retry).toBeVisible();
+  await page.unroute("**/search.json?section=projects");
+  await retry.click();
+  await expect(field).toBeFocused();
+  await expect(page.locator(".gallery h2")).toContainText([
+    "Parametric curves",
+  ]);
+  await expect(field).toHaveValue("rosette");
+  expect(urls).toHaveLength(2);
+  expect(
+    urls.every((url) => url.endsWith("/search.json?section=projects")),
+  ).toBe(true);
+});
+
+test("Escape closes only the top reader control", async ({ page }) => {
+  await page.goto("/writing/article-01");
+  await page.getByRole("button", { name: "Focus", exact: true }).click();
+  const ref = page.locator("[data-footnote-ref]").first();
+  await ref.click();
+  await expect(ref).toHaveAttribute(
+    "aria-controls",
+    (await page.locator(".note-popover").getAttribute("id")) as string,
+  );
+  await page.keyboard.press("Control+k");
+  await expect(page.getByRole("searchbox")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".note-popover")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(ref).toBeFocused();
+  await expect(page.getByRole("button", { name: "Exit focus" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("header")).toBeVisible();
+});

@@ -55,7 +55,7 @@ export function useEffects(still = false) {
             !still &&
             site.quality !== "still" &&
             !net?.saveData &&
-            !net?.effectiveType.includes("2g")) &&
+            !net?.effectiveType?.includes("2g")) &&
           supports3D() &&
           !constrained,
       );
@@ -86,6 +86,7 @@ export default function Header({
     if (open) document.querySelector<HTMLAnchorElement>("#primary a")?.focus();
   }, [open]);
   useEffect(() => {
+    if (!open) return;
     const close = () => setOpen(false);
     function key(e: KeyboardEvent) {
       if (e.key === "Escape" && open) {
@@ -94,7 +95,7 @@ export default function Header({
       }
     }
     function outside(e: Event) {
-      if (!(e.target as Element).closest("header")) close();
+      if (!(e.target as Element).closest("#primary, .menu")) close();
     }
     document.addEventListener("pointerdown", outside);
     document.addEventListener("focusin", outside);
@@ -153,6 +154,7 @@ export default function Header({
         <button
           className="contact"
           aria-label="Open calling card"
+          aria-haspopup="dialog"
           onClick={() => {
             setOpen(false);
             window.dispatchEvent(new Event("study-contact"));
@@ -163,9 +165,11 @@ export default function Header({
         <Link
           href="/search"
           aria-label="Search"
+          aria-haspopup="dialog"
           aria-keyshortcuts="Control+k Meta+k"
           className="search"
           onClick={(e) => {
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
             setOpen(false);
             window.dispatchEvent(new Event("lookup"));

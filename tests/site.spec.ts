@@ -438,3 +438,60 @@ test("touch targets and compass fit in a short landscape viewport", async ({
     await p.close();
   }
 });
+
+test("keyboard navigation leaves menus and reaches main content", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  const menu = page.getByLabel("Menu", { exact: true });
+  await menu.click();
+  await page.locator("#primary a").last().press("Tab");
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await page.locator(".period summary").click();
+  await page.locator(".period button").last().press("Tab");
+  await expect(page.locator(".period")).not.toHaveAttribute("open", "");
+  await page.goto("/about");
+  await page.locator(".skip").press("Enter");
+  await expect(page.locator("main")).toBeFocused();
+});
+
+test("malformed search data offers retry and preserves typed text", async ({
+  page,
+}) => {
+  await page.route("**/search.json", (route) => route.fulfill({ json: [{}] }));
+  await page.goto("/search");
+  await page.getByRole("searchbox").fill("curves");
+  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+  await page.unroute("**/search.json");
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.locator(".lookup .row").first()).toContainText(
+    "Parametric curves",
+  );
+});
+
+test("stalled room startup leaves navigation and retry available", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    localStorage.setItem("effects", "on");
+    const original = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (this: Worker, ...args: unknown[]) {
+      if ((args[0] as { kind?: string })?.kind !== "start")
+        Reflect.apply(original, this, args);
+    };
+  });
+  await page.clock.install();
+  await page.goto("/");
+  await expect(page.locator(".live canvas")).toHaveCount(1);
+  await page.getByLabel("Open calling card").click();
+  await page.clock.fastForward(46000);
+  await page.getByLabel("Close calling card").click();
+  await expect(page.locator(".live canvas")).toHaveCount(1);
+  await page.clock.fastForward(46000);
+  await expect(page.getByLabel("Retry 3D")).toBeVisible();
+  await expect(page.locator(".still")).toHaveCSS("opacity", "1");
+  await page.locator(".pin1").click();
+  await expect(page).toHaveURL("/projects");
+});

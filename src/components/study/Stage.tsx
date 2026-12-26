@@ -142,9 +142,11 @@ function Time({ mode, set }: { mode: number; set: (m: number) => void }) {
         ref.current.querySelector("summary")?.focus();
       }
     };
+    document.addEventListener("focusin", close);
     document.addEventListener("pointerdown", close);
     document.addEventListener("keydown", key);
     return () => {
+      document.removeEventListener("focusin", close);
       document.removeEventListener("pointerdown", close);
       document.removeEventListener("keydown", key);
     };
@@ -377,7 +379,14 @@ export default function Stage({
   useEffect(() => {
     if (!detail || !home) return;
     const key = (e: KeyboardEvent) => {
-      if (document.querySelector("dialog[open],nav.open")) return;
+      if (
+        e.defaultPrevented ||
+        e.altKey ||
+        e.metaKey ||
+        e.ctrlKey ||
+        document.querySelector("dialog[open],nav.open")
+      )
+        return;
       if (e.key === "Escape" && !document.fullscreenElement) back();
       if (detail === 6 && (e.key === "ArrowRight" || e.key === "ArrowLeft"))
         select(
@@ -522,7 +531,17 @@ export default function Stage({
                 onBlur: () => {
                   highlight(-1);
                 },
-                onClick: () => interact(i),
+                onClick: (event: React.MouseEvent) => {
+                  if (
+                    event.currentTarget instanceof HTMLAnchorElement &&
+                    (event.metaKey ||
+                      event.ctrlKey ||
+                      event.shiftKey ||
+                      event.altKey)
+                  )
+                    return;
+                  interact(i);
+                },
               };
               const tag = (
                 <>
@@ -546,6 +565,7 @@ export default function Stage({
                     (!live && (i === 4 || i === 5)) ||
                     (defaults.interactions === "Off" && [4, 5, 9].includes(i))
                   }
+                  aria-haspopup={i === 6 || i === 7 ? "dialog" : undefined}
                   aria-pressed={i === 4 ? lamp : undefined}
                 >
                   {tag}

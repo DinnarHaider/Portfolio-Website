@@ -28,11 +28,21 @@ export default function Controls({
   useEffect(() => {
     try {
       const value = localStorage.getItem("size");
-      if (value)
+      if (
+        value &&
+        Number.isInteger(Number(value)) &&
+        Number(value) >= 16 &&
+        Number(value) <= 30
+      )
         document.documentElement.style.setProperty("--size", value + "px");
     } catch {}
     function escape(e: KeyboardEvent) {
-      if (e.key === "Escape") set(false);
+      if (
+        e.key === "Escape" &&
+        !e.defaultPrevented &&
+        !document.querySelector("dialog[open]")
+      )
+        set(false);
     }
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
@@ -84,7 +94,10 @@ export default function Controls({
           if (!navigator.share) return copy();
           try {
             await navigator.share({ title, url: location.href });
-          } catch {}
+          } catch (error) {
+            if (!(error instanceof DOMException && error.name === "AbortError"))
+              await copy();
+          }
         }}
       >
         <Share2 />
