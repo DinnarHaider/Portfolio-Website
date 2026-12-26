@@ -1137,7 +1137,7 @@ body:has(header[data-home="true"]) .site-credit {
   }
 }
 
-/* The book stock belongs only to the interior routes. */
+/* Full-page paper backgrounds for the interior routes. */
 @media screen {
   body:has(header[data-home="false"]) {
     --bg: #fff7df;
@@ -1333,12 +1333,6 @@ body:has(header[data-home="true"]) .site-credit {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff2d9;
-  background: linear-gradient(#183b32f7, #0a241ff7);
-  border: 1px solid #ddbe80d9;
-  box-shadow:
-    0 2px 7px #1b100967,
-    inset 0 0 0 3px #f7d6900c;
   transition:
     translate 0.16s ease,
     background-color 0.16s ease,
@@ -1349,9 +1343,8 @@ body:has(header[data-home="true"]) .site-credit {
   gap: 0.46em;
   width: max-content;
   white-space: nowrap;
-  padding: 0.44em 0.72em 0.34em;
+  padding: 0.52em 0.8em 0.42em;
   font: 500 clamp(16px, 1.25vw, 21px)/1.1 var(--serif);
-  border-radius: 999px;
 }
 .pin:is(.pin0, .pin2)::before,
 .pin:is(.pin0, .pin2) .nameplate {
@@ -1362,6 +1355,12 @@ body:has(header[data-home="true"]) .site-credit {
   top: calc(50% + var(--leader));
 }
 .medallion {
+  color: #fff2d9;
+  background: linear-gradient(#183b32f7, #0a241ff7);
+  border: 1px solid #ddbe80d9;
+  box-shadow:
+    0 2px 7px #1b100967,
+    inset 0 0 0 3px #f7d6900c;
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -1377,7 +1376,7 @@ body:has(header[data-home="true"]) .site-credit {
   height: 0.95em;
   margin-top: -0.1em;
 }
-.pin:is(:hover, :focus-visible) :is(.nameplate, .medallion) {
+.pin:is(:hover, :focus-visible) .medallion {
   translate: 0 -2px;
   background: #225045;
   box-shadow:
@@ -1438,4 +1437,141 @@ body:has(header[data-home="true"]) .site-credit {
   box-shadow:
     0 0 0 4px #ffe7ac4d,
     0 0 13px 4px #ffd887a8;
+}
+
+/* Small slips of the same paper used in the journal. Keep the torn edge
+   on a separate layer so the entire link stays clickable. */
+header[data-home="true"] .brand,
+.nameplate {
+  isolation: isolate;
+  color: #312517;
+  text-shadow: 0 1px #fff8e4;
+  filter: drop-shadow(0 2px 1px #160c0566) drop-shadow(0 4px 5px #180e0533);
+}
+header[data-home="true"] .brand {
+  position: relative;
+  padding: 0.32em 0.66em 0.21em 0.5em;
+  gap: 0.36em;
+  rotate: -1deg;
+}
+header[data-home="true"] .brand::before,
+.nameplate::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      108deg,
+      #ad68262b,
+      transparent 15%,
+      #fffbed61 48%,
+      transparent 75%,
+      #b6783033
+    ),
+    url(/paper.webp) var(--grain, 0 0) / 360px #fff0cb;
+  background-blend-mode: normal, multiply;
+  box-shadow:
+    inset 0 0 0 1px #7c4b2373,
+    inset 0 0 7px #98632644;
+  outline: 1px solid #915a284f;
+  outline-offset: -4px;
+  clip-path: polygon(
+    0 1%,
+    13% 2%,
+    24% 0,
+    45% 1.5%,
+    68% 0,
+    83% 2%,
+    100% 0,
+    99% 23%,
+    100% 49%,
+    99% 76%,
+    100% 98%,
+    83% 100%,
+    65% 98%,
+    41% 100%,
+    27% 98%,
+    12% 100%,
+    0 98%,
+    1% 72%,
+    0 54%,
+    1% 31%
+  );
+}
+header[data-home="true"] .brand::before {
+  --grain: 30% 60%;
+  clip-path: polygon(
+    0 1%,
+    16% 2%,
+    34% 0,
+    57% 1%,
+    73% 0,
+    100% 1%,
+    99.5% 28%,
+    100% 57%,
+    99.7% calc(100% - 0.44em),
+    calc(100% - 0.44em) 100%,
+    76% 99%,
+    55% 100%,
+    32% 98%,
+    14% 100%,
+    0 98%,
+    0.5% 62%,
+    0 28%
+  );
+  outline-offset: -5px;
+}
+header[data-home="true"] .brand::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 0.46em;
+  height: 0.46em;
+  background: linear-gradient(135deg, #c39961 0%, #fff7dc 49%, transparent 51%);
+  filter: drop-shadow(-1px -1px 1px #603d255c);
+}
+header[data-home="true"] .brand svg,
+.nameplate svg {
+  color: #853e28;
+}
+.pin0 .nameplate {
+  rotate: -2deg;
+  --grain: 10% 28%;
+}
+.pin1 .nameplate {
+  rotate: 1deg;
+  --grain: 83% 69%;
+}
+.pin2 .nameplate {
+  rotate: 1.6deg;
+  --grain: 37% 90%;
+}
+.pin3 .nameplate {
+  rotate: -1.5deg;
+  --grain: 68% 23%;
+}
+.pin:is(:hover, :focus-visible) .nameplate,
+header[data-home="true"] .brand:is(:hover, :focus-visible) {
+  color: #782e1e;
+  translate: 0 -2px;
+}
+@media (max-width: 980px), (max-height: 500px) {
+  header[data-home="true"] .brand {
+    font-size: 20px;
+  }
+}
+@media (max-width: 480px) {
+  header[data-home="true"] .brand {
+    font-size: 18px;
+    padding: 0.48em 0.72em 0.36em;
+  }
+}
+@media (min-width: 320px) and (max-width: 480px) {
+  header[data-home="true"] .brand svg {
+    display: block;
+    width: 1em;
+  }
 }
