@@ -260,7 +260,7 @@ export function machines(s: Studio, top: T.Group) {
     c.fillStyle = "#6d2433";
     c.font = "italic 76px Georgia";
     c.textAlign = "center";
-    c.fillText("DH", 256, 154);
+    c.fillText("Contact", 256, 154);
   });
   s.plane(card, surface(monogram), 0, 0.003, 0, 0.59, 0.318, true);
   const reveal = (amount: number) => {

@@ -251,6 +251,7 @@ test("room objects at phone, tablet and desktop sizes", async ({ page }) => {
   await page.goto("/");
   for (const [width, height] of [
     [320, 710],
+    [667, 320],
     [390, 844],
     [768, 1024],
     [1024, 768],
@@ -258,13 +259,25 @@ test("room objects at phone, tablet and desktop sizes", async ({ page }) => {
     [2520, 1080],
   ]) {
     await page.setViewportSize({ width, height });
+    const labels = page.locator(".nameplate");
+    await expect(labels).toHaveText([
+      "About Me",
+      "Projects",
+      "Learn",
+      "Writing",
+    ]);
+    await expect(page.locator(".medallion")).toHaveCount(3);
+    for (const label of await labels.all()) {
+      await expect(label).toBeInViewport({ ratio: 1 });
+      await label.click({ trial: true });
+    }
     for (const i of [0, 1, 2, 3, 6]) {
       await page.locator(".pin" + i).click({ trial: true });
     }
   }
   await page.setViewportSize({ width: 390, height: 844 });
   for (const [i, slug] of ["about", "projects", "learn", "writing"].entries()) {
-    await page.locator(".pin" + i).click();
+    await page.locator(".nameplate").nth(i).click();
     await expect(page).toHaveURL("/" + slug);
     await expect(page.locator(".index h1")).toBeInViewport();
     await page.getByLabel("Return to room").click();

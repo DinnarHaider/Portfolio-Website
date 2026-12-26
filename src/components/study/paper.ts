@@ -31,7 +31,7 @@ export function ink(c: Context, page: Page = "notes") {
       notes: "Field notes",
       mountains: "A study in light",
       triangle: "The right triangle",
-      waves: "Harmonic motion",
+      waves: "Learn",
     }[page],
     256,
     87,
@@ -239,6 +239,8 @@ export function papers(s: Studio, top: T.Group) {
     c.font = "italic 68px Georgia";
     c.textAlign = "center";
     c.fillText("DH", 0, 22);
+    c.font = "54px Georgia";
+    c.fillText("About Me", 0, 208);
   });
   s.box(spine, "l#753233", 0.347, 0, 0, 0.704, 0.046, 0.88, 0.02);
   s.plane(

@@ -2,7 +2,7 @@
 
 ## How a visit works
 
-The root layout keeps Stage mounted. The server sends a responsive picture, a heading and real links. On the home page the four points of light lead to the journal, laptop, mathematics book and typewriter. The picture frame and wire model provide secondary ways into About and Learn. The lamp switches off, the globe spins, the poem opens in a reader and the clock keeps Pakistan time. Keyboard focus reveals the same labels as pointer hover.
+The root layout keeps Stage mounted. The server sends a responsive picture, a heading and real links. On the home page four permanent labels point to the journal, laptop, mathematics book and typewriter. The picture frame and wire model provide secondary ways into About and Learn. The lamp switches off, the globe spins, the poem opens in a reader and the clock keeps Pakistan time. Keyboard focus reveals the same labels as pointer hover.
 
 The compass opens the framed poem, the bookshelves and Advanced settings for graphics quality. Select a spine or use Left and Right to step through sixteen titles. Escape or Room returns to the study. The chessboard, moving cradle and clock remain decorative. The first visit displays a brief exploration hint.
 
@@ -52,6 +52,6 @@ See [PERFORMANCE.md](PERFORMANCE.md) for the benchmark procedure, results and li
 
 ## Room interactions and sound
 
-The four lights label destinations on the first touch visit. The compass opens object controls and the Study sounds switch. Audio starts off and loads on demand. The preference uses the local storage key `study-sound`. Room ambience pauses while the page is hidden, when reading the poem, in dialogs and away from the room. A browser may require another gesture on a return visit.
+The four main labels stay visible on touchscreens. Smaller icons mark the bookshelf, framed poem and contact envelope. The compass opens object controls and the Study sounds switch. Audio starts off and loads on demand. The preference uses the local storage key `study-sound`. Room ambience pauses while the page is hidden, when reading the poem, in dialogs and away from the room. A browser may require another gesture on a return visit.
 
 The original recordings in `public/sounds` cover room tone with ticking, paper, keys and a switch. Preserve the silent first visit. In automatic mode, compact screens enter the idle schedule after 5.5 seconds of inactivity, with an upper limit of six frames per second while idling. Check both the still and live scenes after changing framing.

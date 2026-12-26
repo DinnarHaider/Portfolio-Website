@@ -18,7 +18,17 @@ import { report } from "@/lib/report";
 import Scene from "./Scene";
 import { useStudySound } from "./sound";
 import { usePathname } from "next/navigation";
-import { Mouse, RotateCcw } from "lucide-react";
+import {
+  Mouse,
+  RotateCcw,
+  UserRound,
+  Laptop,
+  BookOpen,
+  Feather,
+  Mail,
+  LibraryBig,
+  ScrollText,
+} from "lucide-react";
 import { sections, site } from "@/config/site";
 import { useEffects } from "../Header";
 import frames from "./pins.json";
@@ -61,16 +71,22 @@ const Backdrop = memo(
   },
   (previous, next) => next.covered || previous.view === next.view,
 );
+const destinations = [UserRound, Laptop, BookOpen, Feather];
+const detailIcons: Partial<Record<number, typeof Mail>> = {
+  6: ScrollText,
+  7: Mail,
+  10: LibraryBig,
+};
 const objects = [
-  "About me",
+  "About Me",
   "Projects",
   "Learn",
   "Writing",
   "Desk lamp",
   "Globe",
   "Read If—",
-  "Connect",
-  "About me",
+  "Contact",
+  "About Me",
   "Learn",
   "Browse books",
 ];
@@ -353,7 +369,6 @@ export default function Stage({
       className="stage"
       ref={stage}
       hidden={!shown}
-      data-hint={hint}
       data-enter={entering ? view : undefined}
       inert={entering}
       data-ready={live && ready}
@@ -432,7 +447,7 @@ export default function Stage({
           >
             {objects.map((label, i) => {
               const attrs = {
-                className: "pin pin" + i,
+                className: "pin pin" + i + (i < 4 ? " destination" : ""),
                 style: fallbackPositions[i],
                 "aria-label": label,
                 onPointerEnter: (event: React.PointerEvent) => {
@@ -461,12 +476,23 @@ export default function Stage({
                   interact(i);
                 },
               };
-              const tag = (
-                <>
-                  <i />
-                  <span>{label}</span>
-                </>
-              );
+              const Icon = destinations[i] ?? detailIcons[i];
+              const tag =
+                i < 4 ? (
+                  <span className="nameplate">
+                    <Icon aria-hidden="true" />
+                    {label}
+                  </span>
+                ) : (
+                  <>
+                    {Icon && (
+                      <i className="medallion">
+                        <Icon aria-hidden="true" />
+                      </i>
+                    )}
+                    <span className="object-tip">{label}</span>
+                  </>
+                );
               return i < 4 || i === 8 || i === 9 ? (
                 <Link
                   key={i}
@@ -500,7 +526,7 @@ export default function Stage({
                   <span>
                     Explore the room.{" "}
                     <span className="guide-detail">
-                      Follow the four lights.
+                      Select a label or an object.
                     </span>
                   </span>
                 </>
