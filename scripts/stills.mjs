@@ -61,7 +61,7 @@ try {
   }
   for (const job of jobs.filter((job) => job !== "probe")) {
     const [path, w, h, view = 0, layout = 0] = job.split(":");
-    const { url, pins } = await page.evaluate(
+    const { url, pins, lossless } = await page.evaluate(
       (args) => window.capture(...args),
       [w, h, view, layout].map(Number),
     );
@@ -74,6 +74,10 @@ try {
         aspect: w / h,
         pins: pins.slice(11),
       };
+    if (lossless)
+      await sharp(Buffer.from(lossless.split(",")[1], "base64"))
+        .avif({ quality: 61, effort: 5 })
+        .toFile(path + ".avif");
     writeFileSync(path + ".webp", Buffer.from(url.split(",")[1], "base64"));
   }
   if (Object.keys(shelf).length === 2)

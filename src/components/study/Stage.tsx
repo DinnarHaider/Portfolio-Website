@@ -19,7 +19,6 @@ import Scene from "./Scene";
 import { useStudySound } from "./sound";
 import { usePathname } from "next/navigation";
 import {
-  Mouse,
   RotateCcw,
   UserRound,
   Laptop,
@@ -42,6 +41,17 @@ const Backdrop = memo(
       <picture className="still" key={view}>
         {!view && (
           <>
+            <source
+              type="image/avif"
+              media="(max-aspect-ratio:69/100)"
+              srcSet="/study/phone-day.avif"
+            />
+            <source
+              type="image/avif"
+              media="(max-aspect-ratio:105/100)"
+              srcSet="/study/square-day.avif"
+            />
+            <source type="image/avif" srcSet="/study/wide-day.avif" />
             <source
               media="(max-aspect-ratio:69/100)"
               srcSet={"/study/phone-day.webp"}
@@ -195,7 +205,7 @@ export default function Stage({
   }
   useEffect(() => {
     if (!entering) return;
-    const id = setTimeout(() => transition(false), 280);
+    const id = setTimeout(() => transition(false), 170);
     return () => clearTimeout(id);
   }, [entering]);
   const shown = home || entering;
@@ -203,27 +213,6 @@ export default function Stage({
   const [ready, markReady] = useState(false),
     [failed, setFailed] = useState(false);
   const [lamp, toggle] = useState(true);
-  const [hint, dismiss] = useState(false);
-  useEffect(() => {
-    if (!home) return;
-    let cancelled = false;
-    queueMicrotask(() => {
-      if (cancelled) return;
-      try {
-        if (localStorage.getItem("study-hint-seen")) {
-          dismiss(false);
-          return;
-        }
-        localStorage.setItem("study-hint-seen", "1");
-      } catch {}
-      dismiss(true);
-    });
-    const timer = setTimeout(() => dismiss(false), 6500);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [home]);
   const active = useEffects(defaults.effects === "Off");
   const live = active && !failed;
   const stage = useRef<HTMLDivElement>(null),
@@ -236,14 +225,16 @@ export default function Stage({
       const el = children[i] as HTMLElement;
       if (!el) return;
       const visible =
-        (i < 4 && !el.classList.contains("volume")) ||
+        ((i < 4 || i === 6 || i === 7 || i === 10) &&
+          !el.classList.contains("volume")) ||
         (x >= 0 && x <= 1 && y >= 0 && y <= 1)
           ? "visible"
           : "hidden";
       const left = (x * 100).toFixed(2) + "%",
         top = (y * 100).toFixed(2) + "%";
       if (el.style.visibility !== visible) el.style.visibility = visible;
-      if (el.style.left !== left) el.style.left = left;
+      if (el.style.getPropertyValue("--pin-x") !== left)
+        el.style.setProperty("--pin-x", left);
       if (el.style.top !== top) el.style.top = top;
     });
   }, []);
@@ -252,9 +243,21 @@ export default function Stage({
     setFailed(true);
   }, []);
   useEffect(() => {
-    // The stage is fixed to the viewport and only shown on the home route.
-    if (home) queueMicrotask(() => visit(true));
-  }, [home]);
+    // Paint the interactive picture before competing for bandwidth and GPU
+    // time. A slow or missing picture must never hold up the live room.
+    if (!home || !live || visited) return;
+    const image = stage.current?.querySelector("img");
+    let cancelled = false;
+    const start = () => {
+      if (!cancelled) visit(true);
+    };
+    const timeout = setTimeout(start, 1200);
+    image?.decode().then(start, start);
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
+  }, [home, live, visited]);
   useEffect(() => {
     if (!home || (live && ready)) return;
     const node = stage.current!;
@@ -316,7 +319,6 @@ export default function Stage({
     sound.cue(i);
     if (i < 4 || i === 8 || i === 9) returnPin.current = i;
     highlight(-1);
-    dismiss(false);
     if (i === 7) {
       if (
         live &&
@@ -426,14 +428,12 @@ export default function Stage({
                 "aria-label": label,
                 onPointerEnter: (event: React.PointerEvent) => {
                   if (event.pointerType !== "touch") highlight(i);
-                  if (i < 4) dismiss(false);
                 },
                 onPointerLeave: () => {
                   highlight(-1);
                 },
                 onFocus: () => {
                   highlight(i);
-                  dismiss(false);
                 },
                 onBlur: () => {
                   highlight(-1);
@@ -493,19 +493,6 @@ export default function Stage({
             })}
           </div>
           <div className="room-tools">
-            <div role="status" className="guide">
-              {hint && (
-                <>
-                  <Mouse />
-                  <span>
-                    Explore the room.{" "}
-                    <span className="guide-detail">
-                      Select a label or an object.
-                    </span>
-                  </span>
-                </>
-              )}
-            </div>
             {failed && (
               <button
                 className="round"

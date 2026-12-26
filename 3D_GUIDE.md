@@ -4,7 +4,7 @@
 
 The root layout keeps Stage mounted. The server sends a responsive picture, a heading and real links. On the home page four permanent labels point to the journal, laptop, mathematics book and typewriter. The picture frame and wire model provide secondary ways into About and Learn. The lamp switches off, the globe spins, the poem opens in a reader and the clock keeps Pakistan time. Keyboard focus reveals the same labels as pointer hover.
 
-The poem and bookshelf icons open their respective views. Select a spine or use Left and Right to step through sixteen titles. Escape or Room returns to the study. The chessboard, moving cradle and clock remain decorative. The first visit displays a brief exploration hint.
+The poem and bookshelf icons open their respective views. Select a spine or use Left and Right to step through sixteen titles. Escape or Room returns to the study. The chessboard, moving cradle and clock remain decorative.
 
 The pathname selects the camera. Direct links and history navigation therefore work without a separate router for the room. Scene starts the worker on the home route when motion is enabled. The worker loads the Three.js engine following a WebGL2 capability check using the actual transferred canvas. It shares one canvas across section visits. Articles and lessons hide the room and suspend the worker loop. The inline lesson viewer in Diagram.tsx has independent Drei controls and supports a local GLB.
 
@@ -24,7 +24,7 @@ Files below are in src/components/study.
 
 ## Regenerating art
 
-Run `node scripts/stills.mjs` from the package root with Chrome installed. This bundles the same TypeScript scene through esbuild and renders it in Playwright using WebGL. The script reads the optional local portrait. It writes the three daylight home sizes, both bookshelf orientations and the projected coordinates in pins.json and shelf.json. Commit both the images and the coordinates when the art changes. The clock in a still records the time of capture. The 828 × 2184 phone image includes vertical overscan for unusually tall screens. Use the same camera projection when changing the image aspect ratio.
+Run `node scripts/stills.mjs` from the package root with Chrome installed. This bundles the same TypeScript scene through esbuild and renders it in Playwright using WebGL. The script reads the optional local portrait. It writes the three daylight home sizes in AVIF and WebP, both bookshelf orientations and the projected coordinates in pins.json and shelf.json. Commit both the images and the coordinates when the art changes. The clock in a still records the time of capture. The 828 × 2184 phone image includes vertical overscan for unusually tall screens. Use the same camera projection when changing the image aspect ratio.
 
 The same command bakes the six reflection faces and their roughness levels into `public/study/reflection.bin`. To regenerate just that file run `node scripts/stills.mjs probe`. The worker fetches it alongside the engine. If the file is unavailable or the browser lacks gzip stream support, Three.js can calculate the reflections from the indoor panorama.
 
@@ -46,7 +46,7 @@ Graphics adapt automatically. The responsive picture remains usable during initi
 
 Auto begins with the Balanced mesh and texture budget, or Low on devices with four or fewer logical cores. It measures groups of 24 consecutive active frames, or 12 when Balanced averages over 48 ms per frame, and changes canvas and shadow resolution with a cooldown. Software rendering is opt-in, with the Low budget and direct camera cuts. Unsupported browsers stay on the image path.
 
-A single worker scheduler handles interactions and camera moves. Sun and desk shadows have separate dirty flags. The curtains, dust and clock run more slowly at rest. After nine quiet seconds on the home view, only the minute refresh remains. The section camera move lasts 210 ms and the room finishes fading after 280 ms. Close-ups take 1.13 seconds. A settled section, a hidden document, an open reader or a search overlay stops the loop. Context loss offers retry. Pause terminates the worker. Reduced motion, data saver and slow connections select the static path by default. The stored keys `effects` and `theme` retain motion and reader preferences.
+A single worker scheduler handles interactions and camera moves. Sun and desk shadows have separate dirty flags. The curtains, dust and clock run more slowly at rest. After 2.8 seconds without input (1.6 on compact screens), the room refreshes once per minute unless an interaction is still running. The section camera move lasts 135 ms and the room finishes fading after 170 ms. Close-ups take 1.13 seconds. A settled section, a hidden document, an open reader or a search overlay stops the loop. Context loss offers retry. Pause terminates the worker. Reduced motion, data saver and slow connections select the static path by default. The stored keys `effects` and `theme` retain motion and reader preferences.
 
 See [PERFORMANCE.md](PERFORMANCE.md) for the benchmark procedure, results and limitations.
 
@@ -54,4 +54,4 @@ See [PERFORMANCE.md](PERFORMANCE.md) for the benchmark procedure, results and li
 
 The four main labels stay visible on touchscreens. Smaller icons mark the bookshelf, framed poem and contact envelope. Sound starts automatically when allowed, or on the first click, tap or key press. Room ambience pauses while the page is hidden, when reading the poem, in dialogs and away from the room. A browser may require another gesture on a return visit.
 
-The original recordings in `public/sounds` cover room tone with ticking, paper, keys and a switch. Preserve the silent first visit. In automatic mode, compact screens enter the idle schedule after 5.5 seconds of inactivity, with an upper limit of six frames per second while idling. Check both the still and live scenes after changing framing.
+The original recordings in `public/sounds` cover room tone with ticking, paper, keys and a switch. Compact screens use at most the Balanced rendering budget. Check both the still and live scenes after changing framing.

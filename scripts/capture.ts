@@ -23,6 +23,7 @@ export function setup(portrait?: HTMLImageElement) {
     gl.render(scene, cam);
     console.log(view, gl.info.render.calls, gl.info.render.triangles);
     return {
+      lossless: view === 0 ? gl.domElement.toDataURL("image/png") : null,
       url: gl.domElement.toDataURL("image/webp", view ? 0.92 : 0.86),
       pins: project(world.objects, cam),
     };

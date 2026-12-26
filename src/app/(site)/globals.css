@@ -352,7 +352,7 @@ body:has(.stage[data-home="true"]:not([hidden])) {
 }
 .still {
   opacity: 1;
-  transition: opacity 0.55s;
+  transition: opacity 0.32s;
 }
 .still img {
   width: 100%;
@@ -364,7 +364,7 @@ body:has(.stage[data-home="true"]:not([hidden])) {
 }
 .live {
   opacity: 0;
-  transition: opacity 0.45s;
+  transition: opacity 0.26s;
 }
 .stage[data-ready="true"] .live {
   opacity: 1;
@@ -389,7 +389,9 @@ body:has(.stage[data-home="true"]:not([hidden])) {
   container-type: size;
 }
 .pin {
-  left: var(--wide-x);
+  --edge: 23px;
+  --anchor: var(--wide-x);
+  left: clamp(var(--edge), var(--pin-x, var(--anchor)), 100% - var(--edge));
   top: var(--wide-y);
   position: absolute;
   pointer-events: auto;
@@ -467,25 +469,6 @@ body:has(.stage[data-home="true"]:not([hidden])) {
   min-height: 46px;
   list-style: none;
 }
-.guide svg {
-  color: var(--accent);
-}
-.guide {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 0.65em;
-  align-items: center;
-  font: italic 400 clamp(19px, 1.6vw, 32px)/1 var(--serif);
-  white-space: nowrap;
-  text-shadow: 0 2px 7px #140a00;
-}
-.guide svg {
-  width: 0.92em;
-  height: 0.92em;
-  transform: translateY(-0.06em);
-}
 .round {
   width: 46px;
 }
@@ -522,10 +505,6 @@ body:has(.stage[data-home="true"]:not([hidden])) {
   }
   .pin4 span {
     left: 80%;
-  }
-
-  .guide {
-    bottom: 65px;
   }
 }
 @media (max-width: 850px) {
@@ -586,9 +565,6 @@ body:has(.stage[data-home="true"]:not([hidden])) {
     min-height: 32px;
     height: 32px;
   }
-  .guide {
-    font-size: 18px;
-  }
   .brand svg {
     width: 1em;
   }
@@ -607,9 +583,6 @@ body:has(.stage[data-home="true"]:not([hidden])) {
 @media (max-height: 570px) {
   :root {
     --header: 58px;
-  }
-  .guide {
-    display: none;
   }
   .round {
     min-height: 40px;
@@ -640,13 +613,13 @@ header :is(.tools, nav, .brand) {
 }
 @media (max-aspect-ratio: 105/100) {
   .pin {
-    left: var(--square-x);
+    --anchor: var(--square-x);
     top: var(--square-y);
   }
 }
 @media (max-aspect-ratio: 69/100) {
   .pin {
-    left: var(--phone-x);
+    --anchor: var(--phone-x);
     top: var(--phone-y);
   }
 }
@@ -764,6 +737,7 @@ nav a {
   );
 }
 .shelf-pins .volume {
+  left: var(--pin-x);
   pointer-events: auto;
   position: absolute;
   transform: translate(-50%, -50%);
@@ -866,11 +840,11 @@ nav a {
 .stage[data-enter] {
   z-index: 14;
   pointer-events: none;
-  animation: enter-room 0.28s both;
+  animation: enter-room 0.17s both;
 }
 .stage[data-enter] .shade {
   background: radial-gradient(ellipse, transparent 22%, #0e0b09cc);
-  animation: dim 0.2s both;
+  animation: dim 0.13s both;
 }
 .stage[data-enter="1"] {
   transform-origin: 42% 50%;
@@ -891,13 +865,13 @@ nav a {
 }
 @keyframes enter-room {
   0%,
-  35% {
+  15% {
     opacity: 1;
     transform: scale(1);
   }
   100% {
     opacity: 0;
-    transform: scale(1.22);
+    transform: scale(1.09);
   }
 }
 .stage[data-enter="2"] .shade:after {
@@ -909,7 +883,7 @@ nav a {
     #76e4e64a,
     transparent
   );
-  animation: dim 0.1s 0.08s both;
+  animation: dim 0.08s 0.04s both;
 }
 .tracing {
   position: absolute;
@@ -921,7 +895,7 @@ nav a {
   stroke-width: 1.2;
   fill: none;
   stroke-dasharray: 300;
-  animation: trace 0.15s 0.06s both;
+  animation: trace 0.1s 0.02s both;
 }
 @keyframes trace {
   from {
@@ -934,7 +908,7 @@ nav a {
   }
 }
 body:has(.stage[data-enter]) .index {
-  animation: arrive 0.16s 0.12s both;
+  animation: arrive 0.11s 0.06s both;
 }
 @keyframes arrive {
   from {
@@ -1288,14 +1262,6 @@ body:has(header[data-home="true"]) .site-credit {
   max-width: 92%;
   text-align: center;
 }
-.guide-detail {
-  color: #ffe0a6;
-}
-@media (max-width: 960px) {
-  .guide-detail {
-    display: none;
-  }
-}
 @media (pointer: coarse), (max-width: 600px) {
   .stage .pin:nth-child(-n + 4) {
     min-height: 48px;
@@ -1336,6 +1302,7 @@ body:has(header[data-home="true"]) .site-credit {
 
 /* The labels and their leaders share the object's projected center. */
 .pin.destination {
+  --edge: 44px;
   --leader: clamp(16px, 5vh, 66px);
   z-index: 2;
 }
@@ -1352,8 +1319,8 @@ body:has(header[data-home="true"]) .site-credit {
   bottom: 50%;
 }
 .pin.destination::after {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   border: 1px solid #fff3ce;
   box-shadow:
@@ -1367,10 +1334,10 @@ body:has(header[data-home="true"]) .site-credit {
   align-items: center;
   justify-content: center;
   color: #fff2d9;
-  background: #102c27f7;
-  border: 1px solid #dcbc79;
+  background: linear-gradient(#183b32f7, #0a241ff7);
+  border: 1px solid #ddbe80d9;
   box-shadow:
-    0 3px 10px #1b100982,
+    0 2px 7px #1b100967,
     inset 0 0 0 3px #f7d6900c;
   transition:
     translate 0.16s ease,
@@ -1382,9 +1349,9 @@ body:has(header[data-home="true"]) .site-credit {
   gap: 0.46em;
   width: max-content;
   white-space: nowrap;
-  padding: 0.48em 0.78em 0.39em;
-  font: 500 clamp(16px, 1.3vw, 22px)/1.1 var(--serif);
-  border-radius: 0.46em;
+  padding: 0.44em 0.72em 0.34em;
+  font: 500 clamp(16px, 1.25vw, 21px)/1.1 var(--serif);
+  border-radius: 999px;
 }
 .pin:is(.pin0, .pin2)::before,
 .pin:is(.pin0, .pin2) .nameplate {
@@ -1395,8 +1362,8 @@ body:has(header[data-home="true"]) .site-credit {
   top: calc(50% + var(--leader));
 }
 .medallion {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
 }
 .pin svg {
@@ -1458,8 +1425,17 @@ body:has(header[data-home="true"]) .site-credit {
 .pin:is(.pin0, .pin2) .nameplate::after {
   inset: -12px 0 -7px;
 }
-@media (max-aspect-ratio: 69/100) {
-  .pin3 .nameplate {
-    margin-right: 12px;
-  }
+/* Keep object feedback even before WebGL starts and in reduced motion. */
+.stage[data-ready="false"] .destination:is(:focus-visible, :hover) {
+  background: radial-gradient(
+    ellipse,
+    #ffe09848,
+    #ffce791f 45%,
+    transparent 72%
+  );
+}
+.destination:is(:focus-visible, :hover)::after {
+  box-shadow:
+    0 0 0 4px #ffe7ac4d,
+    0 0 13px 4px #ffd887a8;
 }

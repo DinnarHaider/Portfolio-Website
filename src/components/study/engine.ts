@@ -25,7 +25,8 @@ export async function start(
   pending: Promise<ImageBitmap | undefined>,
 ) {
   let { size, state } = initial;
-  const compact = Math.min(size.width, size.height) <= 540;
+  const compact = () => Math.min(size.width, size.height) <= 540;
+  const idleDelay = () => (compact() ? 1600 : 2800);
   let tier: Tier =
     software || navigator.hardwareConcurrency <= 4 ? "low" : "balanced";
   const renderer = new T.WebGLRenderer({
@@ -122,7 +123,7 @@ export async function start(
     raf = requestAnimationFrame(draw);
   }
   function wake(duration: number) {
-    restAt = performance.now() + (compact ? 5500 : 9000);
+    restAt = performance.now() + idleDelay();
     deadline = Math.max(deadline, performance.now() + duration);
     clearTimeout(timer);
     timer = 0;
@@ -145,6 +146,8 @@ export async function start(
     if (samples < (overloaded ? 12 : 24)) return;
     const next = adapt(tier, sum / samples);
     samples = sum = 0;
+    // On small screens keep the lower shadow and pixel budgets.
+    if (next === "high" && compact()) return;
     if (tier !== next) {
       tier = next;
       resize();
@@ -167,7 +170,7 @@ export async function start(
     if (flight) {
       const f = software
         ? 1
-        : Math.min(1, (now - flight) / (view >= 6 ? 1130 : view ? 210 : 520));
+        : Math.min(1, (now - flight) / (view >= 6 ? 1130 : view ? 135 : 360));
       const u = f < 0.5 ? 4 * f * f * f : 1 - Math.pow(2 - 2 * f, 3) / 2;
       mixPose(from, end, pose, u);
       opened = T.MathUtils.lerp(startOpen, +(view === 1), u);
@@ -185,8 +188,8 @@ export async function start(
     const x = view || software ? 0 : input.x * 0.19,
       y = view || software ? 0 : input.y * 0.091;
     if (Math.abs(x - dx) + Math.abs(y - dy) > 0.00002) {
-      dx = T.MathUtils.damp(dx, x, 5, dt);
-      dy = T.MathUtils.damp(dy, y, 5, dt);
+      dx = T.MathUtils.damp(dx, x, 8, dt);
+      dy = T.MathUtils.damp(dy, y, 8, dt);
       project = true;
     }
     if (project) place(camera, aspect, pose, dx, dy);
@@ -206,7 +209,7 @@ export async function start(
     }
     highlight.intensity = T.MathUtils.damp(
       highlight.intensity,
-      hit ? 0.64 : 0,
+      hit ? 0.83 : 0,
       7,
       dt,
     );
@@ -255,8 +258,8 @@ export async function start(
       ready = true;
       post({ kind: "ready" });
       last = performance.now();
-      deadline = last + 380;
-      restAt = last + (compact ? 5500 : 9000);
+      deadline = last + 120;
+      restAt = last + idleDelay();
     }
     continuous = !software && (!!flight || now < deadline || now < lightUntil);
     if (continuous) schedule();
@@ -294,7 +297,7 @@ export async function start(
           return;
         input = message.input;
         if (input.spin) spin = input.spin;
-        if (state.view === 0 || input.spin) wake(input.spin ? 3400 : 680);
+        if (state.view === 0 || input.spin) wake(input.spin ? 3400 : 420);
         break;
       case "size":
         if (
@@ -304,6 +307,7 @@ export async function start(
         )
           return;
         size = message.size;
+        if (compact() && tier === "high") tier = "balanced";
         aspect = size.width / size.height;
         resize();
         end = shot(state.view, aspect, state.view <= 4);
@@ -323,7 +327,8 @@ export async function start(
           project = true;
           // Refresh once on the final pose instead of twice per frame during a page turn.
           if (state.view === 7) letterStart = now;
-          deadline = now + (state.view === 7 ? 1650 : 1150);
+          deadline =
+            now + (state.view === 7 ? 1650 : state.view === 6 ? 1150 : 420);
         }
         if (prev.lamp !== state.lamp) {
           lightUntil = software ? now : now + 1350;

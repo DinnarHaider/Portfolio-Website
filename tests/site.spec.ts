@@ -252,6 +252,7 @@ test("room objects at phone, tablet and desktop sizes", async ({ page }) => {
   for (const [width, height] of [
     [320, 710],
     [667, 320],
+    [320, 900],
     [390, 844],
     [768, 1024],
     [1024, 768],
@@ -267,6 +268,23 @@ test("room objects at phone, tablet and desktop sizes", async ({ page }) => {
       "Writing",
     ]);
     await expect(page.locator(".medallion")).toHaveCount(3);
+    const overlaps = await page
+      .locator(".nameplate, .medallion")
+      .evaluateAll((nodes) => {
+        const boxes = nodes.map((el) => el.getBoundingClientRect());
+        return boxes.some((a, i) =>
+          boxes
+            .slice(i + 1)
+            .some(
+              (b) =>
+                a.left < b.right &&
+                a.right > b.left &&
+                a.top < b.bottom &&
+                a.bottom > b.top,
+            ),
+        );
+      });
+    expect(overlaps).toBe(false);
     for (const label of await labels.all()) {
       await expect(label).toBeInViewport({ ratio: 1 });
       await label.click({ trial: true });
@@ -284,13 +302,16 @@ test("room objects at phone, tablet and desktop sizes", async ({ page }) => {
     await expect(page).toHaveURL("/");
   }
 });
-test("homepage has quiet decorative objects and a one-time hint", async ({
+test("homepage shows persistent labels without an introductory hint", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(page.locator(".guide")).toContainText("Explore the room.");
-  await page.reload();
-  await expect(page.locator(".guide")).toBeEmpty();
+  await expect(page.locator(".guide")).toHaveCount(0);
+  await expect(page.locator(".nameplate")).toHaveCount(4);
+  await expect(page.locator(".still img")).toHaveJSProperty(
+    "currentSrc",
+    new URL("/study/wide-day.avif", page.url()).href,
+  );
   await expect(page.locator(".pins > *")).toHaveCount(11);
   await expect(
     page.getByRole("button", {

@@ -23,7 +23,7 @@ async function boot(data: Extract<Command, { kind: "start" }>) {
   const gl = canvas.getContext("webgl2", {
     alpha: false,
     antialias: true,
-    powerPreference: "high-performance",
+    powerPreference: "default",
   });
   if (!gl) {
     post({ kind: "still" });

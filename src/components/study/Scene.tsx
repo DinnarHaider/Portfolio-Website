@@ -48,9 +48,19 @@ export default function Scene({
       height: host.clientHeight,
       dpr: devicePixelRatio,
     });
+    let previousSize = size();
     const resize = () => {
-      if (host.clientWidth && host.clientHeight)
-        send.current({ kind: "size", size: size() });
+      const next = size();
+      if (
+        !next.width ||
+        !next.height ||
+        (next.width === previousSize.width &&
+          next.height === previousSize.height &&
+          next.dpr === previousSize.dpr)
+      )
+        return;
+      previousSize = next;
+      send.current({ kind: "size", size: next });
     };
     // A suspended tab or modal can intentionally postpone the first frame.
     const watchStartup = (visible: boolean) => {
@@ -116,7 +126,7 @@ export default function Scene({
           canvas: surface,
           manual: explicitMotion(),
           photo,
-          size: size(),
+          size: previousSize,
           state: state.current,
         };
         w.postMessage(initial, [surface]);

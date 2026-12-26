@@ -17,7 +17,6 @@ try {
     baseURL: "http://127.0.0.1:3131",
     reducedMotion: "reduce",
   });
-  await page.addInitScript(() => localStorage.setItem("study-hint-seen", "1"));
   for (const [width, height] of [
     [320, 710],
     [844, 390],
